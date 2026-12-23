@@ -1,0 +1,229 @@
+[
+  {
+    "category": "checkmates",
+    "goal": "win",
+    "level": "beginner",
+    "fen": "4k3/8/8/8/8/8/8/Q3K3 w - - 0 1",
+    "title": {
+      "uz": "Farzin bilan mot",
+      "en": "Queen mate",
+      "ru": "Мат ферзём"
+    },
+    "hint": {
+      "uz": "Şohingizni yaqinlaştiring va pat qilib qöymang.",
+      "en": "Bring your king closer and avoid stalemate.",
+      "ru": "Приблизьте короля и не поставьте пат."
+    }
+  },
+  {
+    "category": "checkmates",
+    "goal": "win",
+    "level": "beginner",
+    "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+    "title": {
+      "uz": "Rux bilan mot",
+      "en": "Rook mate",
+      "ru": "Мат ладьёй"
+    },
+    "hint": {
+      "uz": "Raqib şohini çetga siqing.",
+      "en": "Drive the enemy king to the edge.",
+      "ru": "Оттесните короля соперника на край."
+    }
+  },
+  {
+    "category": "checkmates",
+    "goal": "win",
+    "level": "intermediate",
+    "fen": "4k3/8/8/8/8/8/8/2B1KB2 w - - 0 1",
+    "title": {
+      "uz": "Ikki fil bilan mot",
+      "en": "Two bishops mate",
+      "ru": "Мат двумя слонами"
+    },
+    "hint": {
+      "uz": "Fillar yonma-yon tursin, şohni burçakka haydang.",
+      "en": "Keep the bishops side by side and push the king to a corner.",
+      "ru": "Держите слонов рядом и гоните короля в угол."
+    }
+  },
+  {
+    "category": "checkmates",
+    "goal": "win",
+    "level": "advanced",
+    "fen": "4k3/8/4K3/8/8/8/8/2B3N1 w - - 0 1",
+    "title": {
+      "uz": "Ot va fil bilan mot",
+      "en": "Bishop and knight mate",
+      "ru": "Мат слоном и конём"
+    },
+    "hint": {
+      "uz": "Şoh allaqaçon çetda: uni fil rangidagi burçakka haydang.",
+      "en": "The king is already on the edge: drive it to the corner of your bishop's colour.",
+      "ru": "Король уже на краю: гоните его в угол цвета вашего слона."
+    }
+  },
+  {
+    "category": "pawn",
+    "goal": "win",
+    "level": "beginner",
+    "fen": "4k3/8/4K3/8/8/8/4P3/8 w - - 0 1",
+    "title": {
+      "uz": "Şoh piyoda oldida",
+      "en": "King in front of the pawn",
+      "ru": "Король впереди пешки"
+    },
+    "hint": {
+      "uz": "Zaxira yurişdan foydalaning.",
+      "en": "Use your spare pawn move.",
+      "ru": "Используйте запасной ход пешкой."
+    }
+  },
+  {
+    "category": "pawn",
+    "goal": "draw",
+    "level": "beginner",
+    "fen": "8/8/4k3/8/4P3/4K3/8/8 b - - 0 1",
+    "title": {
+      "uz": "Oppozitsiya bilan himoya",
+      "en": "Hold with the opposition",
+      "ru": "Защита оппозицией"
+    },
+    "hint": {
+      "uz": "Şohlar röparama-röpara tursin.",
+      "en": "Keep your king facing the enemy king.",
+      "ru": "Держите оппозицию."
+    },
+    "moves": 20
+  },
+  {
+    "category": "pawn",
+    "goal": "win",
+    "level": "intermediate",
+    "fen": "6k1/8/8/8/P7/8/8/6K1 w - - 0 1",
+    "title": {
+      "uz": "Kvadrat qoidasi",
+      "en": "Rule of the square",
+      "ru": "Правило квадрата"
+    },
+    "hint": {
+      "uz": "Piyodani kutmasdan suring.",
+      "en": "Push the pawn without waiting.",
+      "ru": "Двигайте пешку без промедления."
+    }
+  },
+  {
+    "category": "rook",
+    "goal": "win",
+    "level": "advanced",
+    "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+    "title": {
+      "uz": "Köprik quriş",
+      "en": "Building a bridge",
+      "ru": "Построение моста"
+    },
+    "hint": {
+      "uz": "Ruxni törtinçi qatorga olib çiqing.",
+      "en": "Bring your rook to the fourth rank.",
+      "ru": "Переведите ладью на четвёртую горизонталь."
+    }
+  },
+  {
+    "category": "rook",
+    "goal": "draw",
+    "level": "intermediate",
+    "fen": "4k3/R7/8/3KP3/8/8/8/7r b - - 0 1",
+    "title": {
+      "uz": "Oltinçi qator himoyasi",
+      "en": "Third rank defence",
+      "ru": "Защита по третьему ряду"
+    },
+    "hint": {
+      "uz": "Ruxni piyoda kirmoqçi bölgan qatorda uşlang.",
+      "en": "Keep your rook on the sixth rank until the pawn advances.",
+      "ru": "Держите ладью на шестой горизонтали, пока пешка не продвинется."
+    },
+    "moves": 20
+  },
+  {
+    "category": "queen",
+    "goal": "win",
+    "level": "advanced",
+    "fen": "4K3/8/8/8/8/8/1pk5/6Q1 w - - 0 1",
+    "title": {
+      "uz": "Farzin piyodaga qarşi",
+      "en": "Queen against pawn",
+      "ru": "Ферзь против пешки"
+    },
+    "hint": {
+      "uz": "Şohni piyoda oldiga majburlang.",
+      "en": "Force the king in front of its pawn.",
+      "ru": "Заставьте короля встать перед пешкой."
+    }
+  },
+  {
+    "category": "minor",
+    "goal": "win",
+    "level": "intermediate",
+    "fen": "4k3/8/8/8/8/3BK3/4P3/8 w - - 0 1",
+    "title": {
+      "uz": "Fil va piyoda",
+      "en": "Bishop and pawn",
+      "ru": "Слон и пешка"
+    },
+    "hint": {
+      "uz": "Fil bilan yölni nazorat qiling.",
+      "en": "Use the bishop to control the path.",
+      "ru": "Контролируйте путь слоном."
+    }
+  },
+  {
+    "category": "attacking",
+    "goal": "win",
+    "level": "beginner",
+    "fen": "6k1/5ppp/8/8/8/8/5PPP/3QR1K1 w - - 0 1",
+    "title": {
+      "uz": "Sakkizinçi qator",
+      "en": "Back rank",
+      "ru": "Последняя горизонталь"
+    },
+    "hint": {
+      "uz": "Raqib şohida nafas teşigi yöq.",
+      "en": "The enemy king has no escape square.",
+      "ru": "У короля соперника нет форточки."
+    }
+  },
+  {
+    "category": "defending",
+    "goal": "draw",
+    "level": "intermediate",
+    "fen": "6k1/5ppp/8/8/8/8/q4PPP/4RRK1 b - - 0 1",
+    "title": {
+      "uz": "Kuçli figuralarga qarşi",
+      "en": "Facing two rooks",
+      "ru": "Против двух ладей"
+    },
+    "hint": {
+      "uz": "Şohingizga havo oçing.",
+      "en": "Make room for your king.",
+      "ru": "Сделайте форточку королю."
+    },
+    "moves": 15
+  },
+  {
+    "category": "imbalances",
+    "goal": "win",
+    "level": "intermediate",
+    "fen": "4k3/pp3ppp/8/8/8/8/PP3PPP/3QK3 w - - 0 1",
+    "title": {
+      "uz": "Farzin piyodalarga qarşi",
+      "en": "Queen against pawns",
+      "ru": "Ферзь против пешек"
+    },
+    "hint": {
+      "uz": "Himoyasiz piyodalarni hujum qiling.",
+      "en": "Attack the undefended pawns.",
+      "ru": "Атакуйте незащищённые пешки."
+    }
+  }
+]
