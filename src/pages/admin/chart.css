@@ -68,3 +68,13 @@
     display: none;
   }
 }
+button.adm-col {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+button.adm-col:hover i {
+  background: var(--action);
+}

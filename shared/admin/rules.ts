@@ -3,6 +3,7 @@ import type { Day } from '../streak/types.ts'
 import type { AdminUser, ChesscomUser, DayPoint, Overview, RawData, UserQuery, Windows } from './types.ts'
 
 const SERIES_DAYS = 90
+const USER_DAYS = 30
 export const dayOf = (ms: number): Day => new Date(ms + 5 * 3600 * 1000).toISOString().slice(0, 10)
 
 function byUsername(reviews: RawData['reviews'], emails: Map<string, string>): ChesscomUser[] {
@@ -32,20 +33,32 @@ export function buildOverview({ accounts, streaks, reviews }: RawData, now = Dat
     return { day: within(1), week: within(7), month: within(30) }
   }
 
-  const perUser = new Map<string, number>(accounts.map((a) => [a.uid, 0]))
+  const perUser = new Map(accounts.map((a) => [a.uid, { total: 0, days: new Map<Day, number>() }]))
   const live = reviews.filter((r) => perUser.has(r.uid))
-  for (const r of live) perUser.set(r.uid, perUser.get(r.uid)! + 1)
+  for (const r of live) {
+    const mine = perUser.get(r.uid)!
+    mine.total++
+    if (r.at === null) continue
+    const day = dayOf(r.at)
+    if (diffDays(day, today) < USER_DAYS) mine.days.set(day, (mine.days.get(day) ?? 0) + 1)
+  }
 
   const users: AdminUser[] = accounts.map((a) => {
     const s = streaks[a.uid]
     const alive = s && diffDays(s.lastDay, today) <= 1
+    const mine = perUser.get(a.uid)!
+    const days = [...mine.days].map(([day, count]) => ({ day, count })).sort((x, y) => y.day.localeCompare(x.day))
     return {
       email: a.email,
       createdAt: a.createdAt,
       lastVisit: a.lastVisit,
       streak: alive ? s.streak : 0,
       best: s?.best ?? 0,
-      reviews: perUser.get(a.uid)!,
+      today: mine.days.get(today) ?? 0,
+      yesterday: mine.days.get(addDays(today, -1)) ?? 0,
+      week: days.reduce((sum, d) => sum + (diffDays(d.day, today) < 7 ? d.count : 0), 0),
+      days,
+      reviews: mine.total,
     }
   })
 
@@ -81,6 +94,14 @@ export function buildOverview({ accounts, streaks, reviews }: RawData, now = Dat
     chesscom: byUsername(live, new Map(accounts.map((a) => [a.uid, a.email]))),
   }
 }
+
+export const usersBetween = (users: AdminUser[], by: 'createdAt' | 'lastVisit', from: Day, to: Day) =>
+  users.filter((u) => {
+    const at = u[by]
+    if (at === null) return false
+    const day = dayOf(at)
+    return day >= from && day <= to
+  })
 
 export function queryUsers(users: AdminUser[], { search, sort, dir, page, size }: UserQuery) {
   const needle = search.trim().toLowerCase()

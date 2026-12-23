@@ -10,6 +10,15 @@
   gap: 6px;
   padding: 18px 20px;
 }
+.adm-stat--link {
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.adm-stat--link:hover {
+  border-color: var(--action);
+}
 .adm-stat.hot {
   border-color: rgba(247, 198, 49, 0.5);
 }

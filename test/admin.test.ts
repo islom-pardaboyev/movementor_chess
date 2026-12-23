@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildOverview, queryUsers } from '../shared/admin/rules.ts'
+import { buildOverview, queryUsers, usersBetween } from '../shared/admin/rules.ts'
 import type { AccountRecord, AdminUser } from '../shared/admin/types.ts'
 import { isAllowed, isEmail, normalizeEmail } from '../shared/site/rules.ts'
 
@@ -67,6 +67,10 @@ test('jadval: qidiruv, saralash, sahifalash', () => {
     lastVisit,
     streak: 0,
     best: 0,
+    today: 0,
+    yesterday: 0,
+    week: 0,
+    days: [],
     reviews,
   })
   const users = [user('ali@x.com', 1, 5), user('vali@x.com', 7, null), user('gani@y.com', 3, 9)]
@@ -131,4 +135,64 @@ test('noto`g`ri turdagi Chess.com nomi admin panelni yiqitmaydi', () => {
   const bad = [1, { a: 1 }, ['x'], true].map((username) => ({ uid: 'u', at: null, username: username as never }))
   const accounts = [{ uid: 'u', email: 'a@b.uz', createdAt: 0, lastVisit: null }]
   assert.deepEqual(buildOverview({ accounts, streaks: {}, reviews: bad }).chesscom, [])
+})
+
+test('userning kunlik reviewlari: bugun, kecha, 7 kun va 30 kunlik ro`yxat', () => {
+  const review = (day: string) => ({ uid: 'a', at: at(day) })
+  const o = buildOverview(
+    {
+      accounts: [account('a', '2026-10-01', '2026-12-20')],
+      streaks: {},
+      reviews: [
+        review('2026-12-20'),
+        review('2026-12-19'),
+        review('2026-12-19'),
+        review('2026-12-14'),
+        review('2026-12-13'),
+        review('2026-11-20'),
+        { uid: 'a', at: null },
+      ],
+    },
+    NOW,
+  )
+  const u = o.users[0]!
+  assert.deepEqual([u.today, u.yesterday, u.week, u.reviews], [1, 2, 4, 7])
+  assert.deepEqual(u.days, [
+    { day: '2026-12-20', count: 1 },
+    { day: '2026-12-19', count: 2 },
+    { day: '2026-12-14', count: 1 },
+    { day: '2026-12-13', count: 1 },
+  ])
+})
+
+test('yangi userlar ro`yxatdan o`tgan kun oralig`i bo`yicha tanlanadi', () => {
+  const o = buildOverview(
+    {
+      accounts: [account('a', '2026-12-20', '2026-12-20'), account('b', '2026-12-14', '2026-12-20')],
+      streaks: {},
+      reviews: [],
+    },
+    NOW,
+  )
+  const emails = (from: string, to: string) => usersBetween(o.users, 'createdAt', from, to).map((u) => u.email)
+  assert.deepEqual(emails('2026-12-20', '2026-12-20'), ['a@example.com'])
+  assert.deepEqual(emails('2026-12-14', '2026-12-20'), ['a@example.com', 'b@example.com'])
+})
+
+test('faol userlar oxirgi tashrif kuni bo`yicha tanlanadi', () => {
+  const o = buildOverview(
+    {
+      accounts: [
+        account('a', '2026-12-01', '2026-12-20'),
+        account('b', '2026-12-01', '2026-12-18'),
+        { uid: 'c', email: 'c@example.com', createdAt: at('2026-12-01'), lastVisit: null },
+      ],
+      streaks: {},
+      reviews: [],
+    },
+    NOW,
+  )
+  const emails = (from: string) => usersBetween(o.users, 'lastVisit', from, '2026-12-20').map((u) => u.email)
+  assert.deepEqual(emails('2026-12-20'), ['a@example.com'])
+  assert.deepEqual(emails('2026-12-14'), ['a@example.com', 'b@example.com'])
 })

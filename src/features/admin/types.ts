@@ -15,3 +15,10 @@ export interface AdminState {
   logOut: () => Promise<void>
   act: (action: AdminAction) => Promise<AdminError | null>
 }
+
+export interface UserFilter {
+  by: 'createdAt' | 'lastVisit'
+  from: string
+  to: string
+  label: string
+}

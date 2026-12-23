@@ -20,6 +20,10 @@ export interface AdminUser {
   lastVisit: number | null
   streak: number
   best: number
+  today: number
+  yesterday: number
+  week: number
+  days: { day: Day; count: number }[]
   reviews: number
 }
 
@@ -80,7 +84,7 @@ export type AdminError = 'unauthorized' | 'forbidden' | 'bad-request' | 'bad-ema
 
 export interface UserQuery {
   search: string
-  sort: keyof AdminUser
+  sort: Exclude<keyof AdminUser, 'days'>
   dir: 'asc' | 'desc'
   page: number
   size: number
