@@ -1,57 +1,62 @@
 # MoveMentor
 
-Chess.com partiyalarini Stockfish bilan bepul tahlil qiladigan sayt: [movementor.uz](https://movementor.uz).
+Free analysis for your Chess.com games: **[movementor.uz](https://movementor.uz/en)**
 
-React + TypeScript + Vite, Firebase Auth va Firestore, Vercel funksiyalari. Sayt uch tilda (uz, en, ru), yorug‘ va qorong‘i mavzuda ishlaydi.
+![MoveMentor home page](docs/screenshots/home.png)
 
-## Imkoniyatlar
+## The problem
 
-- Chess.com nomi yoki PGN orqali partiyani tahlil qilish: har bir yurish sifati, aniqlik va oddiy tildagi izoh.
-- O‘z xatolaringizdan tuzilgan mashqlar, drills va endgames.
-- Kunlik streak, sevimli o‘yinlar, yangiliklar va fikr bildirish.
-- Admin panel (`/admin`): statistika, texnik ishlar rejimi, fikrlar, drills va yangiliklar.
+You lose a game and don't know which move lost it. A free Chess.com account has a daily limit on game reviews, and an engine score such as `+3.8` does not tell you what to do differently. So the same mistake comes back in the next game.
 
-## Ishga tushirish
+MoveMentor shows the move where the game turned, explains it in plain words and turns it into an exercise you can solve yourself.
 
-Node.js 22.18 yoki undan yangisi kerak.
+## How to use it
 
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
+1. Open [movementor.uz](https://movementor.uz/en) and create a free account (ages 13 and up).
+2. Type your Chess.com username, or paste a PGN. Your Chess.com password is never needed.
+3. Pick a game and choose **Quick**, **Balanced** or **Deep** analysis.
+4. Go through the review, move by move.
+5. Open **Train** and replay your own mistakes.
 
-Sayt `http://localhost:5173` da ochiladi. `.env.local` to‘ldirilmasa, server API'lari (streak, admin, xatlar) ishlamaydi.
+## How it works
 
-## Tekshirish
+**1. Choose how deep to look.** The analysis runs in your browser, on your own device.
 
-```bash
-npm test && npm run typecheck && npm run lint && npm run format:check && npm run build
-```
+![Choosing the analysis depth](docs/screenshots/setup.png)
 
-## O‘zingizning Firebase loyihangiz
+**2. See where the game turned.** Each move gets a mark, each player gets an accuracy score, and the graph shows where the balance shifted. A mistake comes with a short explanation, the better move and the opponent's best reply. You can also drag a piece to try a different move.
 
-1. `server/firebase-config.ts` dagi web-konfiguratsiyani almashtiring. Bu ochiq ma'lumot, maxfiy kalit emas.
-2. Console → Authentication da **Google** va **Email/Password** ni yoqing, `localhost` va sayt domenini "Authorized domains" ga qo‘shing.
-3. Firestore'ni yoqing va `firestore.rules` ni joylang.
-4. Xizmat hisobi JSON'ini `FIREBASE_SERVICE_ACCOUNT` ga qo‘ying.
+![Game review with a mistake explained](docs/screenshots/review.png)
 
-Barcha o‘zgaruvchilar [.env.example](.env.example) da izohlangan. Ularning qiymatlari repoga qo‘shilmaydi.
+**3. Fix your own mistakes.** The positions where you went wrong become exercises.
 
-## Qanday ishlaydi
+![Training on your own mistake](docs/screenshots/train.png)
 
-- Tahlil brauzerda bajariladi: Stockfish (lite, single-thread) Web Worker ichida. `predev` va `prebuild` uni `public/engine` ga nusxalaydi.
-- Mehmonga bosh sahifa, `/auth` va huquqiy sahifalar ochiq. Qolgan bo‘limlar uchun kirish kerak.
-- Chess.com ma'lumoti faqat ochiq API'dan olinadi, Chess.com paroli so‘ralmaydi.
-- Tahlillar brauzerning IndexedDB'sida turadi va kirgan foydalanuvchi uchun Firestore bilan sinxronlanadi.
-- `SITE_URL` (yoki Vercel domeni) bo‘lsa, build canonical, `og:image` va `sitemap.xml` qo‘shadi.
+There are 11 move marks, each with its meaning written next to it:
 
-Kod xaritasi: [ARCHITECTURE.md](ARCHITECTURE.md).
+![The 11 move marks](docs/screenshots/marks.png)
 
-## Litsenziyalar
+Also on the site: drills and endgames, a daily streak, favourite games, light and dark themes, and three languages (Uzbek, English, Russian).
 
-- "Klassik" figuralar (`src/styles/pieces.css`): cburnett, Colin M.L. Burnett, **GPLv2+**.
-- Qolgan figura to‘plamlari (`src/pieces/`) shu loyiha uchun chizilgan.
-- [Stockfish](https://github.com/official-stockfish/Stockfish): **GPLv3**.
+## How it differs
 
-Sayt Chess.com bilan rasmiy bog‘liq emas.
+### Chess.com
+
+|                 | Chess.com                                       | MoveMentor                         |
+| --------------- | ----------------------------------------------- | ---------------------------------- |
+| Game review     | Daily limit on the free plan, unlimited is paid | No daily limit                     |
+| Deeper analysis | Deep and Maximum modes are on Diamond           | Depth 8–20, Lite or Full Stockfish |
+| Ads             | Ad-free on paid plans                           | No ads                             |
+| Practice        | General puzzles, 3 a day on the free plan       | Your own mistakes, no limit        |
+
+Checked on official Chess.com pages in December 2026.
+
+MoveMentor does not replace Chess.com: there is no live play and there are no lessons. Keep playing there and review your games here.
+
+### Lichess
+
+[Lichess](https://lichess.org) also offers free, ad-free analysis and has [Learn from your mistakes](https://lichess.org/@/lichess/blog/learn-from-your-mistakes/WFvLpiQA). MoveMentor is built for people who play on Chess.com: type your username, pick a game, and the review, the explanation and the exercises are all in one place.
+
+---
+
+© MoveMentor. Not officially affiliated with Chess.com. Third-party parts keep their own licences: [Stockfish](https://github.com/official-stockfish/Stockfish) (GPLv3) and the "Classic" pieces by Colin M.L. Burnett (GPLv2+).
