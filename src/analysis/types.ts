@@ -73,7 +73,7 @@ export type Fact =
   | { k: 'givesMate' | 'allowsMate' | 'missedMate'; n: number }
   | { k: 'wins' | 'allowsWin' | 'missedWin'; p: Prize; via: Via | null }
 
-export type Tone = 'best' | 'threat' | 'danger' | 'idea'
+export type Tone = 'best' | 'main' | 'danger' | 'reply'
 export interface Mark {
   from: string
   to: string

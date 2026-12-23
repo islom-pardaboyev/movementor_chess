@@ -60,6 +60,8 @@ function isTricky(fen: string, uci: string, before: PositionEval, after: Positio
   return isThreat(fen, uci) && !isThreat(fen, best)
 }
 
+const isRecapture = (prev: Move | undefined, move: Move) => !!prev?.captured && !!move.captured && prev.to === move.to
+
 function isMiss(prev: MoveRow | undefined, winBefore: number): boolean {
   return !!prev && prev.loss >= MISS.oppLoss && winBefore >= MISS.minWinBefore
 }
@@ -76,11 +78,13 @@ export function classify(pgnMoves: Move[], fens: string[], evals: (PositionEval 
     const winAfter = mine(lineWin(after.lines[0]), color)
     const uci = m.from + m.to + (m.promotion ?? '')
     const inBook = isBookMove(fens[i]!, fens[i + 1]!, i)
-    const loss = inBook ? 0 : Math.max(0, winBefore - winAfter)
     const isBest = before.lines[0]?.pv[0] === uci
+    const loss = inBook || isBest ? 0 : Math.max(0, winBefore - winAfter)
     let quality: Quality = inBook ? 'book' : qualityOf(loss, isBest)
-    if (quality === 'best' && isBrilliant(fens[i]!, m, loss, winBefore, winAfter)) quality = 'brilliant'
-    else if (quality === 'best' && isGreat(before, winBefore, color)) quality = 'great'
+    const top = quality === 'best' || quality === 'excellent'
+    if (top && isBrilliant(fens[i]!, m, loss, winBefore, winAfter)) quality = 'brilliant'
+    else if (quality === 'best' && !isRecapture(pgnMoves[i - 1], m) && isGreat(before, winBefore, color))
+      quality = 'great'
     else if ((quality === 'inaccuracy' || quality === 'mistake') && isMiss(rows[i - 1], winBefore)) quality = 'miss'
     if ((quality === 'good' || quality === 'inaccuracy') && isTricky(fens[i]!, uci, before, after, color))
       quality = 'tricky'

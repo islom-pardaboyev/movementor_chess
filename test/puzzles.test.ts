@@ -20,7 +20,7 @@ const game = (me?: string): GameInfo => ({
 const ev = (cp: number, best: string, alt?: [number, string]): PositionEval => ({
   lines: [{ cp, pv: [best] }, ...(alt ? [{ cp: alt[0], pv: [alt[1]] }] : [])],
 })
-const evals = [ev(30, 'e2e4'), ev(30, 'e7e5'), ev(30, 'g1f3', [28, 'b1c3']), ev(-60, 'b8c6'), ev(-40, 'g1f3')]
+const evals = [ev(30, 'e2e4'), ev(30, 'e7e5'), ev(30, 'g1f3', [28, 'b1c3']), ev(-100, 'b8c6'), ev(-80, 'g1f3')]
 
 test('xato yurishdan mashq: pozitsiya, yechim va teng ikkinchi variant', () => {
   const [p, ...rest] = buildPuzzles(game('Ali'), evals)

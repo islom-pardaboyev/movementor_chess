@@ -31,15 +31,16 @@ export class Engine {
     this.worker.postMessage('setoption name UCI_ShowWDL value true')
   }
 
-  async evaluate(fen: string, depth: number): Promise<PositionEval> {
+  async evaluate(fen: string, depth: number, onDepth?: (e: PositionEval) => void): Promise<PositionEval> {
     const chess = new Chess(fen)
     if (chess.isCheckmate()) return { lines: [{ cp: chess.turn() === 'w' ? -10000 : 10000, pv: [] }] }
     if (chess.isDraw() || chess.isStalemate()) return { lines: [{ cp: 0, pv: [] }] }
     const sign = chess.turn() === 'w' ? 1 : -1
     const best = new Map<number, Line>()
+    const snapshot = () => ({ lines: [...best.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v) })
     return new Promise((resolve) => {
       this.listener = (l) => {
-        if (l.startsWith('info') && l.includes(' pv ')) {
+        if (l.startsWith('info') && l.includes(' pv ') && !/ (lower|upper)bound/.test(l)) {
           const mpv = Number(/ multipv (\d+)/.exec(l)?.[1] ?? 1)
           const sc = / score (cp|mate) (-?\d+)/.exec(l)
           if (!sc) return
@@ -64,10 +65,11 @@ export class Engine {
             time: num('time'),
             wdl,
           }
+          if (mpv === 1 && (info.depth ?? 0) > (best.get(1)?.depth ?? Infinity)) onDepth?.(snapshot())
           best.set(mpv, sc[1] === 'cp' ? { cp: v, ...info } : { mate: v, ...info })
         } else if (l.startsWith('bestmove')) {
           this.listener = null
-          resolve({ lines: [...best.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v) })
+          resolve(snapshot())
         }
       }
       this.worker.postMessage('setoption name Skill Level value 20')
@@ -89,6 +91,10 @@ export class Engine {
       this.worker.postMessage(`position fen ${fen}`)
       this.worker.postMessage(`go depth ${depth}`)
     })
+  }
+
+  interrupt() {
+    this.worker.postMessage('stop')
   }
 
   stop() {

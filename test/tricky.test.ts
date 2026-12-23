@@ -20,11 +20,11 @@ test('a good, not best, threatening move is tricky only when the reply is hard t
   const before: PositionEval = { lines: [{ cp: 40, pv: ['e1e2'] }] }
   const after = (second: number): PositionEval => ({
     lines: [
-      { cp: 22, pv: ['e8d7'] },
+      { cp: 0, pv: ['e8d7'] },
       { cp: second, pv: ['e8d8'] },
     ],
   })
   const quality = (second: number) => classify(moves, [FORK, c.fen()], [before, after(second)])[0]!.quality
   assert.equal(quality(400), 'tricky')
-  assert.equal(quality(30), 'good')
+  assert.equal(quality(10), 'good')
 })

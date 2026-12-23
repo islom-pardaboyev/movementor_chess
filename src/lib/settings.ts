@@ -6,7 +6,7 @@ export const MODELS: Record<ModelId, { url: string; wasm: string; workers: numbe
   lite: {
     url: '/engine/stockfish-19-lite-single.js',
     wasm: '/engine/stockfish-19-lite-single.wasm',
-    workers: 4,
+    workers: 6,
     mb: 2,
   },
   full: { url: '/engine/stockfish-19-single.js', wasm: '/engine/stockfish-19-single.wasm', workers: 2, mb: 99 },
@@ -18,17 +18,31 @@ export function estimateSeconds(model: ModelId, depth: number, positions: number
   return (perPos * positions) / workers
 }
 const KEY = 'etyud:engine-prefs'
+const VERSION = 2
+const OLD_DEPTH = 12
+const DEFAULT_DEPTH = 14
+
+export function readPrefs(raw: string | null): Prefs {
+  try {
+    const p = JSON.parse(raw ?? '{}') as Partial<Prefs> & { v?: number }
+    const model = p.model === 'full' ? 'full' : 'lite'
+    const stale = !p.v && model === 'lite' && p.depth === OLD_DEPTH
+    return { model, depth: !stale && DEPTHS.includes(p.depth ?? 0) ? p.depth! : DEFAULT_DEPTH }
+  } catch {
+    return { model: 'lite', depth: DEFAULT_DEPTH }
+  }
+}
+
 export function loadPrefs(): Prefs {
   try {
-    const p = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>
-    return { model: p.model === 'full' ? 'full' : 'lite', depth: DEPTHS.includes(p.depth ?? 0) ? p.depth! : 12 }
+    return readPrefs(localStorage.getItem(KEY))
   } catch {
-    return { model: 'lite', depth: 12 }
+    return readPrefs(null)
   }
 }
 export const savePrefs = (p: Prefs) => {
   try {
-    localStorage.setItem(KEY, JSON.stringify(p))
+    localStorage.setItem(KEY, JSON.stringify({ ...p, v: VERSION }))
     pushSetting('prefs')
   } catch {}
 }

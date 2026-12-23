@@ -46,7 +46,7 @@ test('xato yuriş: ayri bilan ruh yutilişiga yol va otkazilgan imkoniyat', () =
   assert.deepEqual(allows, { k: 'allowsWin', p: 'r', via: 'fork' })
   assert.ok(r.facts.some((f) => f.k === 'missedWin' && f.p === 'r' && f.via === 'fork'))
   assert.ok(r.arrows.some((a) => a.tone === 'danger' && a.from === 'h4' && a.to === 'e4'))
-  assert.ok(r.arrows.some((a) => a.tone === 'idea' && a.to === 'h1'))
+  assert.ok(r.arrows.some((a) => a.tone === 'danger' && a.to === 'h1'))
   assert.ok(r.arrows.some((a) => a.tone === 'best' && a.from === 'd5' && a.to === 'c7'))
 })
 
@@ -96,4 +96,9 @@ test('tugagan almaşiş qarz emas, tugamagani qarz', () => {
   assert.equal(x('n', 'b', 'n', 'b'), 0)
   assert.equal(x(null, 'n'), 3)
   assert.equal(x('n', null), 0)
+})
+
+test('debyut yurishida strelka chizilmaydi', () => {
+  const r = insight(play('e4', 'e5'), row('g1f3', 'book', 'w', 3), undefined, undefined)
+  assert.deepEqual(r.arrows, [])
 })

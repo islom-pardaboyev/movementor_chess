@@ -65,14 +65,14 @@ function replyArrows(fen: string, uci: string | undefined): Mark[] {
   if (!m) return []
   const out: Mark[] = [{ from: m.from, to: m.to, tone: 'danger' }]
   const targets = targetsFrom(c, m.to, m.color)
-  if (targets.length >= 2) for (const t of targets) out.push({ from: m.to, to: t.square, tone: 'idea' })
+  if (targets.length >= 2) for (const t of targets) out.push({ from: m.to, to: t.square, tone: 'danger' })
   return out
 }
 
 function ownIdeas(before: Chess, after: Chess, m: Move, ply: number): Insight {
   const facts: Fact[] = []
   const arrows: Mark[] = []
-  const threat = (from: Square, to: Square) => arrows.push({ from, to, tone: 'threat' })
+  const threat = (from: Square, to: Square) => arrows.push({ from, to, tone: 'main' })
   const safe = !isLoose(after, m.to)
   if (safe) {
     const targets = targetsFrom(after, m.to, m.color).sort((x, y) => VALUE[y.piece] - VALUE[x.piece])
@@ -173,7 +173,7 @@ export function insight(
 
   if (bestUci && bestUci !== row.uci && !isGood(row.quality))
     arrows.push({ from: bestUci.slice(0, 2), to: bestUci.slice(2, 4), tone: 'best' })
-  return { facts, arrows }
+  return { facts, arrows: row.quality === 'book' ? [] : arrows }
 }
 
 export function suggestions(fen: string, cur: PositionEval | undefined) {

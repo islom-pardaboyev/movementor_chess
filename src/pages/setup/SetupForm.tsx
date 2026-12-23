@@ -8,7 +8,7 @@ import { formatEta } from './format.ts'
 
 const PRESETS: { key: 'quick' | 'balanced' | 'deep'; prefs: Prefs }[] = [
   { key: 'quick', prefs: { model: 'lite', depth: 10 } },
-  { key: 'balanced', prefs: { model: 'lite', depth: 12 } },
+  { key: 'balanced', prefs: { model: 'lite', depth: 14 } },
   { key: 'deep', prefs: { model: 'full', depth: 18 } },
 ]
 const FIND_FROM = [8, 12, 16, 19]

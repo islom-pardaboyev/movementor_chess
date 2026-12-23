@@ -157,6 +157,7 @@ export function Board({
     return out
   }, [fen, flipped])
 
+  const marks = new Map(arrows?.filter((a) => MARKED.has(a.tone ?? 'best')).map((a) => [a.to, TONE[a.tone!]]))
   const c = BOARDS[theme.board]!
   const vars = {
     '--board-light': c.light,
@@ -180,13 +181,15 @@ export function Board({
     >
       {squares.map((s) => {
         const isLast = showLast && last && (last[0] === s.sq || last[1] === s.sq)
+        const mark = last?.[1] === s.sq ? undefined : marks.get(s.sq)
         return (
           <div
             key={s.sq}
             data-sq={s.sq}
             className={`sq ${s.light ? 'light' : 'dark'}${isLast ? ' last' : ''}${from === s.sq ? ' picked' : ''}${ring && (typeof ring === 'string' ? ring === s.sq : ring.includes(s.sq)) ? ' ring' : ''}${bad === s.sq ? ' bad' : ''}${
               targets.has(s.sq) ? (s.piece ? ' target take' : ' target') : ''
-            }${game && s.piece?.color === game.turn() ? ' can' : ''}`}
+            }${game && s.piece?.color === game.turn() ? ' can' : ''}${mark ? ' marked' : ''}`}
+            style={mark ? ({ '--mark': `var(${mark})` } as React.CSSProperties) : undefined}
           >
             {!mini && coords && s.rank === 7 && <span className="coord file">{s.sq[0]}</span>}
             {!mini && coords && s.file === 0 && <span className="coord rank">{s.sq[1]}</span>}
@@ -228,7 +231,8 @@ function center(sq: string, flipped: boolean): [number, number] {
   return [(flipped ? 7 - f : f) + 0.5, (flipped ? r - 1 : 8 - r) + 0.5]
 }
 
-const TONE = { best: '--q-best', threat: '--q-mistake', danger: '--q-blunder', idea: '--q-great' }
+const TONE = { best: '--arrow-best', main: '--arrow-main', danger: '--arrow-danger', reply: '--arrow-reply' }
+const MARKED: ReadonlySet<string> = new Set(['main', 'danger'])
 
 function Arrow({
   from,
@@ -262,7 +266,7 @@ function Arrow({
   const head = `${x2},${y2} ${bx - uy * hw},${by + ux * hw} ${bx + uy * hw},${by - ux * hw}`
   return (
     <svg className="arrow fade" viewBox="0 0 8 8" aria-hidden="true">
-      <g opacity={0.78 * fade}>
+      <g opacity={0.85 * fade}>
         <path d={path} fill="none" stroke={color} strokeWidth={0.19} strokeLinejoin="miter" />
         <polygon points={head} fill={color} />
       </g>

@@ -26,11 +26,11 @@ function threatsOf(before: Chess, after: Chess, move: Move) {
   if (a && b) facts.push({ k: 'fork', a: a.piece, b: b.piece })
   else if (line) facts.push({ k: line.kind, a: line.front.piece, b: line.back.piece })
   else if (a && a.piece !== 'k') facts.push({ k: 'attacks', p: a.piece })
-  for (const t of targets) arrows.push({ from: to, to: t.square, tone: 'threat' })
+  for (const t of targets) arrows.push({ from: to, to: t.square, tone: 'main' })
   const open = discovered(before, after, move)
   if (open) {
     facts.push({ k: 'discovered', p: open.target.piece })
-    arrows.push({ from: open.from, to: open.target.square, tone: 'threat' })
+    arrows.push({ from: open.from, to: open.target.square, tone: 'main' })
   }
   if (threatensMate(after)) facts.push({ k: 'mateThreat' })
   return { facts, arrows }
@@ -73,8 +73,8 @@ export function sacrificeOf(fen: string, uci: string, line: Line | undefined): S
     eval: formatEval(line),
     line: [offer.accept, ...line.pv.slice(0, 4)],
     arrows: [
-      { from: accept.from, to: accept.to, tone: 'danger' },
-      { from: reply.from, to: reply.to, tone: 'threat' },
+      { from: accept.from, to: accept.to, tone: 'reply' },
+      { from: reply.from, to: reply.to, tone: 'main' },
       ...back.arrows,
     ],
   }

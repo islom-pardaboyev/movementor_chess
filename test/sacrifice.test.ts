@@ -22,8 +22,8 @@ test('qurbonlik olinsa javob zarbasi: ayri va baho', () => {
   assert.equal(s.outcome, 'position')
   assert.equal(s.eval, '+2.4')
   assert.deepEqual(s.line, ['b6g1', 'b5b7', 'e8g8', 'e2g1', 'e4e3'])
-  assert.ok(s.arrows.some((a) => a.tone === 'danger' && a.from === 'b6' && a.to === 'g1'))
-  assert.ok(s.arrows.some((a) => a.tone === 'threat' && a.from === 'b5' && a.to === 'b7'))
+  assert.ok(s.arrows.some((a) => a.tone === 'reply' && a.from === 'b6' && a.to === 'g1'))
+  assert.ok(s.arrows.some((a) => a.tone === 'main' && a.from === 'b5' && a.to === 'b7'))
 })
 
 test('olgandan keyin mat bolsa mat aytiladi, foydasiz qurbonlik tushuntirilmaydi', () => {

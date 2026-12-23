@@ -843,7 +843,12 @@ export const en: Dict = {
         line: 'Follow-up',
         best: 'Best',
         ideas: 'Suggestions',
-        tones: { best: 'Better move', threat: 'Threat', danger: 'Opponent’s reply', idea: 'Suggestions and targets' },
+        tones: {
+          best: 'Better move or suggestion',
+          main: 'Main idea',
+          danger: 'Threat',
+          reply: 'Opponent’s possible reply',
+        },
       },
       mate: 'Checkmate!',
       mateWon: (n: string) => `${n} wins`,

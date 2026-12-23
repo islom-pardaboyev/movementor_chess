@@ -830,7 +830,12 @@ export const uz = {
         line: 'Davomi',
         best: 'Eng yaxşi',
         ideas: 'Takliflar',
-        tones: { best: 'Yaxşiroq yuriş', threat: 'Tahdid', danger: 'Raqib javobi', idea: 'Taklif va nişonlar' },
+        tones: {
+          best: 'Yaxşiroq yuriş yoki taklif',
+          main: 'Asosiy ğoya',
+          danger: 'Tahdid',
+          reply: 'Raqibning mumkin javobi',
+        },
       },
       mate: 'Şoh va mot!',
       mateWon: (n: string) => `${n} ğalaba qildi`,

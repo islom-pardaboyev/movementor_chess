@@ -113,12 +113,9 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
   )
   const ideas = useMemo(() => suggestions(fen, cur), [fen, cur])
   const drawn = deal?.arrows ?? why?.arrows
-  const marks =
-    ideasOn || !drawn?.length
-      ? ideas
-          .slice(0, ideasOn ? 3 : 1)
-          .map((s, i) => ({ from: s.from, to: s.to, tone: 'idea' as Tone, fade: 1 - i * 0.3 }))
-      : drawn.filter((a, i, all) => all.findIndex((b) => a.from === b.from && a.to === b.to) === i)
+  const marks = ideasOn
+    ? ideas.slice(0, 3).map((s, i) => ({ from: s.from, to: s.to, tone: 'best' as Tone, fade: 1 - i * 0.3 }))
+    : (drawn ?? []).filter((a, i, all) => all.findIndex((b) => a.from === b.from && a.to === b.to) === i)
   const tones = [...new Set(marks.map((m) => m.tone))]
   const bestPv = path.evals[at - 1]?.lines[0]?.pv ?? []
   const whyPv = cur?.lines[0]?.pv.slice(0, 5) ?? []

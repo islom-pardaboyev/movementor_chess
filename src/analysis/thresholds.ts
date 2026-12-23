@@ -1,12 +1,12 @@
 export const THRESHOLDS = {
-  excellent: 1,
-  good: 2,
-  inaccuracy: 5,
+  excellent: 2,
+  good: 5,
+  inaccuracy: 10,
   mistake: 20,
 } as const
 
 export const BRILLIANT = {
-  maxLoss: 1,
+  maxLoss: 2,
   maxWinBefore: 80,
   minWinAfter: 40,
   minSacrifice: 3,

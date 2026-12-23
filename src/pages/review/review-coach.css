@@ -81,16 +81,16 @@
   margin-right: 6px;
   vertical-align: middle;
   border-radius: 2px;
-  background: var(--q-best);
+  background: var(--arrow-best);
 }
-.rv-legend .threat::before {
-  background: var(--q-mistake);
+.rv-legend .main::before {
+  background: var(--arrow-main);
 }
 .rv-legend .danger::before {
-  background: var(--q-blunder);
+  background: var(--arrow-danger);
 }
-.rv-legend .idea::before {
-  background: var(--q-great);
+.rv-legend .reply::before {
+  background: var(--arrow-reply);
 }
 .rv-coach-start {
   width: 38px;
