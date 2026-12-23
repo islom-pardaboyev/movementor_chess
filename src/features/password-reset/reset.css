@@ -1,0 +1,84 @@
+.pr-form {
+  margin-top: 24px;
+}
+.pr-code {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.pr-code input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+}
+.pr-code span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font: 800 24px var(--font-mono);
+  pointer-events: none;
+}
+.pr-code input:focus-visible ~ span.at,
+.pr-code input:focus ~ span.at {
+  border-color: var(--action);
+  box-shadow: 0 0 0 2px var(--focus);
+}
+.pr-resend {
+  align-self: flex-start;
+}
+.au-link.pr-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 24px auto 0;
+  min-height: 44px;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pr-done h1 {
+  margin-top: 24px;
+}
+.pr-mail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--p-soft);
+  color: var(--accent-text);
+}
+.pr-mail + h1 {
+  margin-top: 24px;
+}
+.au-box .pr-code input[aria-invalid='true'] ~ span {
+  border-color: var(--result-loss);
+}
+.pr-done {
+  text-align: center;
+}
+.pr-done .au-submit {
+  width: 100%;
+  margin-top: 24px;
+}
+.pr-ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--result-win) 22%, transparent);
+  color: var(--win-text);
+  font-size: 34px;
+}

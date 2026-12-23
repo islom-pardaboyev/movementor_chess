@@ -1,0 +1,109 @@
+.lg {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 760px);
+  justify-content: center;
+  align-items: start;
+  gap: 56px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  box-sizing: border-box;
+}
+.lg-toc {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+.lg-toc a {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  color: var(--ink-soft);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.lg-toc a[aria-current] {
+  background: var(--active-row);
+  color: var(--accent-text);
+}
+.lg-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.lg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--fill-quiet);
+}
+.lg-tabs a {
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  color: var(--ink-soft);
+  font: 800 14px var(--font-heading);
+}
+.lg-tabs a[aria-current] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.lg h1 {
+  margin: 4px 0 0;
+  font-size: clamp(21px, 6.4vw, 44px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.lg h2 {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.lg section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  scroll-margin-top: 24px;
+}
+.lg p {
+  margin: 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.lg-summary {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--active-row);
+}
+.lg-summary svg {
+  flex: none;
+  color: var(--accent-text);
+}
+.lg-summary > div {
+  min-width: 0;
+}
+@media (max-width: 860px) {
+  .lg {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 16px 56px;
+  }
+  .lg-toc {
+    position: static;
+    max-height: 232px;
+  }
+  .lg-toc a {
+    flex: none;
+  }
+}

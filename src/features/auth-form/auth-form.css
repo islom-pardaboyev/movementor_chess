@@ -1,0 +1,73 @@
+.af-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--loss-text);
+}
+.af-error svg {
+  flex: none;
+  margin-top: 1px;
+}
+.af-pw {
+  position: relative;
+}
+.af-pw input {
+  padding-right: 52px;
+}
+.af-pw button {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.af-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--p-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.af-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent-text);
+}
+.af-note p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.af-note p.af-note-title {
+  margin-bottom: 2px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--ink);
+}
+.af-note.google {
+  background: color-mix(in srgb, var(--q-inaccuracy) 18%, transparent);
+}
+.af-note.google svg {
+  color: var(--ink);
+}
+.af-note.locked {
+  background: color-mix(in srgb, var(--result-loss) 14%, transparent);
+}
+.af-note.locked svg {
+  color: var(--loss-text);
+}

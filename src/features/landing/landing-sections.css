@@ -1,0 +1,109 @@
+:where(.lp) .lp-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp .lp-cmp {
+  width: 100%;
+  margin-top: 32px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  text-align: left;
+  font-size: 15px;
+}
+.lp .lp-cmp th,
+.lp .lp-cmp td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.lp .lp-cmp tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.lp .lp-cmp thead th {
+  font: 700 14px/1.3 var(--font-heading);
+  color: var(--muted);
+}
+.lp .lp-cmp tbody th {
+  width: 24%;
+  font: 700 15px/1.3 var(--font-heading);
+}
+.lp .lp-cmp td {
+  width: 38%;
+  color: var(--soft);
+}
+.lp .lp-cmp .us {
+  background: var(--p-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+.lp .lp-cmp thead .us {
+  color: var(--p-text);
+}
+:where(.lp) .lp-cmp td span {
+  display: flex;
+  gap: 10px;
+}
+:where(.lp) .draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+@keyframes lp-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+:where(.lp) [data-in] .draw {
+  animation: lp-draw 0.5s calc(var(--d, 0s) + 0.35s) ease-out both;
+}
+:where(.lp) .lp-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+:where(.lp) .lp-two > div {
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+:where(.lp) .lp-two h3 {
+  margin-bottom: 12px;
+}
+:where(.lp) .lp-fin {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--board-dark) 72%, var(--on-action));
+  color: var(--piece-white);
+  text-align: center;
+}
+:where(.lp) .lp-fin .lp-w {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding-top: 96px;
+  padding-bottom: 64px;
+}
+:where(.lp) .lp-rank {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+:where(.lp) .lp-rank i {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--board-light);
+}
+:where(.lp) .lp-rank i:nth-child(odd) {
+  background: var(--board-dark);
+}
+:where(.lp) .lp-rank .pc {
+  position: absolute;
+  inset: 8%;
+}

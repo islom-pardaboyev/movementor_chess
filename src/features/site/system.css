@@ -1,0 +1,245 @@
+.sys {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--ink);
+}
+.sys header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 32px;
+}
+.sys header a:not(.sys-brand) {
+  font-weight: 700;
+}
+.sys-brand,
+.sys-brand:hover {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font: 800 22px var(--font-heading);
+}
+.sys-brand .brand-mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.sys-brand .brand-name {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.sys main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  align-items: center;
+  gap: 64px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+}
+.sys-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+.sys h1 {
+  margin: 0;
+  font: 800 clamp(30px, 4vw, 48px) / 1.15 var(--font-heading);
+  overflow-wrap: anywhere;
+}
+.sys-text {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.sys-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.sys-actions .ed-btn {
+  gap: 10px;
+}
+.sys-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.sys-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: 15px;
+}
+.sys-timer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.sys-timer [role='timer'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sys-timer [role='timer'] span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.sys-timer [role='timer'] b {
+  min-width: 76px;
+  padding: 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  font: 800 32px/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.sys-art {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  justify-self: center;
+}
+.sys-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-board);
+}
+.sys-board > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--board-light);
+  color: var(--board-dark);
+}
+.sys-board > span.dark {
+  background: var(--board-dark);
+  color: var(--board-light);
+}
+.sys-board > span.marked {
+  background: var(--board-last-light);
+}
+.sys-board > span.dark.marked {
+  background: var(--board-last-dark);
+}
+.sys-board .piece {
+  display: block;
+  width: 92%;
+  height: 92%;
+}
+.sys-board b,
+.sys-board i {
+  position: absolute;
+  font: 800 11px var(--font-heading);
+  font-style: normal;
+}
+.sys-board b {
+  top: 3px;
+  left: 4px;
+}
+.sys-board i {
+  right: 4px;
+  bottom: 2px;
+}
+.sys-board > span.fallen .piece {
+  transform: rotate(90deg);
+}
+.sys-code {
+  color: var(--ink);
+  font: 700 13px var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.sys-stray {
+  position: absolute;
+  top: 29%;
+  right: -7%;
+  width: 16%;
+  aspect-ratio: 1;
+  transform: rotate(14deg);
+}
+.sys-stray .piece {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sys-art:has(.sys-stray) {
+  padding-right: 7%;
+}
+.sys-art:has(.sys-stray) .sys-stray {
+  right: 0;
+}
+
+@media (max-width: 860px) {
+  .sys header {
+    padding: 16px 20px;
+  }
+  .sys main {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 32px;
+    max-width: 560px;
+    padding: 24px 20px 48px;
+  }
+}
+
+.off {
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  background: var(--page);
+  color: var(--ink);
+}
+.off-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--q-inaccuracy);
+  animation: off-pulse 1.4s ease-in-out infinite;
+}
+@keyframes off-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .off-dot {
+    animation: none;
+  }
+}
