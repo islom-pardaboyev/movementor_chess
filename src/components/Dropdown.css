@@ -1,0 +1,109 @@
+.dd {
+  position: relative;
+}
+.dd-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+.dd-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-chevron {
+  flex: none;
+  color: var(--ink-muted);
+  rotate: 90deg;
+  transition: rotate 0.2s;
+}
+.dd[data-open] .dd-chevron {
+  rotate: -90deg;
+}
+.dd-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  margin: 0;
+  padding: 4px;
+  overflow: hidden;
+  list-style: none;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.95);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s 0.2s;
+}
+.dd[data-x] .dd-menu {
+  width: max-content;
+  min-width: max(100%, 160px);
+}
+.dd[data-x='left'] .dd-menu {
+  right: auto;
+  transform-origin: top left;
+}
+.dd[data-x='right'] .dd-menu {
+  left: auto;
+  transform-origin: top right;
+}
+.dd[data-y='up'] .dd-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform: translateY(6px) scale(0.95);
+}
+.dd[data-y='up'][data-x='left'] .dd-menu {
+  transform-origin: bottom left;
+}
+.dd[data-y='up'][data-x='right'] .dd-menu {
+  transform-origin: bottom right;
+}
+.dd[data-open] .dd-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dd-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font: 700 14px var(--font-heading);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dd-option.on {
+  background: var(--fill-quiet);
+}
+.dd-option[aria-selected='true'] {
+  color: var(--accent-text);
+}
+.dd-check {
+  visibility: hidden;
+}
+.dd-option[aria-selected='true'] .dd-check {
+  visibility: visible;
+}
+.rise:has(.dd[data-x]) {
+  position: relative;
+  z-index: 10;
+}

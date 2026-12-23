@@ -1,0 +1,168 @@
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-board);
+  container-type: inline-size;
+}
+.board .sq {
+  min-width: 0;
+  min-height: 0;
+  transition: background 0.25s;
+}
+.board .sq.light {
+  background: var(--board-light);
+  color: var(--board-dark);
+}
+.board .sq.dark {
+  background: var(--board-dark);
+  color: var(--board-light);
+}
+.board .sq.light.last {
+  background: var(--board-last-light);
+}
+.board .sq.dark.last {
+  background: var(--board-last-dark);
+}
+.board.tinted .sq.light.last {
+  background: color-mix(in srgb, var(--tint) 52%, var(--board-light));
+}
+.board.tinted .sq.dark.last {
+  background: color-mix(in srgb, var(--tint) 62%, var(--board-dark));
+}
+.board .coord {
+  z-index: 1;
+  font-size: max(9px, min(15px, 2.5cqw));
+  line-height: 1;
+}
+.board .coord.file {
+  right: 5px;
+  bottom: 3px;
+}
+.board .coord.rank {
+  left: 5px;
+  top: 4px;
+}
+.piece {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  display: block;
+  overflow: visible;
+}
+.board .sq .pc {
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+}
+.piece .eye,
+.piece .slit {
+  stroke: currentColor;
+}
+.piece .eye {
+  fill: #8a8a8a;
+  stroke: none;
+}
+.piece .slit {
+  stroke: #8a8a8a;
+}
+.board .sq-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 3;
+  width: min(28px, 4.8cqw) !important;
+  height: min(28px, 4.8cqw) !important;
+  font-size: min(12px, 2.2cqw) !important;
+}
+.arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+.board.mini {
+  border-radius: 8px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.board.mini .sq .pc {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.board .sq {
+  position: relative;
+}
+.board .sq.can {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.board.dragging,
+.board.dragging .sq {
+  cursor: grabbing;
+}
+.board.dragging {
+  overflow: visible;
+}
+.board .sq.light.picked {
+  background: color-mix(in srgb, var(--action) 75%, var(--board-light));
+}
+.board .sq.dark.picked {
+  background: color-mix(in srgb, var(--action) 75%, var(--board-dark));
+}
+.board.dragging .sq.picked .piece {
+  z-index: 5;
+  pointer-events: none;
+}
+.board .sq.ring {
+  box-shadow: inset 0 0 0 4px var(--q-brilliant);
+}
+.board .sq.bad {
+  background: #d9705f;
+}
+.board .sq.light.bad {
+  background: #f0a99c;
+}
+.board .sq.target::after {
+  content: '';
+  position: absolute;
+  inset: 35%;
+  border-radius: 50%;
+  background: rgba(23, 16, 41, 0.42);
+  pointer-events: none;
+}
+.board .sq.target.take::after {
+  inset: 4%;
+  background: transparent;
+  border: 3px solid rgba(0, 0, 0, 0.28);
+}
+.promo {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  background: rgba(0, 0, 0, 0.55);
+}
+.promo button {
+  position: relative;
+  width: 18%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--board-light);
+  cursor: pointer;
+}

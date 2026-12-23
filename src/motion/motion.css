@@ -1,0 +1,299 @@
+.topt[data-moved][aria-checked='true'] .track::after {
+  animation: squash-on 0.36s ease-out;
+}
+.topt[data-moved][aria-checked='false'] .track::after {
+  animation: squash-off 0.36s ease-out;
+}
+@keyframes squash-on {
+  0% {
+    left: 2px;
+    width: 16px;
+  }
+  45% {
+    left: 6px;
+    width: 27px;
+    transform: scaleY(0.82);
+  }
+  100% {
+    left: 18px;
+    width: 16px;
+  }
+}
+@keyframes squash-off {
+  0% {
+    left: 18px;
+    width: 16px;
+  }
+  45% {
+    left: 3px;
+    width: 27px;
+    transform: scaleY(0.82);
+  }
+  100% {
+    left: 2px;
+    width: 16px;
+  }
+}
+
+.ed-btn.magnet {
+  transition:
+    translate 0.18s ease-out,
+    transform 0.1s,
+    box-shadow 0.1s,
+    filter 0.15s;
+}
+.magnet > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: translate 0.18s ease-out;
+}
+
+.seg {
+  position: relative;
+  isolation: isolate;
+}
+.seg.glide::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: var(--l);
+  right: var(--r);
+  top: var(--t);
+  bottom: var(--b);
+  border-radius: var(--radius-sm);
+  background: var(--action);
+  transition:
+    left 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) var(--dl, 0s),
+    right 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) var(--dr, 0s),
+    top 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) var(--dt, 0s),
+    bottom 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) var(--db, 0s);
+}
+.seg.glide > button.on,
+.seg.glide > button.on:hover {
+  background: transparent;
+}
+
+.gm-row.handoff {
+  position: relative;
+}
+.gm-row.handoff::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 16%, transparent), transparent) left / 120px 100% no-repeat,
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 18px 50% / 84px 84px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 120px 24% / 34% 13px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 120px 50% / 28% 13px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 120px 76% / 46% 13px no-repeat,
+    var(--surface);
+  background-origin: border-box;
+  animation: handoff 0.8s 0.1s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes handoff {
+  from {
+    clip-path: inset(0);
+    background-position:
+      -120px 0,
+      18px 50%,
+      120px 24%,
+      120px 50%,
+      120px 76%,
+      0 0;
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+    background-position:
+      100% 0,
+      18px 50%,
+      120px 24%,
+      120px 50%,
+      120px 76%,
+      0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-row.handoff::after {
+    display: none;
+  }
+}
+
+.modal.from-origin[open] {
+  animation: grow 0.34s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: scale(0.12);
+  }
+}
+
+.board.dragging .sq.picked .piece {
+  transition: rotate 0.16s ease-out;
+  transform-origin: 50% 15%;
+}
+
+.swap {
+  position: relative;
+  display: inline-block;
+}
+.swap > svg {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 0.2s ease,
+    filter 0.2s ease,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.swap > svg:last-child,
+.swap[data-on='true'] > svg:first-child {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.6);
+}
+.swap[data-on='true'] > svg:last-child {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+}
+
+.modal[open]::backdrop {
+  animation: veil 0.3s ease-out both;
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+}
+.modal[open] form > *,
+.modal[open] > .modal-head {
+  animation: stage 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.modal[open] form > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+.modal[open] form > :nth-child(3) {
+  animation-delay: 0.08s;
+}
+.modal[open] form > :nth-child(n + 4) {
+  animation-delay: 0.12s;
+}
+@keyframes stage {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (pointer: coarse) {
+  .icon-btn,
+  .user-chip {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .lang button {
+    min-height: 44px;
+  }
+}
+
+.icon-btn:active,
+.lang button:active {
+  transform: scale(0.94);
+  transition: transform 0.08s ease-out;
+}
+
+.sb-badge.bump {
+  animation: bump 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+@keyframes bump {
+  from {
+    scale: 0.3;
+  }
+}
+
+.spotlight {
+  position: relative;
+}
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), var(--accent-text), transparent 70%);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+@media (hover: hover) {
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .modal.modal[open] {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    box-shadow: 0 48px 0 var(--surface);
+    animation: sheet 0.45s cubic-bezier(0.25, 1.15, 0.4, 1) both;
+  }
+}
+@keyframes sheet {
+  from {
+    translate: 0 100%;
+  }
+}
+
+.odo-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.odo-cell {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(0);
+}
+.odo-size {
+  visibility: hidden;
+}
+.odo-col {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  transition: translate 0.7s cubic-bezier(0.25, 1.1, 0.35, 1);
+}
+
+.draw-check circle,
+.draw-check path {
+  stroke-dasharray: 1;
+  animation: draw 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.draw-check path {
+  animation-delay: 0.4s;
+  animation-duration: 0.3s;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}

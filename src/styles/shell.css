@@ -1,0 +1,236 @@
+.sb {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  width: var(--side-w);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 18px 14px;
+  overflow-y: auto;
+  background: var(--deep);
+}
+.sb .logo {
+  flex: none;
+  gap: 10px;
+}
+.sb .logo-name {
+  font-size: 20px;
+}
+.sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sb-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  font: 700 15px/1.2 var(--fh);
+  color: var(--soft);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.sb-link:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.sb-link.on {
+  background: var(--p-soft);
+  color: var(--p-text);
+}
+.sb-i {
+  flex: none;
+}
+.sb-badge {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--q-blunder);
+  color: #fff;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.sb-badge.warn {
+  background: color-mix(in srgb, var(--action) 24%, var(--surface));
+  color: var(--accent-text);
+  font-weight: 800;
+}
+.sb-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sb .user-chip {
+  background: transparent;
+  padding: 4px 6px;
+  font: 700 14px/1.25 var(--fh);
+}
+.sb a.user-chip:hover {
+  background: var(--fill);
+}
+.sb-signin {
+  gap: 8px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo,
+.logo:hover {
+  color: var(--ink);
+}
+.logo-mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.logo-name,
+.brand-name {
+  font-family: var(--font-logo);
+}
+.logo-name {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.brand-accent {
+  color: var(--accent-text);
+}
+.lang {
+  flex: none;
+  padding: 3px;
+}
+.lang button {
+  flex: none;
+  min-height: 34px;
+  min-width: 40px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.lang button {
+  flex: 1;
+}
+.lang-select {
+  display: none;
+}
+.user-chip {
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 12px 4px 4px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill-quiet);
+  cursor: pointer;
+  font-weight: 700;
+}
+.user-av {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--action-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+a.user-chip,
+a.user-chip:hover {
+  color: var(--ink);
+}
+.user-chip.on {
+  box-shadow: inset 0 0 0 2px var(--action);
+}
+.ft {
+  border-top: 1px solid var(--line);
+}
+.ft-in {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px;
+  padding-right: max(24px, 220px - max(0px, (100% - 1200px) / 2));
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 32px 24px;
+  color: var(--ink-muted);
+}
+.ft-about .logo {
+  color: var(--ink);
+}
+.ft-in .ft-about p {
+  margin-top: 12px;
+  max-width: 32ch;
+}
+.ft-in nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ft-in nav h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.ft-in nav a,
+.ft-in nav a:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-muted);
+}
+.ft-in nav button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.ft-in nav a:hover,
+.ft-in nav button:hover {
+  color: var(--accent-text);
+}
+.ft-note {
+  grid-column: 1 / -1;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+@media (max-width: 1023px) {
+  .ft-in {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ft-about {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 479px) {
+  .ft-in {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .ft-in {
+    padding: 28px 24px 80px;
+  }
+}

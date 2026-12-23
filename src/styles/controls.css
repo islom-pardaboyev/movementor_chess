@@ -1,0 +1,114 @@
+.modal {
+  width: min(600px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+}
+.modal::backdrop {
+  background: rgba(10, 10, 9, 0.72);
+  backdrop-filter: blur(6px);
+}
+.modal[open] {
+  animation: pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modal-head h2 {
+  font-size: 28px;
+}
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill-quiet);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.qi svg {
+  width: 68%;
+  height: 68%;
+  fill: currentColor;
+}
+
+.eg {
+  position: relative;
+  height: 96px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--piece-black);
+  border: 1px solid var(--line);
+}
+.eg svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.eg.click {
+  cursor: pointer;
+}
+.eg-white {
+  fill: #f4f4f2;
+}
+.eg-mid {
+  stroke: var(--action);
+  stroke-opacity: 0.6;
+  stroke-width: 1;
+}
+.eg-curline {
+  stroke: var(--action);
+  stroke-width: 2;
+}
+.eg-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--piece-black);
+  pointer-events: none;
+}
+
+.state {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 80px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+.state h1 {
+  font-size: 36px;
+}
+
+.sb-mode {
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--muted);
+}
+.sb-toggle {
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--muted);
+}

@@ -1,0 +1,99 @@
+.ed-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 20px 12px;
+  border: 0;
+  border-radius: 11px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.08s ease-out,
+    box-shadow 0.08s ease-out,
+    background 0.12s ease-out;
+}
+.ed-btn:focus-visible,
+.ed-input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.ed-btn--primary {
+  background: var(--action);
+  color: var(--on-action);
+  box-shadow: inset 0 -4px 0 var(--action-edge);
+}
+.ed-btn--primary:hover {
+  background: var(--action-hover);
+}
+.ed-btn--secondary {
+  background: var(--fill);
+  color: var(--ink);
+  box-shadow: inset 0 -4px 0 var(--g-edge);
+}
+.ed-btn--secondary:hover {
+  background: var(--fill-h);
+}
+.ed-btn--lg {
+  min-height: 56px;
+  padding: 14px 26px 18px;
+  font-size: 17px;
+}
+.ed-btn:active {
+  transform: translateY(3px);
+}
+.ed-btn--primary:active {
+  box-shadow: inset 0 -1px 0 var(--action-edge);
+}
+.ed-btn--secondary:active {
+  box-shadow: inset 0 -1px 0 var(--g-edge);
+}
+
+.ed-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-sans);
+}
+.ed-field__label {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ed-field__hint {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.ed-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+.ed-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+.ed-input[aria-invalid='true'] {
+  padding: 11px 13px;
+  border: 2px solid var(--result-loss);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-btn {
+    transition: none;
+  }
+}

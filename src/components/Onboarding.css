@@ -1,0 +1,144 @@
+.ob {
+  width: min(400px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 16px 20px 20px;
+  overflow: auto;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  animation: pop 0.3s ease-out both;
+}
+.ob::backdrop {
+  background: rgba(10, 10, 9, 0.78);
+}
+.ob-head,
+.ob-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ob-dots {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ob-dots li {
+  width: 24px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-quiet);
+}
+.ob-dots li.on {
+  background: var(--action);
+}
+.ob-skip,
+.ob-link {
+  min-height: 36px;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ob-link {
+  color: var(--accent-text);
+}
+.ob-step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+  text-align: center;
+}
+.ob-step h2 {
+  margin: 0;
+  font-size: 24px;
+  text-wrap: balance;
+}
+.ob-step p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+.ob-row > * {
+  flex: 1;
+}
+.ob-board {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: max(220px, min(100%, 100dvh - 360px));
+  margin: 0 auto;
+  touch-action: none;
+}
+.ob-eval {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--piece-black);
+}
+.ob-eval span {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--piece-white);
+  transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ob-step p.ob-say {
+  min-height: 3em;
+  font-weight: 700;
+}
+.ob-step p.ob-say.best {
+  color: var(--accent-text);
+}
+.ob-step p.ob-say.miss {
+  color: var(--q-miss-text);
+}
+.ob-step p.ob-say.blunder {
+  color: var(--q-blunder-text);
+}
+.ob-target {
+  position: relative;
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  animation: ob-ring 1.2s ease-in-out infinite;
+}
+@keyframes ob-ring {
+  50% {
+    outline-offset: 9px;
+  }
+}
+.ob-tip {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(16px + var(--tabbar-h));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 12px 14px 12px 18px;
+  border: 2px solid var(--action);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  font-weight: 700;
+}
+.ob-tip .ed-btn {
+  flex: none;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob,
+  .ob-target {
+    animation: none;
+  }
+}

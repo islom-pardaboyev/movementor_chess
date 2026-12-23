@@ -1,0 +1,29 @@
+.ava {
+  position: relative;
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.ava > .pc {
+  position: absolute;
+  inset: 14%;
+}
+.ava.ava-wn {
+  background: var(--board-dark);
+}
+.ava.ava-wq {
+  background: color-mix(in srgb, var(--q-tricky) 60%, var(--action-edge));
+}
+.ava.ava-wr {
+  background: color-mix(in srgb, var(--q-brilliant) 55%, var(--piece-black));
+}
+.ava.ava-bk {
+  background: var(--q-inaccuracy);
+}
+.ava.ava-bb {
+  background: color-mix(in srgb, var(--q-best) 55%, var(--piece-white));
+}
+.ava.ava-bp {
+  background: color-mix(in srgb, var(--q-mistake) 70%, var(--piece-white));
+}

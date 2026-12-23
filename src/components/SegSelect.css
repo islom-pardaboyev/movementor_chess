@@ -1,0 +1,14 @@
+.segsel > .dd {
+  display: none;
+}
+@media (max-width: 760px) {
+  .segsel {
+    flex: 1 1 100%;
+  }
+  .segsel > .seg {
+    display: none;
+  }
+  .segsel > .dd {
+    display: block;
+  }
+}
