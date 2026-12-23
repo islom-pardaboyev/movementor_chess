@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function shortText(data, key) { return !(key in data) || (data[key] is string && data[key].size() < 5000); }
+    function validGame(game) {
+      return game is map && game.keys().size() <= 30
+        && (!('pgn' in game) || (game.pgn is string && game.pgn.size() < 200000))
+        && (!('me' in game) || (game.me is string && game.me.size() < 100));
+    }
+    match /site/public { allow read: if true; allow write: if false; }
+    match /favorites/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ids'])
+        && request.resource.data.ids is list
+        && request.resource.data.ids.size() <= 2000;
+    }
+    match /users/{uid}/games/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && id.size() < 100
+        && request.resource.data.keys().hasOnly(['game', 'model', 'depth', 'analyzedAt', 'imported', 'updatedAt'])
+        && (!('game' in request.resource.data) || validGame(request.resource.data.game))
+        && (!('model' in request.resource.data)
+          || (request.resource.data.model is string && request.resource.data.model.size() < 50))
+        && (!('depth' in request.resource.data) || request.resource.data.depth is number)
+        && (!('imported' in request.resource.data) || request.resource.data.imported is bool)
+        && (!('analyzedAt' in request.resource.data)
+          || request.resource.data.analyzedAt == request.time
+          || (resource != null && request.resource.data.analyzedAt == resource.data.get('analyzedAt', null)));
+    }
+    match /users/{uid}/analyses/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && id.size() < 100
+        && request.resource.data.keys().hasOnly(['evals', 'updatedAt'])
+        && request.resource.data.evals is string
+        && request.resource.data.evals.size() < 1000000;
+    }
+    match /users/{uid}/meta/settings {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['prefs', 'theme', 'board', 'lang', 'chesscom', 'intro', 'practice', 'drills', 'account'])
+        && shortText(request.resource.data, 'prefs')
+        && shortText(request.resource.data, 'theme')
+        && shortText(request.resource.data, 'board')
+        && shortText(request.resource.data, 'lang')
+        && shortText(request.resource.data, 'chesscom')
+        && shortText(request.resource.data, 'intro')
+        && shortText(request.resource.data, 'account')
+        && (!('practice' in request.resource.data)
+          || (request.resource.data.practice is string && request.resource.data.practice.size() < 200000))
+        && (!('drills' in request.resource.data)
+          || (request.resource.data.drills is string && request.resource.data.drills.size() < 20000));
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

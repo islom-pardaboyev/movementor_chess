@@ -1,0 +1,10 @@
+node_modules
+dist
+public/engine
+.env*
+!.env.example
+*.local
+*.tar.gz
+.cl*
+.vercel
+/demo

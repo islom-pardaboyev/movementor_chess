@@ -1,0 +1,9 @@
+dist
+public
+node_modules
+.vercel
+package-lock.json
+src/pieces/design-data.json
+.cl*
+src/analysis/openings.data.ts
+.impeccable

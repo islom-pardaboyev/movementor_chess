@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#222129" />
+    <script src="/theme-init.js"></script>
+    <title>MoveMentor: shaxmat partiyalarini bepul tahlil qiling</title>
+    <meta
+      name="description"
+      content="Chess.com partiyalaringizni Stockfish bilan bepul va cheksiz tahlil qiling: xatolar, eng yaxshi yurishlar va aniqlik foizi. Chess.com nomi yoki PGN yetarli."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="application-name" content="MoveMentor" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MoveMentor" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#9d85f5" />
+    <meta name="msapplication-config" content="/browserconfig.xml" />
+    <meta name="msapplication-TileColor" content="#2b2a33" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MoveMentor" />
+    <meta property="og:locale" content="uz_UZ" />
+    <meta property="og:title" content="MoveMentor: shaxmat partiyalarini bepul tahlil qiling" />
+    <meta
+      property="og:description"
+      content="Chess.com partiyalaringizni Stockfish bilan bepul va cheksiz tahlil qiling: xatolar, eng yaxshi yurishlar va aniqlik foizi. Chess.com nomi yoki PGN yetarli."
+    />
+    <meta property="og:image" content="/social/og-image.jpg?v=2" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="MoveMentor logotipi" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MoveMentor: shaxmat partiyalarini bepul tahlil qiling" />
+    <meta
+      name="twitter:description"
+      content="Chess.com partiyalaringizni Stockfish bilan bepul va cheksiz tahlil qiling: xatolar, eng yaxshi yurishlar va aniqlik foizi. Chess.com nomi yoki PGN yetarli."
+    />
+    <meta name="twitter:image" content="/social/twitter-card.jpg?v=2" />
+    <meta name="twitter:image:alt" content="MoveMentor logotipi" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "MoveMentor",
+        "description": "Chess.com partiyalaringizni Stockfish bilan bepul va cheksiz tahlil qiling: xatolar, eng yaxshi yurishlar va aniqlik foizi. Chess.com nomi yoki PGN yetarli.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "inLanguage": ["uz", "en", "ru"],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "UZS" }
+      }
+    </script>
+    <style>
+      body {
+        margin: 0;
+        background: #2b2a33;
+      }
+      .ld {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        background: #2b2a33;
+        color: #b9b6c6;
+        font:
+          600 14px 'Manrope Variable',
+          system-ui,
+          sans-serif;
+      }
+      :root[data-theme='light'] body,
+      :root[data-theme='light'] .ld {
+        background: #f5f4f9;
+      }
+      :root[data-theme='light'] .ld {
+        color: #55526a;
+      }
+      .ld-mark {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
+        background: #9d85f5;
+        box-shadow: 0 6px 0 #5b45a8;
+        fill: #171029;
+      }
+      .ld-bar {
+        display: flex;
+        margin-top: 8px;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .ld-bar i {
+        width: 18px;
+        height: 14px;
+        background: #9d85f5;
+        opacity: 0.3;
+        animation: ld-step 1.2s ease-in-out infinite;
+      }
+      .ld-bar i:nth-child(2) {
+        animation-delay: 0.1s;
+      }
+      .ld-bar i:nth-child(3) {
+        animation-delay: 0.2s;
+      }
+      .ld-bar i:nth-child(4) {
+        animation-delay: 0.3s;
+      }
+      .ld-bar i:nth-child(5) {
+        animation-delay: 0.4s;
+      }
+      .ld-bar i:nth-child(6) {
+        animation-delay: 0.5s;
+      }
+      .ld-text {
+        min-height: 20px;
+      }
+      @keyframes ld-step {
+        40% {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ld-bar i {
+          animation: none;
+        }
+        .ld-bar i:nth-child(odd) {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript
+      ><h1>MoveMentor: shaxmat partiyalarini bepul tahlil qiling</h1>
+      <p>
+        Stockfish bilan cheksiz va bepul shaxmat partiyasi tahlili: xatolar, eng yaxshi yurishlar va aniqlik foizi.
+        Chess.com nomi yoki PGN kifoya.
+      </p></noscript
+    >
+    <div id="root">
+      <div class="ld" role="status" aria-label="MoveMentor">
+        <svg class="ld-mark" viewBox="0 0 512 512" aria-hidden="true">
+          <path
+            d="M165.99 367.05Q153.7 367.05 147.1 360.29Q140.49 353.54 140.49 341.25V170.75Q140.49 158.16 147.56 151.55Q154.62 144.95 167.53 144.95Q178.28 144.95 184.58 149.09Q190.87 153.24 196.1 162.76L256.61 271.82L317.13 162.76Q322.66 153.24 328.96 149.09Q335.26 144.95 346.01 144.95Q358.3 144.95 364.9 151.55Q371.51 158.16 371.51 170.75V341.25Q371.51 353.54 365.06 360.29Q358.6 367.05 346.01 367.05Q333.72 367.05 327.12 360.29Q320.51 353.54 320.51 341.25V246.94L277.5 321.59Q273.2 328.35 268.44 331.72Q263.68 335.1 255.69 335.1Q248.01 335.1 243.1 331.72Q238.18 328.35 234.19 321.59L191.49 247.55V341.25Q191.49 353.54 185.04 360.29Q178.59 367.05 165.99 367.05Z"
+          />
+        </svg>
+        <span class="ld-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="ld-text"></span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

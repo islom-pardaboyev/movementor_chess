@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "MoveMentor: şaxmat partiyasi tahlili",
+  "short_name": "MoveMentor",
+  "description": "Chess.com partiyalarini Stockfish bilan bepul tahlil qiling.",
+  "lang": "uz",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2b2a33",
+  "theme_color": "#222129",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/maskable-icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Partiyalar",
+      "url": "/games",
+      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
