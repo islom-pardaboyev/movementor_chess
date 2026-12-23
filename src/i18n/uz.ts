@@ -1,7 +1,7 @@
 import type { Quality } from '../analysis/types.ts'
 import { landingUz } from './landing/uz.ts'
 import { legalUz } from './legal/uz.ts'
-import type { Fact } from '../analysis/types.ts'
+import type { Fact, Sacrifice } from '../analysis/types.ts'
 export type Dict = typeof uz
 export const uz = {
   langName: 'Özbekça',
@@ -182,6 +182,21 @@ export const uz = {
         }
         return list.map((f) => cap(one(f))).join(' ')
       },
+      sacrifice: (s: Sacrifice, offer: string, threats: string, tactic: string): string =>
+        [
+          `Nega ajoyib? ${offer}`,
+          threats && `Yurişning özi: ${threats}`,
+          `Raqib uni olsa (${s.accept}), javob ${s.reply}.`,
+          tactic,
+          {
+            mate: `${s.mate} yurişda majburiy mat.`,
+            material: `Material ortiği bilan qaytadi, baho ${s.eval}.`,
+            regain: `Material töliq qaytadi, baho ${s.eval}.`,
+            position: `Material darhol qaytmaydi, lekin pozitsiya buni qoplaydi: baho ${s.eval}.`,
+          }[s.outcome],
+        ]
+          .filter(Boolean)
+          .join(' '),
       say: (q: Quality, o: { san: string; best: string; before: string; after: string; loss: number }) => {
         const alt = o.best ? ` ${o.best} yaxşiroq edi.` : ''
         const ev = ` Baho: ${o.before} → ${o.after}.`
@@ -848,6 +863,7 @@ export const uz = {
       credit: 'Klassik figuralar: cburnett töplami, Colin M.L. Burnett (GPLv2+).',
       keyMoments: 'Asosiy daqiqalar',
       punish: 'Raqibning eng yaxşi javobi:',
+      ifTaken: 'Qurbonlik olinsa:',
       phases: { opening: 'Oçiliş', middlegame: 'Örta öyin', endgame: 'Endşpil' },
       noMoments: 'Qöpol xato yoki boy berilgan imkoniyat yöq.',
       rerun: 'Qayta tahlil qiliş',

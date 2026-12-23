@@ -5,7 +5,9 @@ import { openingName } from '../../analysis/book.ts'
 import { classify, summarize } from '../../analysis/classify.ts'
 import { insight, isGood, owedBy, suggestions } from '../../analysis/insight.ts'
 import { phaseAccuracy } from '../../analysis/phases.ts'
+import { offerOf, sacrificeOf } from '../../analysis/sacrifice.ts'
 import type { GameInfo, PositionEval, Quality, Tone } from '../../analysis/types.ts'
+import { useLiveEval } from '../../analysis/useLiveEval.ts'
 import { formatEval, lineWin } from '../../analysis/winpct.ts'
 import { Board } from '../../components/Board.tsx'
 import { GameEnd } from '../../components/GameEnd.tsx'
@@ -99,13 +101,24 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
     () => (row ? insight(path.fens[at - 1]!, row, path.evals[at - 1], cur, owedBy(path.moves.slice(0, at - 1))) : null),
     [row, path, at, cur],
   )
+  const offer = useMemo(
+    () => (row?.quality === 'brilliant' ? offerOf(path.fens[at - 1]!, row.uci) : null),
+    [row, path, at],
+  )
+  const probe = useLiveEval(offer ? [offer.fen] : [], used)
+  const reply = offer ? probe.evals[offer.fen]?.lines[0] : undefined
+  const deal = useMemo(
+    () => (offer ? sacrificeOf(path.fens[at - 1]!, row!.uci, reply) : null),
+    [offer, reply, row, path, at],
+  )
   const ideas = useMemo(() => suggestions(fen, cur), [fen, cur])
+  const drawn = deal?.arrows ?? why?.arrows
   const marks =
-    ideasOn || !why?.arrows.length
+    ideasOn || !drawn?.length
       ? ideas
           .slice(0, ideasOn ? 3 : 1)
           .map((s, i) => ({ from: s.from, to: s.to, tone: 'idea' as Tone, fade: 1 - i * 0.3 }))
-      : why.arrows.filter((a, i, all) => all.findIndex((b) => a.from === b.from && a.to === b.to) === i)
+      : drawn.filter((a, i, all) => all.findIndex((b) => a.from === b.from && a.to === b.to) === i)
   const tones = [...new Set(marks.map((m) => m.tone))]
   const bestPv = path.evals[at - 1]?.lines[0]?.pv ?? []
   const whyPv = cur?.lines[0]?.pv.slice(0, 5) ?? []
@@ -158,7 +171,15 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
   )
 
   const title = move ? moveLabel(path.moves, at) : t.startPos
-  const fact = why ? t.fb.facts(why.facts) : ''
+  const fact = why && !deal ? t.fb.facts(why.facts) : ''
+  const reason = deal
+    ? t.fb.sacrifice(
+        deal,
+        t.fb.facts([{ k: 'sacrifice', p: deal.piece }]),
+        t.fb.facts(deal.threats),
+        t.fb.facts(deal.tactic),
+      )
+    : ''
   const say = row
     ? t.fb.say(row.quality, {
         san: row.san,
@@ -247,7 +268,7 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
             title={title}
             text={
               row
-                ? [fact, say].filter(Boolean).join(' ')
+                ? [[fact, say].filter(Boolean).join(' '), reason].filter(Boolean).join('\n\n')
                 : thinking
                   ? u.thinking
                   : live.failed && branch
@@ -255,11 +276,19 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
                     : metaBits.join(' · ')
             }
             evalText={thinking ? '…' : evalText}
-            line={{
-              label: u.punish,
-              sans: punishSans,
-              onPlay: (n) => playMoves(...punishPv.slice(0, n)),
-            }}
+            line={
+              deal
+                ? {
+                    label: u.ifTaken,
+                    sans: sanList(fen, deal.line),
+                    onPlay: (n) => playMoves(...deal.line.slice(0, n)),
+                  }
+                : {
+                    label: u.punish,
+                    sans: punishSans,
+                    onPlay: (n) => playMoves(...punishPv.slice(0, n)),
+                  }
+            }
             ideas={ideas}
             ideasOn={ideasOn}
             onIdeas={() => setIdeasOn(!ideasOn)}

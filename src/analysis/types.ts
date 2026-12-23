@@ -84,3 +84,22 @@ export interface Insight {
   facts: Fact[]
   arrows: Mark[]
 }
+
+export interface Offer {
+  piece: PieceSymbol
+  accept: string
+  fen: string
+}
+
+export interface Sacrifice {
+  piece: PieceSymbol
+  accept: string
+  reply: string
+  threats: Fact[]
+  tactic: Fact[]
+  outcome: 'mate' | 'material' | 'regain' | 'position'
+  mate?: number
+  eval: string
+  line: string[]
+  arrows: Mark[]
+}

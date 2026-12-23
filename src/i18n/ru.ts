@@ -2,7 +2,7 @@ import type { Quality } from '../analysis/types.ts'
 import type { Dict } from './uz.ts'
 import { landingRu } from './landing/ru.ts'
 import { legalRu } from './legal/ru.ts'
-import type { Fact } from '../analysis/types.ts'
+import type { Fact, Sacrifice } from '../analysis/types.ts'
 
 const days = (n: number) => {
   const a = n % 10
@@ -207,6 +207,21 @@ export const ru: Dict = {
         }
         return list.map((f) => cap(one(f))).join(' ')
       },
+      sacrifice: (s: Sacrifice, offer: string, threats: string, tactic: string): string =>
+        [
+          `Почему блестяще? ${offer}`,
+          threats && `Сам ход: ${threats}`,
+          `Если фигуру возьмут (${s.accept}), ответ ${s.reply}.`,
+          tactic,
+          {
+            mate: `Форсированный мат в ${s.mate}.`,
+            material: `Материал возвращается с лихвой, оценка ${s.eval}.`,
+            regain: `Материал возвращается полностью, оценка ${s.eval}.`,
+            position: `Материал возвращается не сразу, но позиция это компенсирует: оценка ${s.eval}.`,
+          }[s.outcome],
+        ]
+          .filter(Boolean)
+          .join(' '),
       say: (q: Quality, o: { san: string; best: string; before: string; after: string; loss: number }) => {
         const alt = o.best ? ` Лучше было ${o.best}.` : ''
         const ev = ` Оценка: ${o.before} → ${o.after}.`
@@ -878,6 +893,7 @@ export const ru: Dict = {
       credit: 'Классические фигуры: набор cburnett, Colin M.L. Burnett (GPLv2+).',
       keyMoments: 'Ключевые моменты',
       punish: 'Лучший ответ соперника:',
+      ifTaken: 'Если жертву примут:',
       phases: { opening: 'Дебют', middlegame: 'Миттельшпиль', endgame: 'Эндшпиль' },
       noMoments: 'Зевков и упущенных возможностей нет.',
       rerun: 'Проанализировать заново',

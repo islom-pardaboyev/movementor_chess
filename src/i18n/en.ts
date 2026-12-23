@@ -2,7 +2,7 @@ import type { Quality } from '../analysis/types.ts'
 import type { Dict } from './uz.ts'
 import { landingEn } from './landing/en.ts'
 import { legalEn } from './legal/en.ts'
-import type { Fact } from '../analysis/types.ts'
+import type { Fact, Sacrifice } from '../analysis/types.ts'
 
 export const en: Dict = {
   langName: 'English',
@@ -192,6 +192,21 @@ export const en: Dict = {
         }
         return list.map((f) => cap(one(f))).join(' ')
       },
+      sacrifice: (s: Sacrifice, offer: string, threats: string, tactic: string): string =>
+        [
+          `Why brilliant? ${offer}`,
+          threats && `The move itself: ${threats}`,
+          `If it is taken (${s.accept}), the answer is ${s.reply}.`,
+          tactic,
+          {
+            mate: `Mate is forced in ${s.mate}.`,
+            material: `The material comes back with interest, evaluation ${s.eval}.`,
+            regain: `The material comes back in full, evaluation ${s.eval}.`,
+            position: `The material does not come back at once, but the position makes up for it: evaluation ${s.eval}.`,
+          }[s.outcome],
+        ]
+          .filter(Boolean)
+          .join(' '),
       say: (q: Quality, o: { san: string; best: string; before: string; after: string; loss: number }) => {
         const alt = o.best ? ` ${o.best} was better.` : ''
         const ev = ` Evaluation: ${o.before} → ${o.after}.`
@@ -862,6 +877,7 @@ export const en: Dict = {
       credit: 'Classic pieces: cburnett set by Colin M.L. Burnett (GPLv2+).',
       keyMoments: 'Key moments',
       punish: 'Opponent’s best reply:',
+      ifTaken: 'If it is taken:',
       phases: { opening: 'Opening', middlegame: 'Middlegame', endgame: 'Endgame' },
       noMoments: 'No blunders or missed chances.',
       rerun: 'Re-run analysis',
