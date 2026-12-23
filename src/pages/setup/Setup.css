@@ -1,0 +1,454 @@
+body:has(.su) .fb-fab {
+  display: none;
+}
+.su {
+  width: 100%;
+  max-width: 1168px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+}
+.su .skel {
+  margin-bottom: 16px;
+}
+.su-head {
+  margin: 8px 0 20px;
+}
+.su-head h1 {
+  font-size: 34px;
+}
+.su-head p {
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+}
+.su-tag {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-quiet);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+.su-tag.accent {
+  background: var(--active-row);
+  color: var(--accent-text);
+}
+.su-tag.win {
+  background: color-mix(in srgb, var(--result-win) 16%, transparent);
+  color: var(--win-text);
+}
+.su-used {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--active-row);
+  font-size: 14px;
+}
+.su-used p {
+  flex: 1 1 280px;
+  margin: 0;
+}
+.su-used {
+  margin: 0 0 16px;
+}
+.su-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  align-items: start;
+  gap: 28px;
+}
+.su-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.su-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.su-presets button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 20px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.su-presets button[aria-pressed='true'] {
+  border: 2px solid var(--action);
+  padding: 23px 19px;
+  background: var(--p-soft);
+}
+.su-presets b {
+  font-family: var(--font-heading);
+  font-size: 19px;
+}
+.su-presets span {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.su-more {
+  padding: 0 24px;
+}
+.su-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.su-more summary::-webkit-details-marker {
+  display: none;
+}
+.su-more summary svg {
+  transform: rotate(90deg);
+}
+.su-more[open] summary svg {
+  transform: rotate(-90deg);
+}
+.su-field {
+  padding-bottom: 20px;
+}
+.su-field p {
+  margin: 8px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.su-field p.su-ok-text {
+  color: var(--win-text);
+}
+.su-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+}
+.su-range {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+.su-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--action) 0 var(--fill), var(--fill-quiet) var(--fill) 100%);
+}
+.su-range::-moz-range-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--action) 0 var(--fill), var(--fill-quiet) var(--fill) 100%);
+}
+.su-range::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  margin-top: -9px;
+  border: 4px solid var(--action);
+  border-radius: 50%;
+  background: var(--piece-white);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
+  appearance: none;
+}
+.su-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 4px solid var(--action);
+  border-radius: 50%;
+  background: var(--piece-white);
+}
+.su-engines {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--fill-quiet);
+}
+.su-engines button {
+  min-width: 64px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 700 14px var(--font-heading);
+  cursor: pointer;
+}
+.su-engines button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.su-engines button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.su-finds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.su-finds li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.su-finds li:first-child {
+  border-top: 0;
+}
+.su-finds li.ok {
+  color: var(--ink);
+}
+.su-finds li > span:nth-child(2) {
+  flex: 1;
+}
+.su-finds small {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+.su-ck {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--fill-quiet);
+}
+.su-finds li.ok .su-ck {
+  background: var(--action);
+  color: var(--on-action);
+}
+.su-start {
+  width: 100%;
+}
+.su-under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.su-remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.su-game {
+  padding: 24px;
+}
+.su-final {
+  width: 100%;
+  max-width: 370px;
+  margin: 0 auto 16px;
+}
+.su-sides {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.su-sides li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.su-sides b {
+  overflow-wrap: anywhere;
+}
+.su-sides .su-tag {
+  margin-left: auto;
+}
+.su-chips {
+  margin: 12px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.su-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+.su-stage {
+  display: flex;
+  gap: 18px;
+  width: 100%;
+  max-width: min(630px, calc(100dvh - 120px));
+}
+.su-eval {
+  position: relative;
+  flex: none;
+  width: 16px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--piece-black);
+}
+.su-eval i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: var(--piece-white);
+  transition: height 0.3s;
+}
+.su-board {
+  flex: 1;
+  min-width: 0;
+}
+.su-status {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.su-status h1 {
+  font-size: 34px;
+}
+.su-count {
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+}
+.su-progress {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--fill-quiet);
+}
+.su-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--action);
+  transition: width 0.3s;
+}
+.su-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.su-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-muted);
+}
+.su-steps li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+}
+.su-steps li.done {
+  color: var(--ink);
+}
+.su-steps li.done > span {
+  border: 0;
+  color: var(--win-text);
+}
+.su-steps li.now {
+  color: var(--ink);
+  font-weight: 700;
+}
+.su-steps li.now > span {
+  border-color: var(--p-soft);
+  border-top-color: var(--action);
+  animation: spin 0.8s linear infinite;
+}
+.su-stay {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--p-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.su-stay svg {
+  flex: none;
+  color: var(--accent-text);
+}
+.su-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 1100px) {
+  .su-grid,
+  .su-run {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .su-final {
+    max-width: 260px;
+  }
+  .su-stage {
+    max-width: min(520px, 100%);
+    margin: 0 auto;
+  }
+}
+@media (max-width: 640px) {
+  .su {
+    padding: 16px 16px 32px;
+  }
+  .su-head h1,
+  .su-status h1 {
+    font-size: 28px;
+  }
+  .su-presets {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .su-presets button,
+  .su-presets button[aria-pressed='true'] {
+    gap: 4px;
+    padding: 14px 16px;
+  }
+  .su-more {
+    padding: 0 16px;
+  }
+  .su-final {
+    max-width: 180px;
+  }
+  .su-stage {
+    gap: 10px;
+  }
+}

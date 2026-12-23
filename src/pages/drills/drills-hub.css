@@ -1,0 +1,265 @@
+body:has(.dr-play) .fb-fab {
+  display: none;
+}
+.dr {
+  width: 100%;
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: 32px 32px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.dr h1 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.2;
+}
+.dr h1 + p {
+  margin: 6px 0 0;
+}
+.dr a.card {
+  color: var(--ink);
+}
+.dr a.card:hover {
+  border-color: var(--edge);
+}
+.dr-mini {
+  width: 100%;
+  pointer-events: none;
+}
+.dr-back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-weight: 800;
+  font-size: 15px;
+}
+.dr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dr-head .dr-seg {
+  min-width: 240px;
+}
+
+.dr-hero {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--p-soft);
+}
+.dr-hero.empty {
+  background: var(--surface);
+}
+.dr-hero > .dr-mini {
+  flex: none;
+  width: 220px;
+}
+.dr-hero.empty > .dr-mini {
+  width: 112px;
+}
+.dr-hero > div:last-child {
+  min-width: 0;
+}
+.dr-hero h2 {
+  margin: 0;
+  font-size: 28px;
+}
+.dr-hero p {
+  margin: 8px 0 18px;
+  line-height: 1.5;
+}
+.dr-hero-skel {
+  height: 220px;
+  border-radius: 16px;
+}
+.dr-hub {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
+  gap: 24px;
+}
+.dr-hubcard {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px;
+}
+.dr-hubcard > .dr-mini {
+  flex: none;
+  width: 132px;
+}
+.dr-hubtext {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.dr-hubtext h2,
+.dr-hubtext p {
+  margin: 0;
+}
+.dr-hubtext h2 {
+  font-size: 20px;
+}
+.dr-hubtext p {
+  line-height: 1.5;
+}
+.dr-bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--fill-quiet);
+}
+.dr-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--action);
+}
+.dr-last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  font-size: 13px;
+}
+.dr-last .dr-mini {
+  flex: none;
+  width: 64px;
+}
+.dr-last > div:nth-child(2) {
+  flex: 1 1 200px;
+}
+.dr-last .h {
+  margin: 2px 0;
+  font-size: 18px;
+}
+
+.dr-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--fill-quiet);
+}
+.dr-seg button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 700 14px var(--font-heading);
+  cursor: pointer;
+}
+.dr-seg button.on {
+  background: var(--action);
+  color: var(--on-action);
+}
+.dr-seg button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.dr-seg small,
+.dr-chip small {
+  margin-left: 6px;
+}
+.dr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.dr-chip {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-soft);
+  font: 600 14px var(--font-sans);
+  cursor: pointer;
+}
+.dr-chip.on {
+  border-color: var(--action);
+  background: var(--p-soft);
+  color: var(--accent-text);
+}
+.dr-count {
+  margin-left: auto;
+  font-size: 14px;
+}
+.dr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px;
+}
+.dr-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.dr-itemhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: 17px;
+}
+.dr-solved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.dr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.dr-tag {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-quiet);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+.dr-tag.win {
+  color: var(--win-text);
+}
+.dr-ok {
+  color: var(--win-text);
+}
+.dr-bad {
+  color: var(--loss-text);
+}
+.dr-skel-board {
+  aspect-ratio: 1;
+  border-radius: 10px;
+}
+.dr-skel-line {
+  width: 70%;
+  height: 14px;
+}
+.dr-skel-line.short {
+  width: 45%;
+}

@@ -1,0 +1,356 @@
+.ac {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 1168px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+}
+.ac-title {
+  margin: 0;
+  font-size: 34px;
+}
+.ac-email {
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.ac-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.ac-card {
+  scroll-margin-top: 16px;
+}
+.ac-card h2 + .ac-row {
+  padding-top: 0;
+  border-top: 0;
+}
+.ac-card:focus {
+  outline: none;
+}
+.ac-own {
+  display: grid;
+  font-size: 18px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--on-action);
+}
+.ac-own img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ac-note {
+  display: flex;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--result-win) 16%, var(--surface));
+}
+.ac-note.failed {
+  background: color-mix(in srgb, var(--loss-text) 12%, var(--surface));
+}
+.ac-note svg {
+  flex: none;
+  color: var(--win-text);
+}
+.ac-note.failed svg {
+  color: var(--loss-text);
+}
+.ac-note b,
+.ac-note span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.ac-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ac-hint svg {
+  flex: none;
+  margin-top: 2px;
+}
+.ac-hint.bad {
+  color: var(--loss-text);
+}
+.ac-hint.ok {
+  color: var(--win-text);
+}
+.ac-block .ed-input {
+  width: 100%;
+}
+.ac-save {
+  margin-top: 14px;
+}
+.ac-field {
+  display: flex;
+  gap: 10px;
+}
+.ac-field .ed-input {
+  flex: 1;
+  min-width: 0;
+}
+.ac-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.ac-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: 500 13px var(--font-body);
+  cursor: pointer;
+}
+.ac-swatch i {
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: conic-gradient(var(--d) 25%, var(--l) 0 50%, var(--d) 0 75%, var(--l) 0);
+}
+.ac-swatch[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 800;
+}
+.ac-swatch[aria-pressed='true'] i {
+  outline: 3px solid var(--action);
+  outline-offset: 1px;
+}
+.ac-preview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 208px;
+  aspect-ratio: 1;
+  margin: 16px auto 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+.ac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.ac-delete-open {
+  color: var(--loss-text);
+}
+.ac-delete {
+  background: var(--danger);
+  color: var(--on-danger);
+  box-shadow: inset 0 -4px 0 var(--danger-edge);
+}
+.ac-delete:disabled {
+  opacity: 0.55;
+}
+.ac-gone {
+  max-width: 640px;
+}
+.ac-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 20;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.ac-toast span {
+  display: block;
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--win-text);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ac-card {
+  padding: 24px;
+}
+.ac-card h2 {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.ac-sub {
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ac-gap {
+  margin-bottom: 16px !important;
+}
+.ac-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.ac-row:last-child {
+  padding-bottom: 0;
+}
+.ac-row.nowrap {
+  flex-wrap: nowrap;
+}
+.ac-row > b,
+.ac-row-t b {
+  font-size: 15px;
+}
+.ac-row-t {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.ac-row.nowrap .ac-row-t {
+  flex-basis: auto;
+}
+.ac-row-t b {
+  display: block;
+}
+.ac-row-t > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ac-block {
+  margin-top: 20px;
+}
+.ac-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.ac-avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 6px;
+}
+.ac-pick {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.ac-pick > span {
+  width: 52px;
+  height: 52px;
+}
+.ac-pick:hover {
+  transform: translateY(-2px);
+}
+.ac-pick[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 6px var(--action);
+}
+.ac-preview > span {
+  position: relative;
+}
+.ac-preview .piece {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+}
+.ac-preview em {
+  position: absolute;
+  font: 800 11px var(--font-heading);
+}
+.ac-preview .rank {
+  top: 2px;
+  left: 4px;
+}
+.ac-preview .file {
+  right: 4px;
+  bottom: 1px;
+}
+.ac-tag {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--result-win) 16%, transparent);
+  color: var(--win-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+.ac-date {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.ac-modal {
+  width: min(440px, calc(100vw - 24px));
+}
+.ac-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ac-modes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.ac-modes svg {
+  flex: none;
+}
+@media (max-width: 900px) {
+  .ac-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .ac {
+    padding: 18px 16px 40px;
+  }
+  .ac-title {
+    font-size: 26px;
+  }
+  .ac-card {
+    padding: 18px;
+  }
+  .ac-row .seg {
+    flex: 1 1 100%;
+  }
+  .ac-row .ac-modes button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .ac-row .seg button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+  .ac-field {
+    flex-direction: column;
+  }
+}

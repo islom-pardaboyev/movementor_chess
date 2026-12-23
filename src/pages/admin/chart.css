@@ -1,0 +1,70 @@
+.adm-chart {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-rows: 200px auto;
+  gap: 6px 10px;
+  padding-top: 22px;
+}
+.adm-yaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-align: right;
+}
+.adm-plot {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  background:
+    linear-gradient(var(--line), var(--line)) top / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat;
+}
+.adm-col {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.adm-col i {
+  display: block;
+  width: 100%;
+  max-width: 28px;
+  height: var(--h);
+  min-height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--action-hover);
+}
+.adm-col.zero i {
+  background: var(--fill-quiet);
+  height: 3px;
+}
+.adm-col em {
+  position: absolute;
+  bottom: calc(var(--h, 0%) + 2px);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 16px;
+  color: var(--accent-text);
+}
+.adm-xaxis {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .adm-chart {
+    grid-template-rows: 160px auto;
+    padding-top: 0;
+  }
+  .adm-col em {
+    display: none;
+  }
+}

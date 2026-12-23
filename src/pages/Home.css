@@ -1,0 +1,41 @@
+.hm-grid {
+  margin: 40px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.hm-tier {
+  padding: 22px;
+}
+.hm-tier > h3 {
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+.hm-tier ul {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.hm-tier li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.hm-tier h4 {
+  margin: 0;
+  font-size: 17px;
+}
+.hm-tier p {
+  margin-top: 2px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+@media (max-width: 640px) {
+  .hm-tier {
+    padding: 18px;
+  }
+}

@@ -1,0 +1,94 @@
+.adm-top {
+  padding-block: 24px;
+}
+.adm-loginpage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+.adm-loginpage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.04;
+  background: conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0) 0 0 / 96px 96px;
+}
+.adm-loginpage .adm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 24px;
+}
+.adm-loginpage .adm-center {
+  flex: 1;
+  padding-bottom: 64px;
+}
+.adm-login {
+  width: 100%;
+  max-width: 440px;
+  padding: 36px 32px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+.adm-login h1 {
+  margin-top: 6px;
+  font-size: 32px;
+  line-height: 38px;
+}
+.adm-login h1 + p {
+  margin-top: -8px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.adm-login label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.adm-iconbox {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  color: var(--accent-text);
+}
+.adm-login .adm-btn {
+  min-height: 54px;
+  font-size: 19px;
+}
+.adm-password {
+  position: relative;
+  display: block;
+}
+.adm-password .adm-input {
+  padding-right: 70px;
+}
+.adm-password button {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.adm-login .adm-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-muted);
+}

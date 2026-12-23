@@ -1,0 +1,340 @@
+.rv-moves {
+  position: relative;
+  padding: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rv-moves ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rv-moves li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+}
+.rv-mn {
+  padding-left: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.rv-mv {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  text-align: left;
+}
+.rv-mv:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.rv-mv[aria-current='true'] {
+  background: rgba(157, 133, 245, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(157, 133, 245, 0.5);
+}
+.rv-eng {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rv-eng-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.rv-eng-head h2 {
+  font-size: 18px;
+}
+.rv-eng-head span {
+  font-size: 13px;
+}
+.rv-kv {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.rv-kv > div {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+.rv-kv dt {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.rv-kv dd {
+  margin: 0;
+  font-size: 22px;
+}
+.rv-prob {
+  display: flex;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  font-size: 12px;
+  background: var(--piece-black);
+  border: 1px solid var(--line);
+}
+.rv-prob .w {
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  background: #f4f4f2;
+  color: var(--piece-black);
+  transition: width 0.4s;
+  overflow: hidden;
+}
+.rv-prob .b {
+  color: #fff;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.rv-wdl,
+.rv-best {
+  font-size: 13px;
+}
+.rv-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rv-lines button {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+.rv-lines button:hover:not(:disabled) {
+  background: var(--fill-quiet);
+}
+.rv-lines b {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: #f4f4f2;
+  color: var(--piece-black);
+  font-weight: 800;
+  font-size: 13px;
+}
+.rv-lines span {
+  font: 14px/1.6 var(--font-mono);
+  color: var(--ink-soft);
+  min-width: 0;
+}
+.rv-sum {
+  padding: 18px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.rv-sum h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.rv-accline {
+  margin-bottom: 14px;
+}
+.rv-accline > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rv-accline b {
+  overflow-wrap: anywhere;
+}
+.rv-accline strong {
+  font-family: var(--font-heading);
+  font-size: 28px;
+}
+.rv-accbar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--fill-quiet);
+}
+.rv-accbar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--result-draw);
+}
+.rv-accline.best .rv-accbar i {
+  background: var(--action);
+}
+.rv-phases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.rv-phases > div {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+.rv-phases dt {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.rv-phases dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-weight: 800;
+}
+.rv-phases .sidesq {
+  width: 9px;
+  height: 9px;
+}
+.rv-sum table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.rv-sum thead th {
+  padding-bottom: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv-sum thead th:not(:first-child) {
+  width: 76px;
+}
+.rv-sum tbody tr {
+  border-top: 1px solid var(--line);
+}
+.rv-sum tbody th {
+  padding: 8px 0;
+  text-align: left;
+  font-weight: 700;
+}
+.rv-sum tbody th .qi {
+  margin-right: 10px;
+  vertical-align: middle;
+}
+.rv-sum td {
+  text-align: center;
+}
+.rv-sum td.zero {
+  color: var(--ink-muted);
+}
+.rv-keys {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rv-keys h2 {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+.rv-clean {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+}
+.rv-clean svg {
+  flex: none;
+  color: var(--win-text);
+}
+.rv-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  cursor: pointer;
+  text-align: left;
+}
+.rv-key b {
+  flex: 1;
+}
+.rv-key small {
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+.rv-key[aria-current='true'] {
+  box-shadow: inset 0 0 0 1px var(--action);
+}
+.rv-info {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.rv-nav {
+  display: flex;
+  gap: 8px;
+}
+.rv-nav button {
+  flex: 1;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--fill-quiet);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition:
+    transform 0.08s,
+    background 0.12s;
+}
+.rv-nav button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.rv-nav button.go {
+  flex: 2;
+}
+.rv-nav button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+.rv-nav button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

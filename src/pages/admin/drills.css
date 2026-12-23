@@ -1,0 +1,226 @@
+.adm-dr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.adm-dr-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-bottom: -8px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: 800 14px var(--font-heading);
+  cursor: pointer;
+}
+.adm-dr-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.adm-dr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font: 800 13px var(--font-heading);
+}
+.adm-input.adm-dr-json {
+  min-height: 320px;
+  font: 13px/1.6 var(--font-mono);
+}
+.adm-dr-results ul {
+  display: flex;
+  flex-direction: column;
+  max-height: 400px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.adm-dr-results li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.adm-dr-results li > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.adm-dr-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.adm-dr-problem,
+.adm-dr-results .bad {
+  color: var(--loss-text);
+}
+.adm-dr-results .ok {
+  color: var(--win-text);
+}
+.adm-dr-mini {
+  width: 56px;
+  flex: none;
+}
+.adm-dr-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--win-text) 14%, transparent);
+  font-weight: 700;
+}
+.adm-dr-notice .li {
+  flex: none;
+  color: var(--win-text);
+}
+.adm-dr-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.adm-dr-filters label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 800 13px var(--font-heading);
+}
+.adm-dr-filters select.adm-input {
+  width: auto;
+  max-width: 220px;
+  min-height: 40px;
+}
+.adm-dr-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--fill-quiet);
+}
+.adm-dr-seg button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: 800 13px var(--font-heading);
+  cursor: pointer;
+}
+.adm-dr-seg button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.adm-dr-scroll {
+  overflow-x: auto;
+}
+.adm-dr-row {
+  display: grid;
+  grid-template-columns: minmax(200px, 2fr) minmax(130px, 1.2fr) 80px 100px 100px 190px;
+  gap: 12px;
+  align-items: center;
+  min-width: 860px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.adm-dr-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.adm-dr-row.is-hidden > :not(.adm-dr-acts) {
+  opacity: 0.65;
+}
+.adm-dr-th {
+  border-top: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.adm-dr-row em {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-quiet);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+}
+.adm-dr-row em.win {
+  background: color-mix(in srgb, var(--win-text) 14%, transparent);
+  color: var(--win-text);
+}
+.adm-dr-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adm-dr-delete,
+.adm-dr-delete:hover {
+  background: var(--result-loss);
+  color: var(--on-danger);
+  box-shadow: none;
+}
+.adm-dr-none {
+  padding: 32px;
+  text-align: center;
+}
+.adm-card.adm-dr-empty {
+  align-items: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+.adm-dr-art {
+  display: flex;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.adm-dr-art > span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--board-light);
+}
+.adm-dr-art > span:nth-child(2) {
+  background: var(--board-dark);
+}
+.adm-dr-art .piece {
+  position: static;
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+.adm-dr-spin {
+  animation: adm-dr-spin 0.8s linear infinite;
+}
+@keyframes adm-dr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-dr-spin {
+    animation: none;
+  }
+}

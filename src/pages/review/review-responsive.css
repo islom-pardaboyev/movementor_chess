@@ -1,0 +1,159 @@
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .rv {
+    padding: 20px 16px;
+    gap: 20px;
+  }
+  .rv-side {
+    flex-basis: 360px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .rv {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    padding: 14px 12px 32px;
+    gap: 12px;
+  }
+  .rv-board {
+    display: contents;
+  }
+  .rv-board,
+  .rv-side {
+    flex: none;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .rv-side {
+    display: contents;
+  }
+  .rv > *,
+  .rv-board > *,
+  .rv-side > * {
+    width: 100%;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .rv-top {
+    order: -1;
+  }
+  .rv-coach {
+    order: 1;
+  }
+  .rv-var,
+  .rv-hint {
+    order: 1;
+  }
+  .rv-graph {
+    order: 2;
+  }
+  .rv-tabs {
+    order: 3;
+  }
+  .rv-pane {
+    order: 4;
+  }
+  .rv-nav {
+    order: 5;
+    position: sticky;
+    bottom: var(--tabbar-h);
+    z-index: 5;
+    padding: 8px 0 10px;
+    background: var(--page);
+  }
+  .rv-player {
+    padding-left: 0;
+  }
+}
+@media (max-width: 480px) {
+  .rv-board-row {
+    gap: 6px;
+  }
+  .evalbar {
+    width: 18px;
+  }
+  .evalnum {
+    font-size: 7px;
+  }
+  .rv-coach {
+    padding: 12px;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 560px) {
+  .review-page {
+    height: 100vh;
+  }
+  .review-page > .rv {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    min-height: 0;
+    padding-block: 14px;
+  }
+  .review-page .rv-board {
+    flex: 0 1 auto;
+    width: min(794px, calc(100vh - 180px));
+    max-width: none;
+    align-self: center;
+  }
+  .review-page .rv-side {
+    flex: 1 1 320px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .review-page .rv-side > * {
+    flex: none;
+  }
+  .review-page .rv-side > .rv-pane {
+    flex: 1 1 0;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+  }
+  .rv-pane > .card {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 560px) and (max-height: 820px) {
+  .review-page .rv-side {
+    gap: 8px;
+  }
+  .review-page .rv-side > .rv-pane {
+    min-height: 90px;
+  }
+  .review-page .rv-side .eg {
+    height: 56px;
+  }
+}
+
+.rv-player,
+.evalnum,
+.rv-ev {
+  font-family: var(--font-heading);
+}
+.rv-player .num,
+.evalnum,
+.rv-ev {
+  font-weight: 800;
+}
+
+.rv-coach-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.rv-coach-line .rv-mv {
+  width: auto;
+  min-height: 30px;
+  background: var(--raised);
+}

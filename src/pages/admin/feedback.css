@@ -1,0 +1,181 @@
+.adm-tchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adm-tchips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill-quiet);
+  color: var(--ink);
+  font: 800 14px var(--font-heading);
+  cursor: pointer;
+}
+.adm-tchips button span {
+  color: var(--ink-muted);
+}
+.adm-tchips button[aria-pressed='true'] {
+  background: var(--active-row);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--action);
+}
+.adm-fb {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.adm-fb-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 22px;
+}
+.adm-fb-item + .adm-fb-item {
+  border-top: 1px solid var(--line);
+}
+.adm-moodmark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--raised);
+}
+.adm-fb-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.adm-fb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.adm-fb-text {
+  margin: 0;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.adm-newtag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--q-inaccuracy-text);
+  font-weight: 800;
+}
+.adm-newtag i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--q-inaccuracy);
+}
+.adm-fb-act {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.adm-kind {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--radius-xs);
+  background: var(--fill-quiet);
+  color: color-mix(in srgb, var(--ink) 86%, transparent);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.adm-kind--suggestion {
+  background: rgb(127 178 229 / 0.16);
+  color: var(--info-text);
+}
+.adm-kind--bug {
+  background: rgb(250 65 45 / 0.14);
+  color: var(--loss-text);
+}
+.adm-kind--praise {
+  background: var(--active-row);
+  color: var(--accent-text);
+}
+.adm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill-quiet);
+  color: var(--ink-soft);
+  font: 800 13px var(--font-sans);
+  cursor: pointer;
+}
+.adm-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+}
+.adm-status[data-status='new'] {
+  background: rgba(247, 198, 49, 0.16);
+  color: var(--q-inaccuracy-text);
+}
+.adm-status[data-status='new'] i {
+  background: var(--q-inaccuracy);
+}
+.adm-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  border: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+  cursor: default;
+}
+.adm-drawer {
+  position: fixed;
+  z-index: 41;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: -16px 0 40px rgba(0, 0, 0, 0.4);
+}
+.adm-drawer header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.adm-drawer h2 {
+  margin-top: 8px;
+}
+.adm-drawer .chat-composer {
+  background: var(--surface);
+}
+
+@media (max-width: 760px) {
+  .adm-fb-item {
+    flex-wrap: wrap;
+  }
+  .adm-fb-act {
+    margin-left: 50px;
+  }
+}
