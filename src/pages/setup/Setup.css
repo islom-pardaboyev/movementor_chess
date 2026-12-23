@@ -411,6 +411,24 @@ body:has(.su) .fb-fab {
   flex-wrap: wrap;
   gap: 12px;
 }
+@media (min-width: 1101px) {
+  .su:has(.su-run) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: none;
+    padding-block: 32px;
+  }
+  .su-run {
+    grid-template-columns: auto minmax(0, 460px);
+    justify-content: center;
+    gap: 56px;
+  }
+  .su-stage {
+    width: min(100dvh - 80px, 100vw - var(--side-w) - 564px, 820px);
+    max-width: none;
+  }
+}
 @media (max-width: 1100px) {
   .su-grid,
   .su-run {
