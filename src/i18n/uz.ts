@@ -2,6 +2,7 @@ import type { Quality } from '../analysis/types.ts'
 import { landingUz } from './landing/uz.ts'
 import { legalUz } from './legal/uz.ts'
 import type { Fact, Sacrifice } from '../analysis/types.ts'
+import { WRAPPED_YEAR as Y } from '../features/wrapped/config.ts'
 export type Dict = typeof uz
 export const uz = {
   langName: 'Özbekça',
@@ -18,7 +19,7 @@ export const uz = {
     games: 'Öyinlarim',
     train: 'Maşqlar',
     messages: 'Xabarlar',
-    wrapped: 'Wrapped 2026',
+    wrapped: `Wrapped ${Y}`,
     fresh: 'New',
     signIn: 'Kiriş',
     signOut: 'Çiqiş',
@@ -379,7 +380,7 @@ export const uz = {
       review: ['Partiya tahlili | MoveMentor', 'Yurişma-yuriş Stockfish tahlili: baho çiziği, grafik va xulosa.'],
       train: ['Maşqlar | MoveMentor', 'Öz partiyalaringizdagi xatolardan maşqlar.'],
       wrapped: [
-        'Wrapped 2026 | MoveMentor',
+        `Wrapped ${Y} | MoveMentor`,
         'Chess.com’dagi yilingiz bitta hikoyada: reyting, debyutlar, aşaddiy raqib va brilliant yuriş.',
       ],
       setup: ['Tahlil sozlamalari | MoveMentor', 'Stockfish modeli va çuqurligini tanlang.'],
@@ -901,7 +902,7 @@ export const uz = {
       allGames: 'Barça öyinlar',
       noGames: 'Hali öyin yöq. Yuqorida Chess.com nomingizni kiriting.',
       wrappedText: 'Yilingiz bitta hikoyada: reyting, aşaddiy raqib va yilning brilliant yurişi.',
-      wrappedTitle: '2026-yilingiz tayyor',
+      wrappedTitle: `${Y}-yilingiz tayyor`,
       wrappedOpen: 'Yilimni köriş',
       daily: 'Kunlik maşq',
       waiting: (n: number): string => `${n} ta xato sizni kutmoqda`,

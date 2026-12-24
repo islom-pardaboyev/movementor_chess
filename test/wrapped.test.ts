@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Chess } from 'chess.js'
 import { brilliantAt, materialOffered } from '../src/analysis/classify.ts'
-import { USERNAME, wrappedShown } from '../src/features/wrapped/config.ts'
+import { USERNAME, wrappedShown, wrappedYear } from '../src/features/wrapped/config.ts'
 import { deckOf } from '../src/features/wrapped/deck.ts'
 import { crc32, zipOf } from '../src/features/wrapped/files.ts'
 import { fit, fitLines, fitName } from '../src/features/wrapped/fit.ts'
@@ -324,10 +324,15 @@ test('matnlar: hamma tilda sonlar bilan tuzilgan gaplar undefined bermaydi', () 
   assert.equal(wrappedTexts.en.num(1234567), '1,234,567')
 })
 
-test('wrapped is offered until the year ends', () => {
-  assert.equal(wrappedShown(new Date(2026, 11, 25)), true)
-  assert.equal(wrappedShown(new Date(2026, 11, 31, 23, 59, 59)), true)
-  assert.equal(wrappedShown(new Date(2027, 0, 1)), false)
+test('wrapped is offered from 20 to 31 December every year', () => {
+  for (const year of [2026, 2027, 2028]) {
+    assert.equal(wrappedShown(new Date(year, 11, 19, 23, 59, 59)), false)
+    assert.equal(wrappedShown(new Date(year, 11, 20)), true)
+    assert.equal(wrappedShown(new Date(year, 11, 31, 23, 59, 59)), true)
+    assert.equal(wrappedShown(new Date(year + 1, 0, 1)), false)
+    assert.equal(wrappedShown(new Date(year, 5, 25)), false)
+    assert.equal(wrappedYear(new Date(year, 11, 20)), year)
+  }
 })
 
 test('music: every note fits the loop and stays in the key of C', () => {

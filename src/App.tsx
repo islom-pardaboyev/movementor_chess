@@ -12,6 +12,7 @@ import { ErrorBoundary } from './features/site/ErrorBoundary.tsx'
 import { OfflineNotice } from './features/site/OfflineNotice.tsx'
 import { SiteGate } from './features/site/SiteGate.tsx'
 import { StreakProvider } from './features/streak/StreakProvider.tsx'
+import { wrappedShown } from './features/wrapped/config.ts'
 
 const Home = lazy(() => import('./pages/Home.tsx').then((m) => ({ default: m.Home })))
 const Games = lazy(() => import('./pages/games/Games.tsx').then((m) => ({ default: m.Games })))
@@ -130,9 +131,13 @@ function Pages() {
         <Route
           path="/wrapped"
           element={
-            <RequireUser>
-              <Wrapped />
-            </RequireUser>
+            wrappedShown() ? (
+              <RequireUser>
+                <Wrapped />
+              </RequireUser>
+            ) : (
+              <Navigate to="/" replace />
+            )
           }
         />
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />

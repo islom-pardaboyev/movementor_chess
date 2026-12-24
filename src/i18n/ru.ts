@@ -3,6 +3,7 @@ import type { Dict } from './uz.ts'
 import { landingRu } from './landing/ru.ts'
 import { legalRu } from './legal/ru.ts'
 import type { Fact, Sacrifice } from '../analysis/types.ts'
+import { WRAPPED_YEAR as Y } from '../features/wrapped/config.ts'
 
 const days = (n: number) => {
   const a = n % 10
@@ -25,7 +26,7 @@ export const ru: Dict = {
     games: 'Мои партии',
     train: 'Тренировка',
     messages: 'Сообщения',
-    wrapped: 'Wrapped 2026',
+    wrapped: `Wrapped ${Y}`,
     fresh: 'New',
     signIn: 'Войти',
     signOut: 'Выйти',
@@ -403,7 +404,7 @@ export const ru: Dict = {
       review: ['Разбор партии | MoveMentor', 'Разбор по ходам на Stockfish: шкала оценки, график и итоги.'],
       train: ['Тренировка | MoveMentor', 'Задачи по ошибкам из ваших партий.'],
       wrapped: [
-        'Wrapped 2026 | MoveMentor',
+        `Wrapped ${Y} | MoveMentor`,
         'Ваш год на Chess.com в одной истории: рейтинг, дебюты, заклятый соперник и бриллиант.',
       ],
       setup: ['Настройки анализа | MoveMentor', 'Выберите модель и глубину Stockfish.'],
@@ -931,7 +932,7 @@ export const ru: Dict = {
       allGames: 'Все партии',
       noGames: 'Партий пока нет. Введите имя на Chess.com выше.',
       wrappedText: 'Ваш год в одной истории: рейтинг, заклятый соперник и бриллиант года.',
-      wrappedTitle: 'Ваш 2026 год готов',
+      wrappedTitle: `Ваш ${Y} год готов`,
       wrappedOpen: 'Показать мой год',
       daily: 'Ежедневная тренировка',
       waiting: (n: number): string => `Ждёт ошибок: ${n}`,

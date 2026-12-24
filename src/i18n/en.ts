@@ -3,6 +3,7 @@ import type { Dict } from './uz.ts'
 import { landingEn } from './landing/en.ts'
 import { legalEn } from './legal/en.ts'
 import type { Fact, Sacrifice } from '../analysis/types.ts'
+import { WRAPPED_YEAR as Y } from '../features/wrapped/config.ts'
 
 export const en: Dict = {
   langName: 'English',
@@ -19,7 +20,7 @@ export const en: Dict = {
     games: 'My games',
     train: 'Train',
     messages: 'Messages',
-    wrapped: 'Wrapped 2026',
+    wrapped: `Wrapped ${Y}`,
     fresh: 'New',
     signIn: 'Log in',
     signOut: 'Log out',
@@ -388,7 +389,7 @@ export const en: Dict = {
       review: ['Game review | MoveMentor', 'Move-by-move Stockfish review with eval bar, graph and summary.'],
       train: ['Train | MoveMentor', 'Exercises built from the mistakes in your own games.'],
       wrapped: [
-        'Wrapped 2026 | MoveMentor',
+        `Wrapped ${Y} | MoveMentor`,
         'Your Chess.com year in one story: rating, openings, nemesis and brilliant move.',
       ],
       setup: ['Analysis settings | MoveMentor', 'Choose the Stockfish model and depth.'],
@@ -915,7 +916,7 @@ export const en: Dict = {
       allGames: 'All games',
       noGames: 'No games yet. Enter your Chess.com name above.',
       wrappedText: 'Your year in one story: rating, nemesis and the brilliant of the year.',
-      wrappedTitle: 'Your 2026 is ready',
+      wrappedTitle: `Your ${Y} is ready`,
       wrappedOpen: 'Show my year',
       daily: 'Daily training',
       waiting: (n: number): string => `${n} ${n === 1 ? 'mistake is' : 'mistakes are'} waiting`,
