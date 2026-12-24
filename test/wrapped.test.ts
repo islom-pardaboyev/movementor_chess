@@ -3,12 +3,14 @@ import test from 'node:test'
 import { Chess } from 'chess.js'
 import { brilliantAt, materialOffered } from '../src/analysis/classify.ts'
 import { USERNAME, wrappedShown } from '../src/features/wrapped/config.ts'
-import { deckOf, gradeOf } from '../src/features/wrapped/deck.ts'
+import { deckOf } from '../src/features/wrapped/deck.ts'
 import { crc32, zipOf } from '../src/features/wrapped/files.ts'
 import { fit, fitLines, fitName } from '../src/features/wrapped/fit.ts'
 import { legendOf, legendStats } from '../src/features/wrapped/legend.ts'
 import { familyOf } from '../src/features/wrapped/openings.ts'
+import { SAMPLE } from '../src/features/wrapped/sample.ts'
 import { candidatesOf, moveAt } from '../src/features/wrapped/scan.ts'
+import { BARS, DRUMS, moodOf, NOTES, STEMS, STEPS } from '../src/features/wrapped/score.ts'
 import { at as spot, menOf } from '../src/features/wrapped/squares.ts'
 import type { WrappedData, YearGame } from '../src/features/wrapped/types.ts'
 import {
@@ -257,8 +259,6 @@ const wrapped = (p: Partial<WrappedData>): WrappedData => ({
 test('deckOf: ma’lumot yöq kartalar tuşib qoladi', () => {
   const bare = wrapped({ rating: null, time: null, white: null, black: null, nemesis: null, bestWin: null })
   assert.deepEqual(deckOf(bare), ['intro', 'games', 'brilliant', 'summary'])
-  assert.equal(gradeOf('brilliant', bare), 'best')
-  assert.equal(gradeOf('brilliant', wrapped({ brilliant: { status: 'searching', checked: 0, total: 1 } })), 'brilliant')
   assert.ok(deckOf(wrapped({ black: null })).includes('openings'))
 })
 
@@ -328,4 +328,30 @@ test('wrapped is offered until the year ends', () => {
   assert.equal(wrappedShown(new Date(2026, 11, 25)), true)
   assert.equal(wrappedShown(new Date(2026, 11, 31, 23, 59, 59)), true)
   assert.equal(wrappedShown(new Date(2027, 0, 1)), false)
+})
+
+test('music: every note fits the loop and stays in the key of C', () => {
+  const inKey = new Set([0, 2, 4, 5, 7, 9, 11])
+  for (const [stem, notes] of Object.entries(NOTES)) {
+    assert.ok(notes.length > 0, stem)
+    for (const n of notes) {
+      assert.ok(n.at >= 0 && n.at + n.steps <= BARS * STEPS, `${stem} ${n.at}`)
+      assert.ok(inKey.has(n.midi % 12), `${stem} ${n.midi}`)
+    }
+  }
+  assert.ok(DRUMS.every((d) => d.at >= 0 && d.at < BARS * STEPS))
+})
+
+test('music: each card has its own mix, and the brilliant is quiet until the reveal', () => {
+  const d = wrapped({ brilliant: SAMPLE.brilliant })
+  for (const id of deckOf(d)) {
+    const mood = moodOf(id, d, false)
+    assert.equal(mood, moodOf(id, d, false))
+    for (const stem of STEMS) assert.ok(mood[stem] >= 0 && mood[stem] <= 1, `${id} ${stem}`)
+  }
+  assert.equal(moodOf('intro', d, false).drums, 0)
+  assert.equal(moodOf('brilliant', d, true).drums, 0)
+  assert.equal(moodOf('brilliant', d, false).drums, 1)
+  const waiting = wrapped({ brilliant: { status: 'searching', checked: 0, total: 1 } })
+  assert.equal(moodOf('brilliant', waiting, false).drums, 0)
 })

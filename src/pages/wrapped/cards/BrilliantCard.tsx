@@ -12,14 +12,14 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR'
 const SQUARES = Array.from({ length: 64 }, (_, i) => ({ f: i % 8, r: Math.floor(i / 8) }))
 const numberOf = (m: BrilliantMove) => `${m.no}${m.color === 'w' ? '.' : '…'}`
 
+const floodDelay = (i: number, x: number, y: number) =>
+  `${Math.round(Math.hypot((i % 4) - x, Math.floor(i / 4) - y) * 70)}ms`
+
 export function BrilliantArt() {
   return (
     <div className="wr-flood" aria-hidden="true">
       {Array.from({ length: 40 }, (_, i) => (
-        <i
-          key={i}
-          style={vars({ '--d': `${Math.round(Math.hypot((i % 4) - 0.6, Math.floor(i / 4) - 1.8) * 70)}ms` })}
-        />
+        <i key={i} style={vars({ '--d': floodDelay(i, 0.6, 1.8), '--wide': floodDelay(i, 2.5, 0.7) })} />
       ))}
     </div>
   )

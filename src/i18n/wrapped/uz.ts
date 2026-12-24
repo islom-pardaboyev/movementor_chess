@@ -66,7 +66,7 @@ export const wrappedUz: WrappedDict = {
     networkButton: 'Qayta uriniş',
     back: 'Orqaga',
   },
-  intro: { label: 'Wrapped', before: 'mana sizning', after: 'yilingiz. Yurişlar qaytarilmaydi.' },
+  intro: { before: 'mana sizning', after: 'yilingiz. Yurişlar qaytarilmaydi.' },
   total: {
     label: 'Partiyalar',
     every: (h) =>
@@ -213,7 +213,6 @@ export const wrappedUz: WrappedDict = {
     },
   },
   summary: {
-    label: 'Butun yil',
     games: 'Partiyalar',
     rating: 'Reyting',
     opening: 'Asosiy debyut',
@@ -244,8 +243,8 @@ export const wrappedUz: WrappedDict = {
     making: 'Rasm tayyorlanyapti',
     ready: 'Rasmlaringiz tayyor',
     size: '1080 × 1920, Stories ölçami',
-    keys: 'Yurgiziş: strelkalar. Töxtatiş: Space. Yopiş: Esc',
-    sheet: 'Yozuv varağasi',
+    soundOff: 'Musiqani öçiriş',
+    soundOn: 'Musiqani yoqiş',
     fail: 'Rasm saqlanmadi. Qayta urinib köring.',
   },
 }

@@ -1,11 +1,13 @@
 import './cards/cards.css'
 import './wrapped.css'
 import './player.css'
+import './wide.css'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Header } from '../../components/Header.tsx'
 import { useSeo } from '../../features/seo/useSeo.ts'
 import { WRAPPED_YEAR } from '../../features/wrapped/config.ts'
+import { primeMusic, stopMusic } from '../../features/wrapped/music.ts'
 import type { WrappedData } from '../../features/wrapped/types.ts'
 import { useBrilliant } from '../../features/wrapped/useBrilliant.ts'
 import { useYear } from '../../features/wrapped/useYear.ts'
@@ -46,7 +48,12 @@ export function Wrapped() {
   const brilliant = useBrilliant(games, year.user, WRAPPED_YEAR)
   const stats = useMemo(() => (games?.length ? buildYear(games, year.user, WRAPPED_YEAR) : null), [games, year.user])
   const data = useMemo<WrappedData | null>(() => stats && { ...stats, brilliant }, [stats, brilliant])
-  const start = (name: string) => void load(name)
+  const start = (name: string) => {
+    primeMusic()
+    void load(name)
+  }
+  const live = status === 'loading' || status === 'ready'
+  useEffect(() => (live ? stopMusic : undefined), [live])
   const pickOther = useCallback(() => {
     setOther(true)
     reset()

@@ -62,7 +62,7 @@ export const wrappedEn = {
     networkButton: 'Try again',
     back: 'Back',
   },
-  intro: { label: 'Wrapped', before: 'this was your', after: 'One year. No takebacks.' },
+  intro: { before: 'this was your', after: 'One year. No takebacks.' },
   total: {
     label: 'Games',
     every: (h: number) =>
@@ -157,7 +157,6 @@ export const wrappedEn = {
     },
   },
   summary: {
-    label: 'The whole year',
     games: 'Games',
     rating: 'Rating',
     opening: 'Top opening',
@@ -188,8 +187,8 @@ export const wrappedEn = {
     making: 'Making your image',
     ready: 'Your images are ready',
     size: '1080 × 1920, sized for Stories',
-    keys: 'Arrow keys to move, Space to pause, Esc to close',
-    sheet: 'Score sheet',
+    soundOff: 'Turn music off',
+    soundOn: 'Turn music on',
     fail: 'The image was not saved. Try again.',
   },
 }

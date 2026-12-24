@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
-import { deckOf, gradeOf, isQuiet, type Tone } from '../../features/wrapped/deck.ts'
+import { deckOf, isQuiet, type Tone } from '../../features/wrapped/deck.ts'
+import { hitMusic } from '../../features/wrapped/music.ts'
+import { moodOf } from '../../features/wrapped/score.ts'
 import type { CardId, WrappedData } from '../../features/wrapped/types.ts'
+import { useMusic } from '../../features/wrapped/useMusic.ts'
 import type { Lang } from '../../i18n/context.ts'
 import type { WrappedDict } from '../../i18n/wrapped/index.ts'
 import { calm } from '../../motion/motion.ts'
@@ -15,23 +18,19 @@ import { usePictures } from './usePictures.tsx'
 const SECONDS: Partial<Record<CardId, number>> = { brilliant: 11, rating: 8, openings: 8, summary: 1e6 }
 const DEFAULT_SECONDS = 7
 const FLIP_MS = 1500
+const HIT_MS = 1360
 const HOLD_MS = 280
 const FOUND_MS = 6000
 const SWIPE = 45
 const DROP = 90
 const LIGHT_LEGENDS = new Set(['tal', 'capablanca', 'fischer', 'kasparov', 'morphy'])
-const TONES: Partial<Record<CardId, Tone>> = { openings: 'split', intro: 'light', games: 'light', best: 'light' }
+const TONES: Partial<Record<CardId, Tone>> = { intro: 'light', games: 'light', best: 'light' }
 
 function toneOf(id: CardId, d: WrappedData): Tone {
   if (id === 'legend') return LIGHT_LEGENDS.has(d.legend!.id) ? 'light' : 'dark'
   if (id === 'brilliant') return d.brilliant.status === 'searching' ? 'dark' : 'light'
+  if (id === 'openings') return d.black ? 'split' : 'light'
   return TONES[id] ?? 'dark'
-}
-
-function nameOf(id: CardId, d: WrappedData, t: WrappedDict): string {
-  if (id === 'rating') return t.rating.label(t.modes[d.rating!.mode])
-  if (id === 'brilliant' && isQuiet(d)) return t.quiet.label[d.quiet.kind]
-  return { ...t, games: t.total }[id].label
 }
 
 interface Props {
@@ -59,10 +58,12 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
   const { status } = d.brilliant
   const revealing = id === 'brilliant' && status === 'ready'
   const found = status === 'ready' && !seen && id !== 'brilliant'
-  const tone = revealing && !flipped && !calm() ? 'dark' : toneOf(id, d)
+  const hushed = revealing && !flipped && !calm()
+  const tone = hushed ? 'dark' : toneOf(id, d)
   const violet = id === 'intro' || (id === 'brilliant' && isQuiet(d))
   const unfinished = id === 'brilliant' && status === 'searching'
   const stopped = paused || sharing || !!pictures.busy
+  const { on: sound, toggle: toggleSound } = useMusic(moodOf(id, d, hushed), !stopped)
 
   const go = useCallback(
     (to: number) => {
@@ -81,8 +82,10 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
   useEffect(() => {
     if (!revealing) return
     const timer = setTimeout(() => setFlipped(true), FLIP_MS)
+    const hit = calm() ? 0 : window.setTimeout(() => void hitMusic(), HIT_MS)
     return () => {
       clearTimeout(timer)
+      clearTimeout(hit)
       setFlipped(false)
       setSeen(true)
     }
@@ -101,6 +104,7 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
       if (e.key === 'ArrowRight') go(index + 1)
       else if (e.key === 'ArrowLeft') go(index - 1)
       else if (e.key === 'Escape') onClose()
+      else if (e.code === 'KeyM' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) toggleSound()
       else if (e.key === ' ' && !onControl) {
         e.preventDefault()
         setPaused((p) => !p)
@@ -113,7 +117,7 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('visibilitychange', onHide)
     }
-  }, [go, index, onClose, sharing])
+  }, [go, index, onClose, sharing, toggleSound])
 
   const down = (e: PointerEvent) => {
     swallow.current = false
@@ -154,41 +158,18 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
   })
 
   const share = () => setSharing(true)
-  const finish = <FinishActions t={t} total={d.games.total} pictures={pictures} onShare={share} />
 
   return (
     <div className="wr wr-story">
       <div
         className="wr-player"
         data-tone={tone}
+        data-first={index === 0}
         data-last={last}
         data-paused={stopped}
         data-violet={violet}
         onMouseDown={(e) => e.preventDefault()}
       >
-        <aside className="wr-side wr-side--l">
-          <h2 className="wr-side__h">{t.ui.sheet}</h2>
-          <ol className="wr-moves">
-            {ids.map((card, k) => {
-              const grade = gradeOf(card, d)
-              return (
-                <li key={card}>
-                  <button
-                    type="button"
-                    className={k <= index ? 'wr-is-seen' : ''}
-                    aria-current={k === index ? 'step' : undefined}
-                    onClick={() => go(k)}
-                  >
-                    <span className="wr-moves__n">{k + 1}.</span>
-                    <span className="wr-moves__t">{nameOf(card, d, t)}</span>
-                    {grade && <GradeMark grade={grade} />}
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-        </aside>
-
         <div className="wr-stage">
           <button type="button" className="wr-arr wr-arr--l" aria-label={t.ui.prev} onClick={() => go(index - 1)}>
             <Glyph name="left" />
@@ -209,17 +190,14 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
                 >
                   <LiveCard value={k === index}>
                     {card === 'summary' ? (
-                      <>
-                        <div className="wr-fin">
-                          <div className="wr-fin__c">
-                            <Card id={card} d={d} lang={lang} share post />
-                          </div>
-                          <div className="wr-fin__a">{finish}</div>
+                      <div className="wr-fin">
+                        <div className="wr-fin__c">
+                          <Card id={card} d={d} lang={lang} share post />
                         </div>
-                        <div className="wr-fin__d">
-                          <Card id={card} d={d} lang={lang} />
+                        <div className="wr-fin__a">
+                          <FinishActions t={t} total={d.games.total} pictures={pictures} onShare={share} />
                         </div>
-                      </>
+                      </div>
                     ) : (
                       <Card id={card} d={d} lang={lang} />
                     )}
@@ -250,7 +228,15 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
                 </span>
                 <button
                   type="button"
-                  className="wr-pbtn wr-pbtn--pause"
+                  className="wr-pbtn"
+                  aria-label={sound ? t.ui.soundOff : t.ui.soundOn}
+                  onClick={toggleSound}
+                >
+                  <Glyph name={sound ? 'sound' : 'mute'} />
+                </button>
+                <button
+                  type="button"
+                  className="wr-pbtn"
                   aria-label={paused ? t.ui.play : t.ui.pause}
                   onClick={() => setPaused(!paused)}
                 >
@@ -286,37 +272,6 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
             <Glyph name="right" />
           </button>
         </div>
-
-        <aside className="wr-side wr-side--r">
-          {last ? (
-            finish
-          ) : (
-            <>
-              <h2 className="wr-side__h">{t.ui.shareCard}</h2>
-              <button type="button" className="wr-btn wr-btn--xl" disabled={unfinished} onClick={share}>
-                <Glyph name="share" />
-                {t.ui.share}
-              </button>
-              <button
-                type="button"
-                className="wr-btn wr-btn--s"
-                disabled={!!pictures.busy || unfinished}
-                onClick={() => pictures.saveOne(id)}
-              >
-                <Glyph name="down" />
-                {t.finish.download}
-              </button>
-              <p className="wr-side__p">{t.ui.size}</p>
-            </>
-          )}
-          <p className="wr-keys">
-            <kbd>←</kbd>
-            <kbd>→</kbd>
-            <kbd>Space</kbd>
-            <kbd>Esc</kbd>
-            <span>{t.ui.keys}</span>
-          </p>
-        </aside>
       </div>
       {!sharing && pictures.note}
       {sharing && <ShareSheet id={id} d={d} t={t} lang={lang} pictures={pictures} onClose={() => setSharing(false)} />}

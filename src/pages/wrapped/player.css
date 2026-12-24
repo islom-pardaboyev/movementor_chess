@@ -22,10 +22,10 @@
   color: var(--wr-white);
 }
 .wr-stage {
+  position: relative;
   width: 100%;
   height: 100%;
 }
-.wr-side,
 .wr-arr {
   display: none;
 }
@@ -34,7 +34,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  container-type: size;
+  container: story / size;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -221,9 +221,6 @@
   position: relative;
   z-index: 4;
 }
-.wr-fin__d {
-  display: none;
-}
 .wr-two {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -372,179 +369,7 @@
   top: 10px;
 }
 
-@media (min-width: 600px) and (max-width: 899px) {
-  .wr-player {
-    display: grid;
-    place-items: center;
-  }
-  .wr-stage {
-    height: min(100vh - 48px, 900px);
-    width: auto;
-    aspect-ratio: 9 / 16;
-  }
-  .wr-frame {
-    border-radius: var(--r-xl);
-  }
-}
-
 @media (min-width: 900px) {
-  .wr-player {
-    display: grid;
-    grid-template-columns: minmax(220px, 300px) auto minmax(220px, 300px);
-    justify-content: center;
-    align-items: center;
-    gap: 0 56px;
-    padding: 0 32px;
-    background-image: conic-gradient(var(--wr-dusk-sq) 25%, transparent 0 50%, var(--wr-dusk-sq) 0 75%, transparent 0);
-    background-size: 450px 450px;
-    background-position: center;
-  }
-  .wr-stage {
-    position: relative;
-    height: min(100vh - 100px, 800px);
-    width: auto;
-    aspect-ratio: 9 / 16;
-  }
-  .wr-frame {
-    border-radius: var(--r-xl);
-  }
-  .wr-stage {
-    filter: none;
-    border-radius: var(--r-xl);
-    box-shadow: 0 9px 0 var(--wr-pit);
-  }
-  .wr-side,
-  .wr-side__g {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .wr-arr {
-    display: grid;
-    place-items: center;
-    position: absolute;
-    z-index: 4;
-    top: 50%;
-    width: 48px;
-    height: 52px;
-    margin-top: -26px;
-    padding: 0;
-    border: 0;
-    border-bottom: 4px solid var(--wr-pit);
-    border-radius: var(--r-md);
-    background: var(--wr-slate);
-    color: var(--wr-white);
-    cursor: pointer;
-  }
-  .wr-arr:hover {
-    background: var(--wr-slate-hover);
-  }
-  .wr-arr--l {
-    left: -24px;
-  }
-  .wr-arr--r {
-    right: -24px;
-  }
-  .wr-player[data-last='true'] .wr-arr--r {
-    display: none;
-  }
-  .wr-bot .wr-btn {
-    flex: 1;
-  }
-  .wr-fin {
-    display: none;
-  }
-  .wr-fin__d {
-    display: block;
-    position: absolute;
-    inset: 0;
-  }
-  .wr-fin__d .wr-card {
-    --g: var(--wr-night);
-    --ck: var(--wr-night-sq);
-    --pb: calc(var(--u) * 40);
-  }
-  .wr-moves {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .wr-moves button {
-    --u: 0.8px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 44px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 8px;
-    background: none;
-    color: var(--soft);
-    text-align: left;
-    font-weight: 700;
-    font-size: 15px;
-    line-height: 1.2;
-    cursor: pointer;
-  }
-  .wr-moves button:hover {
-    background: var(--fill);
-  }
-  .wr-moves__n {
-    width: 26px;
-    font: 800 14px/1 var(--font-head);
-    color: var(--muted);
-  }
-  .wr-moves__t {
-    flex: 1;
-  }
-  .wr-moves .wr-mark {
-    visibility: hidden;
-  }
-  .wr-moves .wr-is-seen .wr-mark {
-    visibility: visible;
-  }
-  .wr-moves .wr-is-seen {
-    color: var(--wr-white);
-  }
-  .wr-moves [aria-current],
-  .wr-moves .wr-is-now {
-    background: var(--wr-gold);
-    color: var(--wr-ink);
-  }
-  .wr-moves [aria-current]:hover,
-  .wr-moves .wr-is-now:hover {
-    background: var(--wr-gold);
-  }
-  .wr-moves [aria-current] .wr-moves__n,
-  .wr-moves .wr-is-now .wr-moves__n {
-    color: var(--wr-ink);
-  }
-  .wr-side--r .wr-two {
-    grid-template-columns: 1fr;
-  }
-  .wr-keys {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 14px;
-    font-size: 13px;
-    color: var(--soft);
-  }
-  .wr-keys kbd {
-    min-width: 30px;
-    padding: 5px 8px;
-    border-radius: 7px;
-    background: var(--wr-key);
-    border-bottom: 3px solid var(--wr-pit);
-    font: 700 12px/1.2 var(--font-body);
-    text-align: center;
-    color: var(--wr-white);
-  }
-  .wr-keys span {
-    flex: 1 0 100%;
-  }
   .wr-sheet__b {
     left: 50%;
     right: auto;

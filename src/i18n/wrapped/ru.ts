@@ -97,7 +97,7 @@ export const wrappedRu: WrappedDict = {
     networkButton: 'Попробовать ещё раз',
     back: 'Назад',
   },
-  intro: { label: 'Wrapped', before: 'это был ваш', after: 'Один год. Ходы назад не берём.' },
+  intro: { before: 'это был ваш', after: 'Один год. Ходы назад не берём.' },
   total: {
     label: 'Партии',
     every: (h) => {
@@ -246,7 +246,6 @@ export const wrappedRu: WrappedDict = {
     },
   },
   summary: {
-    label: 'Весь год',
     games: 'Партии',
     rating: 'Рейтинг',
     opening: 'Главный дебют',
@@ -277,8 +276,8 @@ export const wrappedRu: WrappedDict = {
     making: 'Готовим картинку',
     ready: 'Ваши картинки готовы',
     size: '1080 × 1920, формат сторис',
-    keys: 'Стрелки листают, пробел ставит паузу, Esc закрывает',
-    sheet: 'Бланк партии',
+    soundOff: 'Выключить музыку',
+    soundOn: 'Включить музыку',
     fail: 'Картинка не сохранилась. Попробуйте ещё раз.',
   },
 }
