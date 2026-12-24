@@ -1,8 +1,8 @@
 import { createHash, createHmac, randomInt, timingSafeEqual } from 'node:crypto'
 import type { Transaction } from 'firebase-admin/firestore'
 import { db } from './firebase-admin.ts'
-import { checkCode, CODE_TTL_MS, LIMITS, loginDecision, takeQuota } from '../shared/auth-mail/rules.ts'
-import type { CodeDoc, LoginDoc, LoginNotice, Quota } from '../shared/auth-mail/types.ts'
+import { checkCode, CODE_TTL_MS, LIMITS, takeQuota, welcomeNotice } from '../shared/auth-mail/rules.ts'
+import type { CodeDoc, LoginNotice, Quota } from '../shared/auth-mail/types.ts'
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 32)
 const hmac = (email: string, code: string) =>
@@ -51,18 +51,13 @@ export async function consumeCode(email: string, code: string): Promise<boolean>
   })
 }
 
-export async function recordLogin(
-  uid: string,
-  device: string,
-  createdAt: number,
-  signedInAt: number,
-): Promise<LoginNotice> {
+export async function recordLogin(uid: string, createdAt: number): Promise<LoginNotice> {
   const ref = loginDoc(uid)
   return db.runTransaction(async (tx) => {
-    const prev = (await tx.get(ref)).data() as LoginDoc | undefined
-    const { notice, next } = loginDecision(prev, device, createdAt, signedInAt, Date.now())
-    if (next) tx.set(ref, next)
-    return notice
+    const seen = (await tx.get(ref)).exists
+    const now = Date.now()
+    if (!seen) tx.set(ref, { at: now })
+    return welcomeNotice(seen, createdAt, now)
   })
 }
 

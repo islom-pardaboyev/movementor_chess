@@ -4,7 +4,7 @@ export const legalEn: LegalDict = {
   summary: 'In short',
   contents: 'Contents',
   updated: 'Last updated',
-  date: '22 December 2026',
+  date: '24 December 2026',
   privacy: {
     title: 'Privacy policy',
     intro:
@@ -24,7 +24,7 @@ export const legalEn: LegalDict = {
           'Your Chess.com username: used to fetch your games. It is stored on your device and in your account settings.',
           'Streak: the dates you visited and your day count.',
           'Feedback: the message you send, a mood icon, the page name and an optional email for a reply. The team sees a short label (for example "User 7f3a"), not your name.',
-          'Technical data: our servers briefly keep your IP address and request time in technical logs. To protect your account, your browser gets a random device identifier; when you sign in from a new device we email you the device and browser type and the city estimated from the IP address. Welcome messages, password codes and alerts are sent through an email delivery service.',
+          'Technical data: our servers briefly keep your IP address and request time in technical logs. Welcome messages and password codes are sent through an email delivery service.',
         ],
       },
       {
@@ -185,7 +185,7 @@ export const legalEn: LegalDict = {
           'Language, theme and board settings.',
           'When you last saw the news.',
           'Your sign-in state: a session token is kept in browser storage.',
-          'Analysis cache: loaded games and analysis results, plus favourites, training progress, a copy of your streak and your Chess.com username. A random device identifier used to notice sign-ins from a new device.',
+          'Analysis cache: loaded games and analysis results, plus favourites, training progress, a copy of your streak and your Chess.com username.',
           'App cache: so the site opens quickly and can show an offline message.',
         ],
       },

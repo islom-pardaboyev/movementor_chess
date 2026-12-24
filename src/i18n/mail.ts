@@ -11,20 +11,6 @@ interface MailDict {
     steps: [string, string][]
     button: string
   }
-  device: {
-    subject: string
-    title: string
-    lead: (email: string) => string
-    device: string
-    place: string
-    time: string
-    method: string
-    password: string
-    ok: string
-    button: string
-    about: string
-    google: string
-  }
 }
 
 export const mailTexts: Record<MailLang, MailDict> = {
@@ -49,20 +35,6 @@ export const mailTexts: Record<MailLang, MailDict> = {
       ],
       button: 'Birinçi öyinni tahlil qiliş',
     },
-    device: {
-      subject: 'Hisobingizga yangi qurilmadan kirildi',
-      title: 'Yangi qurilmadan kiriş',
-      lead: (e) => `${e} hisobiga hozirgina kirildi.`,
-      device: 'Qurilma',
-      place: 'Taxminiy joy',
-      time: 'Vaqt',
-      method: 'Usul',
-      password: 'Email va parol',
-      ok: 'Bu siz bölsangiz, heç narsa qiliş şart emas.',
-      button: 'Bu men emasman',
-      about: 'Tugma parolni almaştiriş sahifasini oçadi. Parol almaşgaç, barça qurilmalardan bir soat içida çiqiladi.',
-      google: 'Google bilan kirsangiz, Google hisobingiz parolini ham almaştiring.',
-    },
   },
   en: {
     footer: 'MoveMentor · movementor.uz',
@@ -84,21 +56,6 @@ export const mailTexts: Record<MailLang, MailDict> = {
         ['Drill your mistakes', 'Puzzles built from your own errors.'],
       ],
       button: 'Review your first game',
-    },
-    device: {
-      subject: 'New sign-in to your account',
-      title: 'Sign-in from a new device',
-      lead: (e) => `Someone just signed in to ${e}.`,
-      device: 'Device',
-      place: 'Approximate place',
-      time: 'Time',
-      method: 'Method',
-      password: 'Email and password',
-      ok: 'If this was you, there is nothing to do.',
-      button: 'This was not me',
-      about:
-        'The button opens the page to change your password. After the change, all devices are signed out within an hour.',
-      google: 'If you use Google to sign in, change your Google password too.',
     },
   },
   ru: {
@@ -122,20 +79,6 @@ export const mailTexts: Record<MailLang, MailDict> = {
         ['Отработайте ошибки', 'Задачи из ваших собственных ошибок.'],
       ],
       button: 'Разобрать первую партию',
-    },
-    device: {
-      subject: 'Вход в аккаунт с нового устройства',
-      title: 'Вход с нового устройства',
-      lead: (e) => `В аккаунт ${e} только что выполнен вход.`,
-      device: 'Устройство',
-      place: 'Примерное место',
-      time: 'Время',
-      method: 'Способ',
-      password: 'Email и пароль',
-      ok: 'Если это были вы, ничего делать не нужно.',
-      button: 'Это был не я',
-      about: 'Кнопка открывает страницу смены пароля. После смены все устройства выйдут из аккаунта в течение часа.',
-      google: 'Если вы входите через Google, смените и пароль Google.',
     },
   },
 }

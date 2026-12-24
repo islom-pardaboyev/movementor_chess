@@ -4,7 +4,7 @@ export const legalUz = {
   summary: 'Qisqasi',
   contents: 'Mundarija',
   updated: 'Yangilangan',
-  date: '22.12.2026',
+  date: '24.12.2026',
   privacy: {
     title: 'Maxfiylik siyosati',
     intro:
@@ -24,7 +24,7 @@ export const legalUz = {
           'Chess.com nomingiz: partiyalaringizni olib kelişi uçun. U qurilmangizda va hisobingiz sozlamalarida saqlanadi.',
           'Streak: kirgan kunlaringiz sanasi va ketma-ket kunlar soni.',
           "Fikrlar: yuborgan xabaringiz, kayfiyat belgisi, sahifa nomi va ixtiyoriy javob emaili. Jamoa a'zolari ismingizni emas, qisqa belgini (masalan, «User 7f3a») körişadi.",
-          "Texnik ma'lumotlar: serverlar IP manzil va sörov vaqtini texnik jurnalda vaqtinça saqlaydi. Hisobingiz xavfsizligi uçun brauzeringizga tasodifiy qurilma belgisi beriladi; yangi qurilmadan kirilganda qurilma va brauzer turi hamda IP manzildan taxmin qilingan şahar körsatilgan xat yuboriladi. Xush kelibsiz xati, parol kodi va ogohlantirişlar pochta xizmati orqali yuboriladi.",
+          "Texnik ma'lumotlar: serverlar IP manzil va sörov vaqtini texnik jurnalda vaqtinça saqlaydi. Xush kelibsiz xati va parol kodi pochta xizmati orqali yuboriladi.",
         ],
       },
       {
@@ -183,7 +183,7 @@ export const legalUz = {
           'Til, mavzu va taxta sozlamalari.',
           'Yangiliklarni oxirgi körgan vaqtingiz.',
           'Kirişingiz holati: sessiya belgisi brauzer xotirasida saqlanadi.',
-          'Tahlil keşi: yuklangan partiyalar va tahlil natijalari, şuningdek sevimlilar, maşq natijalari, streak nusxasi va Chess.com nomingiz. Yangi qurilmadan kirişni aniqlaş uçun tasodifiy qurilma belgisi.',
+          'Tahlil keşi: yuklangan partiyalar va tahlil natijalari, şuningdek sevimlilar, maşq natijalari, streak nusxasi va Chess.com nomingiz.',
           'Ilova keşi: sayt tez oçilişi va oflayn xabar körsatişi uçun.',
         ],
       },

@@ -15,8 +15,4 @@ export interface Quota {
   at: number
 }
 
-export interface LoginDoc {
-  devices: string[]
-}
-
-export type LoginNotice = 'welcome' | 'new-device' | null
+export type LoginNotice = 'welcome' | null

@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { codeMail, deviceMail, welcomeMail } from '../server/mail-templates.ts'
+import { codeMail, welcomeMail } from '../server/mail-templates.ts'
 import {
   checkCode,
   CODE_TTL_MS,
-  deviceLabel,
-  isDeviceId,
   LIMITS,
-  loginDecision,
   MAX_ATTEMPTS,
-  MAX_DEVICES,
   parseReset,
   takeQuota,
+  welcomeNotice,
 } from '../shared/auth-mail/rules.ts'
 
 const NOW = Date.UTC(2026, 11, 22, 10)
@@ -51,26 +48,10 @@ test('kod: bir marta, muddatli, urinişlar çeklangan', () => {
   assert.equal(checkCode({ ...doc, attempts: MAX_ATTEMPTS - 1 }, false, NOW).next, null)
 })
 
-test('kiriş: yangi hisobga xuş kelibsiz, yangi qurilmaga ogohlantiriş', () => {
-  assert.equal(loginDecision(undefined, 'a', NOW - 1000, NOW, NOW).notice, 'welcome')
-  assert.equal(loginDecision(undefined, 'a', 0, NOW, NOW).notice, null)
-  assert.equal(loginDecision({ devices: ['a'] }, 'a', 0, NOW, NOW).notice, null)
-  assert.equal(loginDecision({ devices: ['a'] }, 'b', 0, NOW, NOW).notice, 'new-device')
-  const old = loginDecision({ devices: ['a'] }, 'b', 0, NOW - 3_600_000, NOW)
-  assert.deepEqual(old, { notice: null, next: { devices: ['a', 'b'] } })
-  const full = { devices: Array.from({ length: MAX_DEVICES }, (_, i) => `d${i}`) }
-  assert.equal(loginDecision(full, 'new', 0, NOW, NOW).next!.devices.length, MAX_DEVICES)
-})
-
-test('qurilma nomi va ID', () => {
-  assert.equal(
-    deviceLabel('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Safari/604.1'),
-    'iPhone · Safari',
-  )
-  assert.equal(deviceLabel('Mozilla/5.0 (Windows NT 10.0) Chrome/130.0 Safari/537.36 Edg/130.0'), 'Windows · Edge')
-  assert.equal(deviceLabel(''), '—')
-  assert.ok(isDeviceId(crypto.randomUUID()))
-  assert.ok(!isDeviceId('qisqa'))
+test('kiriş: xush kelibsiz xati faqat yangi hisobga va bir marta', () => {
+  assert.equal(welcomeNotice(false, NOW - 1000, NOW), 'welcome')
+  assert.equal(welcomeNotice(false, 0, NOW), null)
+  assert.equal(welcomeNotice(true, NOW - 1000, NOW), null)
 })
 
 test('xatlar: kod matnda bor, foydalanuvçi qiymatlari HTML sifatida o‘tmaydi', () => {
@@ -78,17 +59,13 @@ test('xatlar: kod matnda bor, foydalanuvçi qiymatlari HTML sifatida o‘tmaydi'
   assert.match(codeMail('uz', site, '482913').html, /482 913/)
   assert.match(codeMail('en', site, '482913').text, /482913/)
   assert.doesNotMatch(welcomeMail('ru', site, '<img src=x>').html, /<img src=x>/)
-  const mail = deviceMail('uz', site, { email: 'a@b.uz', device: '<b>', place: '', time: 't', google: true })
-  assert.doesNotMatch(mail.html, /<b><\/td>/)
-  assert.doesNotMatch(mail.text, /Taxminiy joy/)
-  assert.match(mail.html, /auth\?mode=reset/)
 })
 
 test('limitlar: kunlik xatlar pochta kvotasidan oshmaydi', () => {
-  assert.ok(LIMITS.allCodes.perDay + LIMITS.allLogins.perDay <= 100)
+  assert.ok(LIMITS.allCodes.perDay + LIMITS.allWelcomes.perDay <= 100)
   let quota
-  for (let i = 0; i < LIMITS.account.perDay; i++) quota = takeQuota(quota, NOW, LIMITS.account)!
-  assert.equal(takeQuota(quota, NOW, LIMITS.account), null)
+  for (let i = 0; i < LIMITS.allWelcomes.perDay; i++) quota = takeQuota(quota, NOW, LIMITS.allWelcomes)!
+  assert.equal(takeQuota(quota, NOW, LIMITS.allWelcomes), null)
 })
 
 test('pochta sozlanmagan bo‘lsa yopiq, sayt manzili https bilan', async () => {
