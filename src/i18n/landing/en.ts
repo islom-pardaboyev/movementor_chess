@@ -76,4 +76,7 @@ export const landingEn: LandingDict = {
     'b5 was meant to chase the bishop away. But the white knight takes on b5: 10. Nxb5 cxb5 11. Bxb5+. A knight for two pawns and an exposed king.',
   betterD: 'Here Stockfish prefers to move the king away to d8. The position is still hard, but the game goes on.',
   bNote: 'The redder the mark, the more winning chance was lost',
+  wrH: 'Your 2026 in one story',
+  wrD: 'How many games you played, who beat you the most, which move was your brilliant of the year. Every card is ready to share.',
+  wrNote: 'You need a free account.',
 }

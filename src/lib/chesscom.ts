@@ -34,9 +34,11 @@ export async function fetchArchives(username: string): Promise<string[]> {
   return [...(data.archives ?? [])].reverse()
 }
 
-interface RawGame {
+export interface RawGame {
   url?: string
   pgn?: string
+  rules?: string
+  rated?: boolean
   time_class?: string
   end_time?: number
   white?: { username?: string; rating?: number; result?: string }
@@ -44,31 +46,34 @@ interface RawGame {
   accuracies?: { white?: number; black?: number }
 }
 
+export async function fetchRawMonth(archiveUrl: string): Promise<RawGame[]> {
+  return (await getJson<{ games?: RawGame[] }>(archiveUrl)).games ?? []
+}
+
+export const gameId = (g: RawGame) => {
+  const slug = g.url?.split('/').pop()
+  return slug ? `cc-${slug}` : `cc-${hash(g.pgn ?? '')}`
+}
+
+export function toGameInfo(g: RawGame): GameInfo | null {
+  if (!g.pgn) return null
+  const parsed = parsePgn(g.pgn, { id: gameId(g), timeClass: g.time_class ?? 'rapid', date: g.end_time, url: g.url })
+  if (!parsed.ok) return null
+  const game = parsed.game
+  if (g.white?.username) game.white = g.white.username
+  if (g.black?.username) game.black = g.black.username
+  game.whiteRating = g.white?.rating
+  game.blackRating = g.black?.rating
+  game.whiteResult = g.white?.result
+  game.blackResult = g.black?.result
+  game.accW = g.accuracies?.white
+  game.accB = g.accuracies?.black
+  return game
+}
+
 export async function fetchMonth(archiveUrl: string): Promise<GameInfo[]> {
-  const data = await getJson<{ games?: RawGame[] }>(archiveUrl)
-  const out: GameInfo[] = []
-  for (const g of [...(data.games ?? [])].reverse()) {
-    if (!g.pgn) continue
-    const slug = g.url?.split('/').pop()
-    const parsed = parsePgn(g.pgn, {
-      id: slug ? `cc-${slug}` : `cc-${hash(g.pgn)}`,
-      timeClass: g.time_class ?? 'rapid',
-      date: g.end_time,
-      url: g.url,
-    })
-    if (!parsed.ok) continue
-    const game = parsed.game
-    if (g.white?.username) game.white = g.white.username
-    if (g.black?.username) game.black = g.black.username
-    game.whiteRating = g.white?.rating
-    game.blackRating = g.black?.rating
-    game.whiteResult = g.white?.result
-    game.blackResult = g.black?.result
-    game.accW = g.accuracies?.white
-    game.accB = g.accuracies?.black
-    out.push(game)
-  }
-  return out
+  const games = [...(await fetchRawMonth(archiveUrl))].reverse()
+  return games.map(toGameInfo).filter((g) => g !== null)
 }
 
 type Termination =

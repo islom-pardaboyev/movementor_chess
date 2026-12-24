@@ -40,7 +40,7 @@
   .lp h1 {
     font-size: 40px;
   }
-  .lp h2 {
+  .lp h2:not(:where(.wr *)) {
     font-size: 32px;
   }
   :where(.lp) .lp-w {

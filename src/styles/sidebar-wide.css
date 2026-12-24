@@ -124,6 +124,7 @@
     font-size: 12px;
     text-align: center;
   }
+  .sb .sb-tab-wide,
   .sb-toggle {
     display: none;
   }

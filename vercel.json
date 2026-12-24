@@ -23,7 +23,7 @@
       "destination": "/cookies/index.html"
     },
     {
-      "source": "/(auth|account|messages|games|train|review|admin)(/.*)?",
+      "source": "/(auth|account|messages|games|train|review|wrapped|admin)(/.*)?",
       "destination": "/index.html"
     }
   ],
@@ -89,7 +89,7 @@
       ]
     },
     {
-      "source": "/(admin|auth|account|messages|games|train|review)(.*)",
+      "source": "/(admin|auth|account|messages|games|train|review|wrapped)(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

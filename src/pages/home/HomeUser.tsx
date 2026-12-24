@@ -9,6 +9,7 @@ import { useUnsolved } from '../../features/train/useUnsolved.ts'
 import { useStreak } from '../../features/streak/context.ts'
 import { Flame } from '../../features/streak/Flame.tsx'
 import { StreakWeek } from '../../features/streak/StreakWeek.tsx'
+import { wrappedShown } from '../../features/wrapped/config.ts'
 import { MIN_VISIBLE } from '../../../shared/streak/rules.ts'
 import { useT } from '../../i18n/index.tsx'
 import { useAuth, userLabel } from '../../lib/auth-context.tsx'
@@ -105,6 +106,19 @@ export function HomeUser() {
             </button>
           </form>
         </div>
+
+        {wrappedShown() && (
+          <Link to="/wrapped" className="hu-wrapped rise d1">
+            <span>
+              <b className="h">{t.wrappedTitle}</b>
+              <span>{t.wrappedText}</span>
+            </span>
+            <span className="hu-wrapped-go h">
+              {t.wrappedOpen}
+              <Icon name="arrowRight" size={18} />
+            </span>
+          </Link>
+        )}
 
         <div className="hu-cards">
           <section className="card hu-last rise d1" aria-labelledby="hu-last">

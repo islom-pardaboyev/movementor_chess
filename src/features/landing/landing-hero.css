@@ -11,12 +11,12 @@
   box-sizing: border-box;
 }
 .lp h1,
-.lp h2,
+.lp h2:not(:where(.wr *)),
 .lp h3,
-.lp p {
+.lp p:not(:where(.wr *)) {
   margin: 0;
 }
-.lp h2 {
+.lp h2:not(:where(.wr *)) {
   font: 800 46px/1.1 var(--font-heading);
   letter-spacing: -0.03em;
   text-wrap: balance;

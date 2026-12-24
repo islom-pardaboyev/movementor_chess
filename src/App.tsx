@@ -27,6 +27,7 @@ const DrillPlay = lazy(() => import('./pages/drills/DrillPlay.tsx').then((m) => 
 const Custom = lazy(() => import('./pages/drills/Custom.tsx').then((m) => ({ default: m.Custom })))
 const Messages = lazy(() => import('./pages/messages/Messages.tsx').then((m) => ({ default: m.Messages })))
 const LegalPage = lazy(() => import('./features/legal/LegalPage.tsx').then((m) => ({ default: m.LegalPage })))
+const Wrapped = lazy(() => import('./pages/wrapped/Wrapped.tsx').then((m) => ({ default: m.Wrapped })))
 const Setup = lazy(() => import('./pages/setup/Setup.tsx').then((m) => ({ default: m.Setup })))
 
 const pageKey = (pathname: string) => ['/admin', '/account'].find((p) => pathname.startsWith(p)) ?? pathname
@@ -123,6 +124,14 @@ function Pages() {
           element={
             <RequireUser>
               <Messages />
+            </RequireUser>
+          }
+        />
+        <Route
+          path="/wrapped"
+          element={
+            <RequireUser>
+              <Wrapped />
             </RequireUser>
           }
         />

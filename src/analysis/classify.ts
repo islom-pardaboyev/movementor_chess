@@ -32,17 +32,33 @@ export function qualityOf(loss: number, isBest: boolean): Quality {
   return 'blunder'
 }
 
+export function materialOffered(after: Chess, move: Move): number {
+  if (move.piece === 'p' || move.piece === 'k' || move.captured === 'q') return 0
+  const own = VALUE[move.piece] ?? 0
+  const lost = own - (move.captured ? (VALUE[move.captured] ?? 0) : 0)
+  if (lost < BRILLIANT.minSacrifice) return 0
+  const cheaper = (type: string) => (VALUE[type] ?? 0) < own
+  const foe = move.color === 'w' ? 'b' : 'w'
+  if (!after.attackers(move.to, foe).some((s) => cheaper(after.get(s)!.type))) return 0
+  const taken = after.moves({ verbose: true }).some((m) => m.to === move.to && m.captured && cheaper(m.piece))
+  return taken ? lost : 0
+}
+
 function isBrilliant(before: string, move: Move, loss: number, winBefore: number, winAfter: number): boolean {
   if (loss > BRILLIANT.maxLoss || winBefore > BRILLIANT.maxWinBefore || winAfter < BRILLIANT.minWinAfter) return false
-  if (move.piece === 'p' || move.piece === 'k' || move.captured === 'q') return false
   const c = new Chess(before)
   c.move(move)
-  const attackers = c.moves({ verbose: true }).filter((m) => m.to === move.to && m.captured)
-  if (!attackers.length) return false
-  const lowest = Math.min(...attackers.map((m) => VALUE[m.piece] ?? 0))
-  const gained = move.captured ? (VALUE[move.captured] ?? 0) : 0
-  const lost = (VALUE[move.piece] ?? 0) - gained
-  return lowest < (VALUE[move.piece] ?? 0) + 0 && lost >= BRILLIANT.minSacrifice
+  return materialOffered(c, move) > 0
+}
+
+export function brilliantAt(move: Move, ply: number, before: PositionEval, after: PositionEval): boolean {
+  if (isBookMove(move.before, move.after, ply)) return false
+  const winBefore = mine(lineWin(before.lines[0]), move.color)
+  const winAfter = mine(lineWin(after.lines[0]), move.color)
+  const isBest = before.lines[0]?.pv[0] === move.from + move.to + (move.promotion ?? '')
+  const loss = isBest ? 0 : Math.max(0, winBefore - winAfter)
+  const quality = qualityOf(loss, isBest)
+  return (quality === 'best' || quality === 'excellent') && isBrilliant(move.before, move, loss, winBefore, winAfter)
 }
 
 function isGreat(before: PositionEval, winBefore: number, color: Color): boolean {

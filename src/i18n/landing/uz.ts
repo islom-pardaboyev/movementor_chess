@@ -74,6 +74,9 @@ export const landingUz = {
     'b5 filni haydamoqçi edi. Lekin oq ot b5 ni oladi: 10. Nxb5 cxb5 11. Bxb5+. Bitta ot evaziga ikki piyoda va oçilib qolgan şoh.',
   betterD: 'Stockfish bu yerda şohni d8 ga olib qoçişni tanlaydi. Pozitsiya hali qiyin, lekin öyin davom etadi.',
   bNote: 'Rang qizarsa, ğalaba ehtimoli şunça tuşgan',
+  wrH: '2026-yilingiz bitta hikoyada',
+  wrD: 'Neçta partiya öynadingiz, sizni eng köp kim yutdi, qaysi yurişingiz yil brillianti böldi. Har bir kartani ulaşsa böladi.',
+  wrNote: 'Bepul akkaunt kerak.',
 }
 
 export type LandingDict = typeof landingUz

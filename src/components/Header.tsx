@@ -12,6 +12,7 @@ import { useUnsolved } from '../features/train/useUnsolved.ts'
 import { StreakChip } from '../features/streak/StreakChip.tsx'
 import { UserAvatar } from './UserAvatar.tsx'
 import { NavBadge } from './NavBadge.tsx'
+import { wrappedShown } from '../features/wrapped/config.ts'
 
 export function Logo() {
   return (
@@ -77,6 +78,12 @@ export function Header() {
             <Icon name="navMessages" size={22} width={1.9} className="sb-i" />
             <span>{T.nav.messages}</span>
             <NavBadge id="messages" n={inbox} label={T.nav.messages} />
+          </NavLink>
+        )}
+        {user && wrappedShown() && (
+          <NavLink to="/wrapped" className={({ isActive }) => `${item(isActive)} sb-tab-wide`} title={T.nav.wrapped}>
+            <Icon name="navWrapped" size={22} width={1.9} className="sb-i" />
+            <span>{T.nav.wrapped}</span>
           </NavLink>
         )}
         <NavLink to="/account" className={({ isActive }) => `${item(isActive)} sb-tab-account`}>
