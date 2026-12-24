@@ -26,6 +26,7 @@ export const ru: Dict = {
     train: 'Тренировка',
     messages: 'Сообщения',
     wrapped: 'Wrapped 2026',
+    fresh: 'New',
     signIn: 'Войти',
     signOut: 'Выйти',
     menu: 'Главное меню',

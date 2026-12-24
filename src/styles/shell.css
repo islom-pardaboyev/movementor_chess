@@ -66,6 +66,30 @@
   color: var(--accent-text);
   font-weight: 800;
 }
+.sb-badge.sb-new {
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 11px;
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 800;
+  animation: sb-glow 1.8s ease-in-out infinite;
+}
+.sb-link:has(.sb-new) {
+  padding-right: 4px;
+  white-space: nowrap;
+}
+@keyframes sb-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 4px color-mix(in srgb, var(--action) 45%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 14px var(--action),
+      0 0 26px color-mix(in srgb, var(--action) 55%, transparent);
+  }
+}
 .sb-foot {
   margin-top: auto;
   display: flex;

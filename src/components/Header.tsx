@@ -84,6 +84,7 @@ export function Header() {
           <NavLink to="/wrapped" className={({ isActive }) => `${item(isActive)} sb-tab-wide`} title={T.nav.wrapped}>
             <Icon name="navWrapped" size={22} width={1.9} className="sb-i" />
             <span>{T.nav.wrapped}</span>
+            <span className="sb-badge sb-new">{T.nav.fresh}</span>
           </NavLink>
         )}
         <NavLink to="/account" className={({ isActive }) => `${item(isActive)} sb-tab-account`}>

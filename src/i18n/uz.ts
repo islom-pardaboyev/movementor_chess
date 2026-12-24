@@ -19,6 +19,7 @@ export const uz = {
     train: 'Maşqlar',
     messages: 'Xabarlar',
     wrapped: 'Wrapped 2026',
+    fresh: 'New',
     signIn: 'Kiriş',
     signOut: 'Çiqiş',
     menu: 'Asosiy menyu',

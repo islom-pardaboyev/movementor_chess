@@ -20,6 +20,7 @@ export const en: Dict = {
     train: 'Train',
     messages: 'Messages',
     wrapped: 'Wrapped 2026',
+    fresh: 'New',
     signIn: 'Log in',
     signOut: 'Log out',
     menu: 'Main menu',

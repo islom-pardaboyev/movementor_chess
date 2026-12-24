@@ -46,6 +46,13 @@
       font-size: 11px;
       line-height: 18px;
     }
+    .sb-badge.sb-new {
+      top: -3px;
+      right: -3px;
+      padding: 0 4px;
+      font-size: 9px;
+      line-height: 14px;
+    }
     .sb .lang {
       flex-direction: column;
     }
