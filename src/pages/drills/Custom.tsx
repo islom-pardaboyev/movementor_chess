@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Icon } from '../../components/Icons.tsx'
 import {
   EMPTY_FEN,
@@ -35,7 +36,12 @@ export function Custom() {
   const theme = useTheme()
   const colors = BOARDS[theme.board]!
   const t = T.ui.drills
-  const [fen, setFen] = useState(INITIAL)
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const [fen, setFen] = useState(() => {
+    const given = params.get('fen')
+    return given && readBoard(given) ? given : INITIAL
+  })
   const [draft, setDraft] = useState<string | null>(null)
   const [tool, setTool] = useState('Q')
   const [strength, setStrength] = useState<Strength>('medium')
@@ -76,6 +82,13 @@ export function Custom() {
     const found = positionProblems(current)
     setProblems(found)
     if (!found.length) setGame({ fen: current, goal: null, moves: null })
+  }
+  const analyse = () => {
+    const current = commit()
+    if (!current) return
+    const found = positionProblems(current).filter((p) => p !== 'over')
+    setProblems(found)
+    if (!found.length) navigate(`/train/board?fen=${encodeURIComponent(current)}`)
   }
   const label = (sq: string) => {
     const p = board.get(sq)
@@ -127,7 +140,13 @@ export function Custom() {
             className={`dr-editor${problems.length ? ' dr-shake' : ''}`}
             role="group"
             aria-label={t.editorLabel}
-            style={{ '--board-light': colors.light, '--board-dark': colors.dark } as CSSProperties}
+            style={
+              {
+                '--board-light': colors.light,
+                '--board-dark': colors.dark,
+                '--board-art': colors.art ?? 'none',
+              } as CSSProperties
+            }
           >
             {Array.from({ length: 64 }, (_, i) => {
               const sq = FILES[i % 8]! + (8 - Math.floor(i / 8))
@@ -222,6 +241,9 @@ export function Custom() {
           )}
           <button type="button" className="ed-btn ed-btn--primary ed-btn--lg dr-start" onClick={play}>
             {t.playBtn}
+          </button>
+          <button type="button" className="ed-btn ed-btn--secondary" onClick={analyse}>
+            {t.board.open}
           </button>
           <div className="dr-row">
             <button type="button" className="ed-btn ed-btn--secondary" onClick={() => change(EMPTY_FEN)}>

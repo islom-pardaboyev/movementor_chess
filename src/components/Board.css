@@ -17,11 +17,11 @@
 }
 .board .sq.light {
   background: var(--board-light);
-  color: var(--board-dark);
+  color: var(--board-on-light, var(--board-dark));
 }
 .board .sq.dark {
-  background: var(--board-dark);
-  color: var(--board-light);
+  background: var(--board-dark) var(--board-art, none) 0 0 / 100% 100%;
+  color: var(--board-on-dark, var(--board-light));
 }
 .board .sq.light.last {
   background: var(--board-last-light);
@@ -48,29 +48,10 @@
   left: 5px;
   top: 4px;
 }
-.piece {
-  position: absolute;
-  inset: 5%;
-  width: 90%;
-  height: 90%;
-  display: block;
-  overflow: visible;
-}
 .board .sq .pc {
   inset: 4%;
   width: 92%;
   height: 92%;
-}
-.piece .eye,
-.piece .slit {
-  stroke: currentColor;
-}
-.piece .eye {
-  fill: #8a8a8a;
-  stroke: none;
-}
-.piece .slit {
-  stroke: #8a8a8a;
 }
 .board .sq-badge {
   position: absolute;

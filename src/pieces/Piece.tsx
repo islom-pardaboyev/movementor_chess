@@ -1,6 +1,6 @@
 import { useId } from 'react'
-import { CLASSIC_SET, DEFAULT_SET, FINISHES, SET_ART, type PieceType } from './catalog.ts'
-import { MovementorPiece } from './MovementorPiece.tsx'
+import { CLASSIC_SET, FINISHES, FLAT_SETS, SET_ART, type PieceType } from './catalog.ts'
+import { FlatPiece } from './FlatPiece.tsx'
 
 interface Props {
   type: PieceType
@@ -12,8 +12,12 @@ interface Props {
 export function Piece({ type, color, set, finish }: Props) {
   const gid = useId().replace(/:/g, '')
   const art = SET_ART[set]?.pieces[type]
-  if (set === CLASSIC_SET) return <span className={`pc pc-${color}${type} piece`} aria-hidden="true" />
-  if (set === DEFAULT_SET || !art) return <MovementorPiece type={type} color={color} />
+  const layers = FLAT_SETS[set]?.[type]
+  if (layers) {
+    const { white, black } = FINISHES[finish] ?? FINISHES.print!
+    return <FlatPiece layers={layers} color={color} finish={finish} colors={color === 'w' ? white : black} />
+  }
+  if (set === CLASSIC_SET || !art) return <span className={`pc pc-${color}${type} piece`} aria-hidden="true" />
   const f = FINISHES[finish] ?? FINISHES.print!
   const c = color === 'w' ? f.white : f.black
   const flat = set === 'club' && finish !== 'ivory'

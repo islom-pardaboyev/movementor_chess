@@ -1,7 +1,8 @@
 import { calm, rubber } from '../motion/motion.ts'
 import { Chess, type Square } from 'chess.js'
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
-import { BOARDS, MAIN_THEME, type PieceType, type Theme } from '../pieces/catalog.ts'
+import { useTheme } from '../lib/theme.ts'
+import { BOARDS, type PieceType, type Theme } from '../pieces/catalog.ts'
 import { Piece } from '../pieces/Piece.tsx'
 import type { Mark, Quality } from '../analysis/types.ts'
 import { MoveIcon } from './MoveIcon.tsx'
@@ -33,7 +34,7 @@ export function Board({
   last,
   flipped = false,
   label,
-  theme = MAIN_THEME,
+  theme: given,
   slide,
   quality,
   arrow,
@@ -46,6 +47,8 @@ export function Board({
   showLast = true,
   onMove,
 }: Props) {
+  const chosen = useTheme()
+  const theme = given ?? chosen
   const [picked, setPicked] = useState<{ fen: string; sq: string } | null>(null)
   const [drag, setDrag] = useState<{ x: number; y: number; moved: boolean } | null>(null)
   const swing = useRef({ x: 0, t: 0, rest: 0 })
@@ -164,6 +167,9 @@ export function Board({
     '--board-dark': c.dark,
     '--board-last-light': c.lastLight,
     '--board-last-dark': c.lastDark,
+    '--board-on-light': c.onLight ?? c.dark,
+    '--board-on-dark': c.onDark ?? c.light,
+    '--board-art': c.art ?? 'none',
     ...(tint ? { '--tint': `var(--q-${tint})` } : {}),
   } as React.CSSProperties
   return (

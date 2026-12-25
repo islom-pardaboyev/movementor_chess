@@ -1,17 +1,14 @@
 import { useSyncExternalStore } from 'react'
 import { pushSetting, SYNCED_EVENT } from './sync.ts'
 import type { BoardOptions } from './types.ts'
-import { BOARDS, FINISHES, MAIN_THEME, SET_IDS, type Theme } from '../pieces/catalog.ts'
+import { MAIN_THEME, parseTheme, type Theme } from '../pieces/catalog.ts'
 
 const KEY = 'etyud:theme'
 
-function valid(t: Partial<Theme>): t is Theme {
-  return !!t.board && !!t.set && !!t.finish && t.board in BOARDS && SET_IDS.includes(t.set) && t.finish in FINISHES
-}
 function read(): Theme {
   try {
     const t = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Theme>
-    return valid(t) ? t : MAIN_THEME
+    return parseTheme(t)
   } catch {
     return MAIN_THEME
   }

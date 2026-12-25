@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Board } from '../../components/Board.tsx'
 import { Icon } from '../../components/Icons.tsx'
 import { SegSelect } from '../../components/SegSelect.tsx'
 import { Switch } from '../../components/Switch.tsx'
@@ -8,14 +9,14 @@ import { LANG_SHORT } from '../../i18n/urls.ts'
 import { DEPTHS, loadPrefs, savePrefs, type Prefs } from '../../lib/settings.ts'
 import { setBoardOption, setTheme, useBoardOptions, useTheme } from '../../lib/theme.ts'
 import { Seg } from '../../motion/Seg.tsx'
-import { BOARDS } from '../../pieces/catalog.ts'
+import { BOARDS, SET_IDS, darkSquare } from '../../pieces/catalog.ts'
 import { Piece } from '../../pieces/Piece.tsx'
-import type { PieceType } from '../../pieces/catalog.ts'
 
 const LANGS = ['uz', 'en', 'ru'] as const
 const MODE_ICON = { light: 'sun', dark: 'moon', system: 'monitor' } as const
-const PICKS = ['etyud', 'green', 'walnut', 'blue']
-const PREVIEW: Record<string, string> = { a4: 'bk', c4: 'br', b3: 'bp', c2: 'wn', d2: 'wp', b1: 'wr', d1: 'wk' }
+const PICKS = ['etyud', 'green', 'walnut', 'blue', 'grafit', 'tun', 'ganch', 'parket', 'zumrad', 'siyoh', 'gazeta']
+const PREVIEW = 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7'
+const PREVIEW_LAST: [string, string] = ['e8', 'g8']
 
 interface Props {
   onSaved: () => void
@@ -26,80 +27,130 @@ export function LookCard({ onSaved }: Props) {
   const t = T.ui.account
   const choice = useAppearanceChoice()
   const theme = useTheme()
+  const opts = useBoardOptions()
   const boards = PICKS.includes(theme.board) ? PICKS : [...PICKS, theme.board]
 
   return (
-    <section id="ac-look" tabIndex={-1} className="card ac-card" aria-labelledby="ac-look-title">
+    <section id="ac-look" tabIndex={-1} className="card ac-card ac-look" aria-labelledby="ac-look-title">
       <h2 id="ac-look-title" className="ac-gap">
         {t.look}
       </h2>
-      <div className="ac-row">
-        <div className="ac-row-t">
-          <b>{t.prefLang}</b>
-          <span>{t.prefLangAbout}</span>
+      <div className="ac-look-cols">
+        <div className="ac-look-board">
+          <Board
+            fen={PREVIEW}
+            last={PREVIEW_LAST}
+            theme={theme}
+            coords={opts.coords}
+            showLast={opts.last}
+            label={t.preview}
+          />
         </div>
-        <Seg role="group" aria-label={t.prefLang}>
-          {LANGS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={id === lang ? 'on' : ''}
-              aria-pressed={id === lang}
-              onClick={() => {
-                setLang(id)
-                onSaved()
-              }}
+        <div className="ac-look-rows">
+          <div className="ac-row">
+            <div className="ac-row-t">
+              <b>{t.prefLang}</b>
+              <span>{t.prefLangAbout}</span>
+            </div>
+            <Seg role="group" aria-label={t.prefLang}>
+              {LANGS.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={id === lang ? 'on' : ''}
+                  aria-pressed={id === lang}
+                  onClick={() => {
+                    setLang(id)
+                    onSaved()
+                  }}
+                >
+                  {LANG_SHORT[id]}
+                </button>
+              ))}
+            </Seg>
+          </div>
+          <div className="ac-row">
+            <div className="ac-row-t">
+              <b>{T.appearance.label}</b>
+              <span>{t.themeAbout}</span>
+            </div>
+            <Seg className="ac-modes" role="group" aria-label={T.appearance.label}>
+              {(['light', 'dark', 'system'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={m === choice ? 'on' : ''}
+                  aria-pressed={m === choice}
+                  onClick={(e) => {
+                    const box = e.currentTarget.getBoundingClientRect()
+                    setAppearance(m, { x: box.left + box.width / 2, y: box.top + box.height / 2 })
+                    onSaved()
+                  }}
+                >
+                  <Icon name={MODE_ICON[m]} size={17} width={2} />
+                  {t.themes[m]}
+                </button>
+              ))}
+            </Seg>
+          </div>
+          <div className="ac-row">
+            <div className="ac-row-t">
+              <b>{t.board}</b>
+            </div>
+            <div className="ac-swatches" role="group" aria-label={t.board}>
+              {boards.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="ac-swatch"
+                  aria-pressed={theme.board === id}
+                  onClick={() => {
+                    setTheme({ board: id })
+                    onSaved()
+                  }}
+                  style={
+                    {
+                      '--l': BOARDS[id]!.light,
+                      '--d': BOARDS[id]!.dark,
+                      '--art': BOARDS[id]!.art ?? 'none',
+                    } as React.CSSProperties
+                  }
+                >
+                  <i aria-hidden="true" />
+                  {t.boardNames[id as keyof typeof t.boardNames] ?? T.theme.boards[id] ?? id}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="ac-row">
+            <div className="ac-row-t">
+              <b>{T.theme.tabs.set}</b>
+            </div>
+            <div
+              className="ac-sets"
+              role="group"
+              aria-label={T.theme.tabs.set}
+              style={{ '--d': darkSquare(BOARDS[theme.board]!) } as React.CSSProperties}
             >
-              {LANG_SHORT[id]}
-            </button>
-          ))}
-        </Seg>
-      </div>
-      <div className="ac-row">
-        <div className="ac-row-t">
-          <b>{T.appearance.label}</b>
-          <span>{t.themeAbout}</span>
-        </div>
-        <Seg className="ac-modes" role="group" aria-label={T.appearance.label}>
-          {(['light', 'dark', 'system'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={m === choice ? 'on' : ''}
-              aria-pressed={m === choice}
-              onClick={(e) => {
-                const box = e.currentTarget.getBoundingClientRect()
-                setAppearance(m, { x: box.left + box.width / 2, y: box.top + box.height / 2 })
-                onSaved()
-              }}
-            >
-              <Icon name={MODE_ICON[m]} size={17} width={2} />
-              {t.themes[m]}
-            </button>
-          ))}
-        </Seg>
-      </div>
-      <div className="ac-row">
-        <div className="ac-row-t">
-          <b>{t.board}</b>
-        </div>
-        <div className="ac-swatches" role="group" aria-label={t.board}>
-          {boards.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className="ac-swatch"
-              aria-pressed={theme.board === id}
-              onClick={() => {
-                setTheme({ board: id })
-                onSaved()
-              }}
-              style={{ '--l': BOARDS[id]!.light, '--d': BOARDS[id]!.dark } as React.CSSProperties}
-            >
-              <i aria-hidden="true" />
-              {t.boardNames[id as keyof typeof t.boardNames] ?? T.theme.boards[id] ?? id}
-            </button>
-          ))}
+              {SET_IDS.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="ac-swatch"
+                  aria-pressed={theme.set === id}
+                  onClick={() => {
+                    setTheme({ set: id })
+                    onSaved()
+                  }}
+                >
+                  <span aria-hidden="true">
+                    <Piece type="n" color="w" set={id} finish={theme.finish} />
+                  </span>
+                  {T.theme.sets[id] ?? id}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -109,9 +160,7 @@ export function LookCard({ onSaved }: Props) {
 export function GameCard({ onSaved }: Props) {
   const { t: T } = useT()
   const t = T.ui.account
-  const theme = useTheme()
   const opts = useBoardOptions()
-  const colors = BOARDS[theme.board]!
 
   return (
     <section className="card ac-card" aria-labelledby="ac-game">
@@ -134,36 +183,6 @@ export function GameCard({ onSaved }: Props) {
           />
         </div>
       ))}
-      <div className="ac-preview" role="img" aria-label={t.preview}>
-        {[4, 3, 2, 1].flatMap((r) =>
-          [...'abcd'].map((file, f) => {
-            const sq = file + r
-            const light = (f + r) % 2 === 0
-            const mark = opts.last && (sq === 'c2' || sq === 'b4')
-            const piece = PREVIEW[sq]
-            return (
-              <span
-                key={sq}
-                style={{
-                  background: mark ? (light ? colors.lastLight : colors.lastDark) : light ? colors.light : colors.dark,
-                  color: light ? colors.dark : colors.light,
-                }}
-              >
-                {piece && (
-                  <Piece
-                    type={piece[1] as PieceType}
-                    color={piece[0] as 'w' | 'b'}
-                    set={theme.set}
-                    finish={theme.finish}
-                  />
-                )}
-                {opts.coords && f === 0 && <em className="rank">{r}</em>}
-                {opts.coords && r === 1 && <em className="file">{file}</em>}
-              </span>
-            )
-          }),
-        )}
-      </div>
     </section>
   )
 }

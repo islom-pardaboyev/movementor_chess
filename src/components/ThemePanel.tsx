@@ -3,7 +3,16 @@ import { Seg } from '../motion/Seg.tsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n/index.tsx'
 import { setBoardOption, setTheme, useBoardOptions, useTheme } from '../lib/theme.ts'
-import { BOARDS, BOARD_IDS, FINISH_IDS, PRESETS, SET_IDS, randomTheme, type Theme } from '../pieces/catalog.ts'
+import {
+  BOARDS,
+  BOARD_IDS,
+  FINISH_IDS,
+  PRESETS,
+  SET_IDS,
+  darkSquare,
+  randomTheme,
+  type Theme,
+} from '../pieces/catalog.ts'
 import { Piece } from '../pieces/Piece.tsx'
 import { Icon } from './Icons.tsx'
 import './ThemePanel.css'
@@ -19,7 +28,7 @@ function Swatch({ theme }: { theme: Theme }) {
       <span style={{ background: b.light }}>
         <Piece type="n" color="b" set={theme.set} finish={theme.finish} />
       </span>
-      <span style={{ background: b.dark }}>
+      <span style={{ background: darkSquare(b) }}>
         <Piece type="n" color="w" set={theme.set} finish={theme.finish} />
       </span>
     </span>

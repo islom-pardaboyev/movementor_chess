@@ -263,3 +263,6 @@ body:has(.dr-play) .fb-fab {
 .dr-skel-line.short {
   width: 45%;
 }
+.dr-hub > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}

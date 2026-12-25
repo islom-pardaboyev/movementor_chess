@@ -210,7 +210,7 @@
   background: var(--board-light);
 }
 .dr-editor .dark {
-  background: var(--board-dark);
+  background: var(--board-dark) var(--board-art, none) 0 0 / 100% 100%;
 }
 .dr-editor button:focus-visible {
   outline-offset: -3px;
@@ -314,4 +314,40 @@
     animation: none !important;
     transition: none !important;
   }
+}
+.ab-engine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ab-engine b,
+.ab-engine small {
+  display: block;
+}
+.ab-pv {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ab-moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.ab-moves button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--fill-quiet);
+  color: var(--ink);
+  font: 600 13px var(--font-body);
+  cursor: pointer;
+}
+.ab-moves button.on {
+  background: var(--action);
+  color: var(--on-action);
 }

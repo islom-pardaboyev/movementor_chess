@@ -25,6 +25,7 @@ const Train = lazy(() => import('./pages/train/Train.tsx').then((m) => ({ defaul
 const Hub = lazy(() => import('./pages/drills/Hub.tsx').then((m) => ({ default: m.Hub })))
 const DrillList = lazy(() => import('./pages/drills/DrillList.tsx').then((m) => ({ default: m.DrillList })))
 const DrillPlay = lazy(() => import('./pages/drills/DrillPlay.tsx').then((m) => ({ default: m.DrillPlay })))
+const AnalysisBoard = lazy(() => import('./pages/drills/AnalysisBoard.tsx').then((m) => ({ default: m.AnalysisBoard })))
 const Custom = lazy(() => import('./pages/drills/Custom.tsx').then((m) => ({ default: m.Custom })))
 const Messages = lazy(() => import('./pages/messages/Messages.tsx').then((m) => ({ default: m.Messages })))
 const LegalPage = lazy(() => import('./features/legal/LegalPage.tsx').then((m) => ({ default: m.LegalPage })))
@@ -93,6 +94,14 @@ function Pages() {
           element={
             <RequireUser>
               <DrillPlay />
+            </RequireUser>
+          }
+        />
+        <Route
+          path="/train/board"
+          element={
+            <RequireUser>
+              <AnalysisBoard />
             </RequireUser>
           }
         />

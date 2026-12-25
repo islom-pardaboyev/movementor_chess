@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { groupOf } from '../../../shared/drills/rules.ts'
 import type { Group } from '../../../shared/drills/types.ts'
+import { START_FEN } from '../../features/drills/editor.ts'
 import { loadLastDrill } from '../../features/drills/last.ts'
 import { useDrills } from '../../features/drills/useDrills.ts'
 import { useSolvedDrills } from '../../features/drills/useSolvedDrills.ts'
@@ -89,6 +90,9 @@ export function Hub() {
         {groupCard('drills', '/train/drills', t.drillsCard)}
         {groupCard('endgames', '/train/drills?tab=endgames', t.endCard)}
         <Card to="/train/custom" fen={FENS.custom} title={t.customTitle} desc={t.customCard.desc}>
+          <b>{t.customCard.cta}</b>
+        </Card>
+        <Card to="/train/board" fen={START_FEN} title={t.board.title} desc={t.board.card}>
           <b>{t.customCard.cta}</b>
         </Card>
         <StreakCard />

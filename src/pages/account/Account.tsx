@@ -58,6 +58,7 @@ export function Account() {
         <main className="ac" role="status" aria-label={T.games.loading}>
           <div className="skel" style={{ height: 56, maxWidth: 240 }} />
           <div className="ac-grid">
+            <div className="skel ac-look" style={{ height: 520 }} />
             {[260, 380, 300, 300].map((height, i) => (
               <div key={i} className="skel" style={{ height }} />
             ))}
@@ -103,8 +104,8 @@ export function Account() {
           </div>
         )}
         <div className="ac-grid">
-          <ChessCard onNote={setNote} />
           <LookCard onSaved={flash} />
+          <ChessCard onNote={setNote} />
           <GameCard onSaved={flash} />
           <SecurityCard user={user} onLeave={setLeaving} />
           <ProfileCard user={user} onSaved={flash} />

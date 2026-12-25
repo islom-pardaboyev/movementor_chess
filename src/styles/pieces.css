@@ -1,4 +1,12 @@
 /* Chess pieces: cburnett set by Colin M.L. Burnett (GPLv2+), via chessground 9.1.1 */
+.piece {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  display: block;
+  overflow: visible;
+}
 .pc {
   background-size: 100% 100%;
   background-repeat: no-repeat;
