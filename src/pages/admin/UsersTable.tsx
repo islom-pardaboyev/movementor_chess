@@ -1,4 +1,5 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useState, type CSSProperties } from 'react'
+import { addDays } from '../../../shared/streak/rules.ts'
 import { Initial, LineIcon } from '../../components/LineIcon.tsx'
 import { dayOf, queryUsers, usersBetween } from '../../../shared/admin/rules.ts'
 import type { AdminUser, UserFilter, UserQuery } from '../../features/admin/types.ts'
@@ -146,11 +147,10 @@ export function UsersTable({ users, admin, filter, onClear }: Props) {
                     <td data-label="Streak">
                       {u.streak ? (
                         <span className="adm-pill adm-pill--fire">
-                          <LineIcon name="flame" size={12} />
                           {u.streak} {u.streak === 1 ? 'day' : 'days'}
                         </span>
                       ) : (
-                        <span className="adm-pill">0</span>
+                        <span className="adm-muted">0</span>
                       )}
                     </td>
                     <td data-label="Longest">{u.best}</td>
@@ -172,18 +172,23 @@ export function UsersTable({ users, admin, filter, onClear }: Props) {
                         <p className="adm-muted adm-small">
                           Reviews by day, last 30 days. A re-analysed game counts on its latest date.
                         </p>
-                        {u.days.length ? (
-                          <ul>
-                            {u.days.map((d) => (
-                              <li key={d.day}>
-                                <span className="adm-mono">{d.day}</span>
-                                <b>{d.count}</b>
+                        <ul>
+                          {Array.from({ length: 30 }, (_, i) => {
+                            const day = addDays(today, i - 29)
+                            const count = u.days.find((d) => d.day === day)?.count ?? 0
+                            return (
+                              <li
+                                key={day}
+                                title={`${day}: ${count}`}
+                                aria-label={`${day}: ${count}`}
+                                style={{ '--level': `${Math.min(100, 46 + count * 14)}%` } as CSSProperties}
+                                className={count ? 'on' : undefined}
+                              >
+                                {count || ''}
                               </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p>No reviews in this period.</p>
-                        )}
+                            )
+                          })}
+                        </ul>
                       </td>
                     </tr>
                   )}

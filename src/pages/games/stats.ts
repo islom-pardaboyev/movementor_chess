@@ -1,8 +1,10 @@
-import type { GameInfo } from '../../analysis/types.ts'
+import type { GameInfo, MoveRow } from '../../analysis/types.ts'
 
 type Outcome = 'win' | 'draw' | 'loss'
 
 export interface RowStatus {
+  wins?: number[]
+  rows?: MoveRow[]
   acc: number | null
   reviewed: boolean
   bl: number | null

@@ -1,15 +1,26 @@
-import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { useT } from '../../i18n/index.tsx'
-import { Badge } from './Badge.tsx'
+import { MoveIcon } from '../../components/MoveIcon.tsx'
+import { Ribbon } from '../../components/Ribbon.tsx'
 import { Board } from './Board.tsx'
 import { piecesAt } from './board.ts'
-import { Graph } from './Graph.tsx'
-import { Tick } from './icons.tsx'
-import { MARKS } from './marks.ts'
+import { Line, Tick } from './icons.tsx'
+import { terrain } from './terrain.ts'
 import type { Quality } from '../../analysis/types.ts'
 
-const delay = (s: number) => ({ '--d': `${s}s` }) as CSSProperties
+const GRADES: Quality[] = [
+  'brilliant',
+  'great',
+  'tricky',
+  'best',
+  'excellent',
+  'good',
+  'book',
+  'inaccuracy',
+  'mistake',
+  'miss',
+  'blunder',
+]
 
 const RANK = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r']
 
@@ -17,29 +28,38 @@ export function How() {
   const { t: T } = useT()
   const t = T.landing
   return (
-    <section id="how" className="lp-deep">
+    <section id="how" className="lp-ivory" data-theme="light">
       <div className="lp-w lp-sec">
-        <h2 className="rv">{t.howH}</h2>
+        <p className="lp-above">{t.above}</p>
+        <h2 className="lp-ani">{t.howH}</h2>
         <ol className="lp-steps">
-          <li className="rv">
+          <li className="lp-ani">
             <div className="lp-demo" aria-hidden="true">
-              <span className="lp-fake">your_name_1</span>
-              <span className="btn btn-p">{t.cta}</span>
+              <span className="lp-typed">
+                <b>your_name_1</b>
+                <i />
+              </span>
             </div>
             <h3>1. {t.s1}</h3>
             <p>{t.s1d}</p>
           </li>
-          <li className="rv" style={delay(0.12)}>
-            <div className="lp-demo" aria-hidden="true">
-              <Graph />
+          <li className="lp-ani">
+            <div className="lp-demo lp-demo-graph" aria-hidden="true">
+              <Ribbon wins={terrain.wins} rows={[terrain.rows[17]!]} ply={18} label="" height={248} />
             </div>
             <h3>2. {t.s2}</h3>
             <p>{t.s2d}</p>
           </li>
-          <li className="rv" style={delay(0.24)}>
+          <li className="lp-ani">
             <div className="lp-demo" aria-hidden="true">
               <div className="lp-mini">
-                <Board label="" pieces={piecesAt(17)} last={[]} badge={null} tick={0} />
+                <Board
+                  label=""
+                  pieces={piecesAt(31)}
+                  last={['b3', 'b8']}
+                  badge={{ square: 'b8', quality: 'best' }}
+                  tick={0}
+                />
               </div>
             </div>
             <h3>3. {t.s3}</h3>
@@ -55,25 +75,21 @@ export function Grades() {
   const { t: T } = useT()
   const t = T.landing
   return (
-    <section id="marks" className="lp-deep">
-      <div className="lp-w lp-sec">
-        <div className="lp-bh rv">
-          <h2>{t.bH}</h2>
-          <p className="lp-lead">{t.bD}</p>
-        </div>
-        <ul className="lp-marks rv">
-          {(Object.keys(MARKS) as Quality[]).map((q) => (
-            <li key={q}>
-              <Badge quality={q} />
-              <h3>{T.review.qualities[q]}</h3>
-              <p>{T.home.legend[q]}</p>
-            </li>
-          ))}
-          <li className="lp-marks-note">
-            <h3>{t.bNote}</h3>
+    <section id="marks" className="lp-w lp-sec">
+      <h2 className="lp-ani">{t.bH}</h2>
+      <p className="lp-lead lp-ani">{t.bD}</p>
+      <ul className="lp-marks">
+        {GRADES.map((q) => (
+          <li key={q} className="lp-ani">
+            <MoveIcon q={q} size={46} />
+            <b>{T.review.qualities[q]}</b>
+            <p>{T.home.legend[q]}</p>
           </li>
-        </ul>
-      </div>
+        ))}
+        <li className="lp-ani lp-marks-note">
+          <p>{t.bNote}</p>
+        </li>
+      </ul>
     </section>
   )
 }
@@ -82,10 +98,10 @@ export function Compare() {
   const { t: T } = useT()
   const t = T.landing
   return (
-    <section id="compare" className="lp-deep">
-      <div className="lp-w lp-sec">
-        <h2 className="rv">{t.cH}</h2>
-        <table className="lp-cmp rv">
+    <section id="compare" className="lp-w lp-sec">
+      <>
+        <h2 className="lp-ani">{t.cH}</h2>
+        <table className="lp-cmp lp-ani">
           <thead>
             <tr>
               <th scope="col">
@@ -114,13 +130,13 @@ export function Compare() {
         </table>
         <p className="lp-note">{t.cD}</p>
         <div className="lp-two">
-          <div className="rv">
+          <div className="lp-ani">
             <h3>{t.hH}</h3>
-            <p className="lp-soft">{t.hD}</p>
+            <p className="lp-lead">{t.hD}</p>
           </div>
-          <div className="rv" style={delay(0.1)}>
+          <div className="lp-ani">
             <h3>{t.dH}</h3>
-            <ul className="lp-list lp-soft">
+            <ul className="lp-list">
               {t.d.map((item) => (
                 <li key={item}>
                   <Tick />
@@ -130,7 +146,7 @@ export function Compare() {
             </ul>
           </div>
         </div>
-      </div>
+      </>
     </section>
   )
 }
@@ -139,12 +155,13 @@ export function Final() {
   const { t: T } = useT()
   const t = T.landing
   return (
-    <section className="lp-fin">
-      <div className="lp-w rv">
-        <h2>{t.fH}</h2>
-        <p>{t.fD}</p>
-        <Link className="btn btn-p btn-lg" to="/auth?next=/games">
+    <section className="lp-ivory lp-fin" data-theme="light">
+      <div className="lp-w">
+        <h2 className="lp-ani">{t.fH}</h2>
+        <p className="lp-lead lp-ani">{t.fD}</p>
+        <Link className="btn btn-p lp-go lp-ani" to="/auth?next=/games">
           {t.fB}
+          <Line d="M5 12h14M13 6l6 6-6 6" size={20} width={2.6} />
         </Link>
       </div>
       <div className="lp-rank" aria-hidden="true">

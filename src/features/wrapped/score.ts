@@ -28,14 +28,18 @@ const SOFT = mood(1, 0.8, 0.5, 0, 0.8, 6000)
 
 const MOODS: Record<CardId, Mood> = {
   intro: mood(1, 1, 0, 0, 0),
-  games: mood(0.8, 1, 0.9, 0.9, 0),
-  rating: FULL,
+  total: mood(0.8, 1, 0.9, 0.9, 0),
   time: mood(1, 0.7, 0.6, 0, 0.5, 1500),
-  openings: mood(0.6, 1, 1, 1, 0),
-  nemesis: mood(1, 0, 1, 0.8, 0, 650),
-  best: FULL,
+  piece: mood(0.6, 1, 1, 1, 0),
+  square: mood(0.8, 1, 0.9, 0.9, 0),
+  opening: mood(0.6, 1, 1, 1, 0),
+  think: mood(1, 0, 0.5, 0.4, 0, 900),
+  comeback: FULL,
+  rivals: mood(1, 0, 1, 0.8, 0, 650),
+  mates: mood(1, 0.6, 1, 0.9, 1),
   brilliant: FULL,
-  legend: mood(1, 0.6, 1, 0.9, 1),
+  rating: FULL,
+  style: mood(1, 0.6, 1, 0.9, 1),
   summary: FULL,
 }
 

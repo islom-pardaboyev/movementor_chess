@@ -18,10 +18,19 @@ const SOCIAL = [
   },
 ]
 
-export function Footer() {
+export function Footer({ full }: { full?: boolean }) {
   const { t: T } = useT()
   const { user } = useAuth()
   const feedback = useFeedback()
+  if (!full)
+    return (
+      <footer className="foot">
+        <span>{T.footer.note}</span>
+        <Link to="/privacy">{T.footer.privacy}</Link>
+        <Link to="/terms">{T.footer.terms}</Link>
+        <Link to="/cookies">{T.footer.cookies}</Link>
+      </footer>
+    )
   return (
     <footer className="ft">
       <div className="ft-in">

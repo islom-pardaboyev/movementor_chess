@@ -1,13 +1,15 @@
 import { Icon } from '../../components/Icons.tsx'
 import { setAppearance, useAppearance } from './store.ts'
 
-export function ModeToggle({ toLight, toDark, className }: { toLight: string; toDark: string; className: string }) {
+type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & { toLight: string; toDark: string; text?: string }
+
+export function ModeToggle({ toLight, toDark, text, ...rest }: Props) {
   const light = useAppearance() === 'light'
   const label = light ? toDark : toLight
   return (
     <button
       type="button"
-      className={className}
+      {...rest}
       aria-label={label}
       title={label}
       onClick={(e) => {
@@ -18,8 +20,8 @@ export function ModeToggle({ toLight, toDark, className }: { toLight: string; to
         setAppearance(light ? 'dark' : 'light', from)
       }}
     >
-      <Icon name={light ? 'moon' : 'sun'} size={20} width={2} className="sb-i" />
-      <span>{label}</span>
+      <Icon name={light === !text ? 'moon' : 'sun'} size={20} width={2} className="sb-i" />
+      <span className={text ? 'sb-lb' : undefined}>{text ?? label}</span>
     </button>
   )
 }

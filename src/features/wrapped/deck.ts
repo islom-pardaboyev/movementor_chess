@@ -1,24 +1,24 @@
 import type { CardId, WrappedData } from './types.ts'
 
-export type Tone = 'light' | 'dark' | 'split'
-
 export function deckOf(d: WrappedData): CardId[] {
   const cards: [CardId, unknown][] = [
     ['intro', true],
-    ['games', true],
-    ['rating', d.rating],
+    ['total', true],
     ['time', d.time],
-    ['openings', d.white || d.black],
-    ['nemesis', d.nemesis],
-    ['best', d.bestWin],
+    ['piece', d.moves],
+    ['square', d.moves],
+    ['opening', d.line],
+    ['think', d.think],
+    ['comeback', d.comeback],
+    ['rivals', d.nemesis],
+    ['mates', d.mates],
     ['brilliant', true],
-    ['legend', d.legend],
+    ['rating', d.rating],
+    ['style', d.legend || Object.values(d.style).some((v) => v !== null)],
     ['summary', true],
   ]
   return cards.filter(([, on]) => on).map(([id]) => id)
 }
-
-export type Grade = 'brilliant' | 'great' | 'best' | 'good' | 'book' | 'inaccuracy' | 'blunder'
 
 export const climbed = (d: WrappedData) => !!d.rating && d.rating.now > d.rating.start
 export const isQuiet = (d: WrappedData) => d.brilliant.status === 'none' || d.brilliant.status === 'failed'

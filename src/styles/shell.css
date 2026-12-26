@@ -50,6 +50,10 @@
 .sb-i {
   flex: none;
 }
+.sb-duo {
+  opacity: 0.16;
+  transition: opacity 0.18s;
+}
 .sb-badge {
   margin-left: auto;
   min-width: 24px;
@@ -96,6 +100,24 @@
   flex-direction: column;
   gap: 12px;
 }
+.sb-head,
+.sb-brand,
+.sb-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sb-head {
+  justify-content: space-between;
+}
+.sb-brand {
+  position: relative;
+}
+.sb-sec,
+.sb-cta,
+.sb-updown {
+  display: none;
+}
 .sb .user-chip {
   background: transparent;
   padding: 4px 6px;
@@ -117,22 +139,19 @@
   color: var(--ink);
 }
 .logo-mark {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   flex: none;
 }
 .logo-name,
 .brand-name {
-  font-family: var(--font-logo);
+  font-family: var(--fh);
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 .logo-name {
-  font-size: 25px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-size: 20px;
   line-height: 1;
-}
-.brand-accent {
-  color: var(--accent-text);
 }
 .lang {
   flex: none;
@@ -255,6 +274,34 @@ a.user-chip:hover {
 }
 @media (max-width: 767px) {
   .ft-in {
-    padding: 28px 24px 80px;
+    padding: 28px 24px;
+  }
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  width: calc(100% - 80px);
+  max-width: 1120px;
+  margin: 32px auto 56px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.foot a {
+  color: var(--muted);
+}
+.foot a:hover {
+  color: var(--p-text);
+}
+.foot span {
+  margin-right: auto;
+}
+@media (max-width: 767px) {
+  .foot {
+    width: calc(100% - 32px);
+    margin-bottom: 40px;
   }
 }

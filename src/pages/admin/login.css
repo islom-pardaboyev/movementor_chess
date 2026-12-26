@@ -1,94 +1,185 @@
-.adm-top {
-  padding-block: 24px;
-}
 .adm-loginpage {
   position: relative;
   display: flex;
   flex-direction: column;
-  isolation: isolate;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--page);
+  color: var(--ink);
 }
-.adm-loginpage::before {
+:root:not([data-theme='light']) .adm-loginpage[data-theme='light'] {
+  --page: #f6f3ea;
+}
+.adm-loginpage[data-theme='light'] {
+  --raised: #ffffff;
+}
+.adm-sky {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: max(23vw, 300px);
+  background: var(--night);
+}
+.adm-sky::before {
   content: '';
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.04;
-  background: conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0) 0 0 / 96px 96px;
+  inset: 0 auto 0 -1px;
+  width: 3px;
+  background: var(--page);
 }
-.adm-loginpage .adm-top {
+.adm-sky svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.adm-loginpage[data-theme='dark'] .adm-sky {
+  background: var(--scene-ivory);
+}
+.adm-loginpage[data-theme='dark'] .adm-sky p {
+  color: var(--scene-ink);
+}
+.adm-knight {
+  fill: var(--page);
+}
+.adm-eye {
+  fill: var(--gold);
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.adm-loginpage:has(input[type='password']:focus) .adm-eye {
+  transform: scaleY(0.12);
+}
+.adm-sky p {
+  position: absolute;
+  right: 48px;
+  bottom: 44px;
+  max-width: 300px;
+  margin: 0;
+  color: var(--scene-ivory);
+  font: 800 21px/1.3 var(--fh);
+  letter-spacing: -0.015em;
+  text-align: right;
+}
+.adm-loginpage > header {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 28px 24px;
+  gap: 14px;
+  padding: 28px 48px;
 }
-.adm-loginpage .adm-center {
+.adm-loginpage .adm-brand {
+  font-size: 21px;
+}
+.adm-loginpage .adm-brand .brand-mark {
+  width: 40px;
+  height: 40px;
+}
+.adm-loginpage > main {
+  position: relative;
+  z-index: 1;
+  display: flex;
   flex: 1;
-  padding-bottom: 64px;
+  align-items: center;
+  padding: 0 0 100px clamp(20px, 7.5vw, 108px);
 }
-.adm-login {
-  width: 100%;
-  max-width: 440px;
-  padding: 36px 32px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+.adm-loginpage form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(420px, calc(100vw - 40px));
 }
-.adm-login h1 {
-  margin-top: 6px;
-  font-size: 32px;
-  line-height: 38px;
+.adm-loginpage h1 {
+  margin: 0;
+  font-size: 40px;
 }
-.adm-login h1 + p {
-  margin-top: -8px;
-  font-size: 15px;
-  line-height: 22px;
+.adm-loginpage h1 + p {
+  margin: -10px 0 8px;
 }
-.adm-login label {
+.adm-loginpage label {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink-soft);
+  font: 800 15px var(--fh);
 }
-.adm-iconbox {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-lg);
-  background: var(--raised);
-  color: var(--accent-text);
-}
-.adm-login .adm-btn {
-  min-height: 54px;
-  font-size: 19px;
+.adm-loginpage .adm-input {
+  min-height: 52px;
 }
 .adm-password {
   position: relative;
   display: block;
 }
 .adm-password .adm-input {
-  padding-right: 70px;
+  padding-right: 56px;
 }
 .adm-password button {
   position: absolute;
+  top: 5px;
   right: 4px;
-  top: 2px;
   display: grid;
   place-items: center;
   width: 42px;
   height: 42px;
   border: 0;
   background: none;
-  color: var(--ink-muted);
+  color: var(--muted);
   cursor: pointer;
 }
-.adm-login .adm-foot {
+.adm-loginpage .adm-btn {
+  min-height: 54px;
+  font-size: 17px;
+}
+.adm-loginpage .adm-foot {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 6px 0 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--ink-muted);
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .adm-sky {
+    position: relative;
+    left: 0;
+    flex: none;
+    height: 230px;
+  }
+  .adm-sky::before,
+  .adm-sky p,
+  .adm-loginpage > header .adm-brand,
+  .adm-loginpage > header .adm-tag {
+    display: none;
+  }
+  .adm-sky svg {
+    top: -10px;
+    width: 100%;
+    height: auto;
+  }
+  .adm-loginpage > header {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    justify-content: flex-end;
+    padding: 14px 18px;
+  }
+  .adm-loginpage[data-theme='light'] > header .adm-icon {
+    color: var(--scene-ivory);
+  }
+  .adm-loginpage[data-theme='dark'] > header .adm-icon {
+    color: var(--scene-ink);
+  }
+  .adm-loginpage > main {
+    align-items: flex-start;
+    padding: 26px 20px 40px;
+  }
+  .adm-loginpage h1 {
+    font-size: 30px;
+  }
 }

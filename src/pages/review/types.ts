@@ -23,4 +23,5 @@ export interface PlayerProps {
   rating?: number
   accuracy: number | null
   best: boolean
+  mine: boolean
 }

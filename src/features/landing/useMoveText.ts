@@ -15,6 +15,5 @@ export function useMoveText(ply: number) {
     name: quality ? T.review.qualities[quality] : '',
     desc: quality ? T.home.legend[quality] : t.startD,
     best: showBest ? `${t.bestWas}: ${move[5]}` : '',
-    nameColor: quality ? `var(--q-${quality}-text)` : undefined,
   }
 }

@@ -4,23 +4,25 @@ import { Footer } from '../../components/Footer.tsx'
 import { Header } from '../../components/Header.tsx'
 import { Icon } from '../../components/Icons.tsx'
 import { StateCard } from '../../components/StateCard.tsx'
+import { KeyboardCard } from '../../features/keyboard/KeyboardCard.tsx'
 import { useSeo } from '../../features/seo/useSeo.ts'
 import { StreakCard } from '../../features/streak/StreakCard.tsx'
 import { useT } from '../../i18n/index.tsx'
 import { useAuth } from '../../lib/auth-context.tsx'
 import { ChessCard, LoadingCard } from './ChessCards.tsx'
-import { AnalysisCard, GameCard, LookCard } from './PreferenceCards.tsx'
+import { AnalysisCard, LookCard } from './PreferenceCards.tsx'
 import { ProfileCard } from './ProfileCard.tsx'
 import { SecurityCard, SignInCard } from './SecurityCards.tsx'
 import type { AccountTab, ChessNote, Leaving } from './types.ts'
 import './Account.css'
 
-const SECTIONS: Record<AccountTab, string> = {
-  profile: 'ac-profile-card',
-  preferences: 'ac-look',
-  chess: 'ac-chess',
-  security: 'ac-security',
-}
+const TABS = [
+  ['preferences', 'eye'],
+  ['chess', 'navGames'],
+  ['keyboard', 'keyboard'],
+  ['profile', 'user'],
+  ['security', 'lock'],
+] as const
 
 export function Account() {
   const { t: T } = useT()
@@ -31,19 +33,10 @@ export function Account() {
   const [note, setNote] = useState<ChessNote | null>(null)
   const [saved, setSaved] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const ready = !loading && !!user
+  const current: AccountTab = TABS.find(([id]) => id === tab)?.[0] ?? 'preferences'
   useSeo('account', { noindex: true })
 
   useEffect(() => () => clearTimeout(timer.current), [])
-  useEffect(() => {
-    if (!ready || !tab || !(tab in SECTIONS)) return
-    const frame = requestAnimationFrame(() => {
-      const section = document.getElementById(SECTIONS[tab as AccountTab])
-      section?.scrollIntoView({ block: 'start' })
-      section?.focus({ preventScroll: true })
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [ready, tab])
 
   const flash = () => {
     setSaved(true)
@@ -57,11 +50,9 @@ export function Account() {
         <Header />
         <main className="ac" role="status" aria-label={T.games.loading}>
           <div className="skel" style={{ height: 56, maxWidth: 240 }} />
-          <div className="ac-grid">
-            <div className="skel ac-look" style={{ height: 520 }} />
-            {[260, 380, 300, 300].map((height, i) => (
-              <div key={i} className="skel" style={{ height }} />
-            ))}
+          <div className="ac-layout">
+            <div className="skel" style={{ height: 260 }} />
+            <div className="skel" style={{ height: 520 }} />
           </div>
         </main>
       </div>
@@ -103,17 +94,39 @@ export function Account() {
             </div>
           </div>
         )}
-        <div className="ac-grid">
-          <LookCard onSaved={flash} />
-          <ChessCard onNote={setNote} />
-          <GameCard onSaved={flash} />
-          <SecurityCard user={user} onLeave={setLeaving} />
-          <ProfileCard user={user} onSaved={flash} />
-          <AnalysisCard onSaved={flash} />
-          <LoadingCard onSaved={flash} />
-          <SignInCard user={user} />
+        <div className="ac-layout">
+          <nav className="ac-nav" aria-label={t.title}>
+            {TABS.map(([id, icon]) => (
+              <Link key={id} to={`/account/${id}`} replace aria-current={id === current ? 'page' : undefined}>
+                <Icon name={icon} size={20} width={2} />
+                {t.tabs[id]}
+              </Link>
+            ))}
+          </nav>
+          <div className="ac-panel" key={current}>
+            {current === 'preferences' && <LookCard onSaved={flash} />}
+            {current === 'chess' && (
+              <>
+                <ChessCard onNote={setNote} />
+                <AnalysisCard onSaved={flash} />
+                <LoadingCard onSaved={flash} />
+              </>
+            )}
+            {current === 'keyboard' && <KeyboardCard onSaved={flash} />}
+            {current === 'profile' && (
+              <>
+                <ProfileCard user={user} onSaved={flash} />
+                <StreakCard />
+              </>
+            )}
+            {current === 'security' && (
+              <>
+                <SecurityCard user={user} onLeave={setLeaving} />
+                <SignInCard user={user} />
+              </>
+            )}
+          </div>
         </div>
-        <StreakCard />
         <div className="ac-toast" role="status">
           {saved && <span>{t.savedTick}</span>}
         </div>

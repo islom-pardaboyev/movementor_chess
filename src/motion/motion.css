@@ -62,7 +62,8 @@
   top: var(--t);
   bottom: var(--b);
   border-radius: var(--radius-sm);
-  background: var(--action);
+  background: var(--sg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
   transition:
     left 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) var(--dl, 0s),
     right 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) var(--dr, 0s),
@@ -72,6 +73,7 @@
 .seg.glide > button.on,
 .seg.glide > button.on:hover {
   background: transparent;
+  box-shadow: none;
 }
 
 .gm-row.handoff {

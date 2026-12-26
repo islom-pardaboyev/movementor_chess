@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
-import { deckOf, isQuiet, type Tone } from '../../features/wrapped/deck.ts'
+import type { PieceSymbol } from 'chess.js'
+import { Link } from 'react-router'
+import { BrandMark } from '../../components/BrandMark.tsx'
+import { deckOf } from '../../features/wrapped/deck.ts'
 import { hitMusic } from '../../features/wrapped/music.ts'
 import { moodOf } from '../../features/wrapped/score.ts'
 import type { CardId, WrappedData } from '../../features/wrapped/types.ts'
@@ -7,30 +10,40 @@ import { useMusic } from '../../features/wrapped/useMusic.ts'
 import type { Lang } from '../../i18n/context.ts'
 import type { WrappedDict } from '../../i18n/wrapped/index.ts'
 import { calm } from '../../motion/motion.ts'
-import { Glyph, GradeMark, Wordmark } from './cards/Art.tsx'
 import { Card } from './cards/Card.tsx'
-import { LiveCard } from './cards/live.ts'
-import { vars } from './cards/parts.tsx'
-import { FinishActions } from './FinishActions.tsx'
+
+import { ws } from './cards/ws.ts'
+import { Stroke } from './icons.tsx'
 import { ShareSheet } from './ShareSheet.tsx'
 import { usePictures } from './usePictures.tsx'
+import { vars } from './cards/format.ts'
 
-const SECONDS: Partial<Record<CardId, number>> = { brilliant: 11, rating: 8, openings: 8, summary: 1e6 }
-const DEFAULT_SECONDS = 7
+const SECONDS = 8
+const GUESS_SECONDS = 9
 const FLIP_MS = 1500
 const HIT_MS = 1360
 const HOLD_MS = 280
 const FOUND_MS = 6000
+const NOTE_MS = 2400
 const SWIPE = 45
 const DROP = 90
-const LIGHT_LEGENDS = new Set(['tal', 'capablanca', 'fischer', 'kasparov', 'morphy'])
-const TONES: Partial<Record<CardId, Tone>> = { intro: 'light', games: 'light', best: 'light' }
-
-function toneOf(id: CardId, d: WrappedData): Tone {
-  if (id === 'legend') return LIGHT_LEGENDS.has(d.legend!.id) ? 'light' : 'dark'
-  if (id === 'brilliant') return d.brilliant.status === 'searching' ? 'dark' : 'light'
-  if (id === 'openings') return d.black ? 'split' : 'light'
-  return TONES[id] ?? 'dark'
+const BACK_ZONE = 0.3
+const SQUARES = Array.from({ length: 64 }, (_, i) => (i % 8) + Math.floor(i / 8))
+const GROUNDS: Record<CardId, string> = {
+  intro: 'var(--scene-ivory)',
+  total: 'var(--scene-ink)',
+  time: 'var(--scene-midnight)',
+  piece: 'var(--scene-green)',
+  square: 'var(--scene-ivory)',
+  opening: 'var(--scene-lapis)',
+  think: 'var(--scene-red)',
+  comeback: 'var(--scene-ink)',
+  rivals: 'var(--scene-lapis)',
+  mates: 'var(--scene-green)',
+  brilliant: 'var(--scene-gold)',
+  rating: 'var(--scene-ink)',
+  style: 'var(--scene-ivory)',
+  summary: '#07080c',
 }
 
 interface Props {
@@ -43,40 +56,48 @@ interface Props {
 
 export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
   const ids = useMemo(() => deckOf(d), [d])
-  const [index, setIndex] = useState(0)
+  const [at, setAt] = useState<{ index: number; turns: number; from: CardId }>({ index: 0, turns: 0, from: 'intro' })
   const [paused, setPaused] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [flipped, setFlipped] = useState(false)
+  const [told, setTold] = useState(false)
+  const [guess, setGuess] = useState<PieceSymbol | null>(null)
   const [seen, setSeen] = useState(d.brilliant.status !== 'searching')
+  const [note, setNote] = useState('')
   const pictures = usePictures(d, lang, t)
-  const frame = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const press = useRef<{ x: number; y: number; hold: number; held: boolean } | null>(null)
-  const swallow = useRef(false)
 
+  const index = Math.min(at.index, ids.length - 1)
   const id = ids[index]!
+  const first = index === 0
   const last = index === ids.length - 1
   const { status } = d.brilliant
   const revealing = id === 'brilliant' && status === 'ready'
   const found = status === 'ready' && !seen && id !== 'brilliant'
   const hushed = revealing && !flipped && !calm()
-  const tone = hushed ? 'dark' : toneOf(id, d)
-  const violet = id === 'intro' || (id === 'brilliant' && isQuiet(d))
   const unfinished = id === 'brilliant' && status === 'searching'
+  const asking = id === 'piece' && !told
   const stopped = paused || sharing || !!pictures.busy
   const { on: sound, toggle: toggleSound } = useMusic(moodOf(id, d, hushed), !stopped)
 
   const go = useCallback(
     (to: number) => {
       const next = Math.min(ids.length - 1, Math.max(0, to))
-      setIndex(next)
+      setAt((now) => (now.index === next ? now : { index: next, turns: now.turns + 1, from: ids[now.index]! }))
       setPaused(false)
       if (ids[next] === 'brilliant' && status === 'ready') setSeen(true)
     },
     [ids, status],
   )
 
+  const answer = (piece: PieceSymbol) => {
+    setGuess(piece)
+    setTold(true)
+  }
+
   useEffect(() => {
-    frame.current?.focus({ preventScroll: true })
+    stage.current?.focus({ preventScroll: true })
   }, [])
 
   useEffect(() => {
@@ -96,6 +117,12 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
     const timer = setTimeout(() => setSeen(true), FOUND_MS)
     return () => clearTimeout(timer)
   }, [found])
+
+  useEffect(() => {
+    if (!note) return
+    const timer = setTimeout(() => setNote(''), NOTE_MS)
+    return () => clearTimeout(timer)
+  }, [note])
 
   useEffect(() => {
     if (sharing) return
@@ -119,8 +146,8 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
     }
   }, [go, index, onClose, sharing, toggleSound])
 
-  const down = (e: PointerEvent) => {
-    swallow.current = false
+  const down = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button || (e.target as Element).closest('button, a')) return
     const hold = window.setTimeout(() => {
       if (!press.current) return
       press.current.held = true
@@ -129,149 +156,145 @@ export function Player({ d, t, lang, onClose, onReviewBest }: Props) {
     press.current = { x: e.clientX, y: e.clientY, hold, held: false }
     e.currentTarget.setPointerCapture(e.pointerId)
   }
-  const up = (e: PointerEvent) => {
+  const up = (e: PointerEvent<HTMLDivElement>) => {
     const p = press.current
     if (!p) return
     press.current = null
     clearTimeout(p.hold)
     const dx = e.clientX - p.x
     const dy = e.clientY - p.y
-    swallow.current = true
     if (p.held) setPaused(false)
     else if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1))
     else if (dy > DROP) onClose()
-    else swallow.current = false
+    else {
+      const box = e.currentTarget.getBoundingClientRect()
+      go(index + ((e.clientX - box.left) / box.width < BACK_ZONE ? -1 : 1))
+    }
   }
   const cancel = () => {
     if (press.current?.held) setPaused(false)
     clearTimeout(press.current?.hold)
     press.current = null
   }
-  const tap = (step: number) => ({
-    onPointerDown: down,
-    onPointerUp: up,
-    onPointerCancel: cancel,
-    onClick: () => {
-      if (swallow.current) swallow.current = false
-      else go(index + step)
-    },
-  })
 
-  const share = () => setSharing(true)
+  const fullScreen = () => {
+    const request = document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen?.()
+    if (request) request.catch(() => setNote(t.ui.noFull))
+    else setNote(t.ui.noFull)
+  }
 
   return (
-    <div className="wr wr-story">
+    <div className="ws-screen ws-story">
       <div
-        className="wr-player"
-        data-tone={tone}
-        data-first={index === 0}
-        data-last={last}
-        data-paused={stopped}
-        data-violet={violet}
-        onMouseDown={(e) => e.preventDefault()}
+        ref={stage}
+        className="ws-wst"
+        role="region"
+        aria-roledescription="story"
+        aria-label={`MoveMentor Wrapped ${d.year}`}
+        tabIndex={-1}
+        onPointerDown={down}
+        onPointerUp={up}
+        onPointerCancel={cancel}
       >
-        <div className="wr-stage">
-          <button type="button" className="wr-arr wr-arr--l" aria-label={t.ui.prev} onClick={() => go(index - 1)}>
-            <Glyph name="left" />
-          </button>
-          <section
-            ref={frame}
-            className="wr-frame"
-            tabIndex={-1}
-            aria-roledescription="story"
-            aria-label={`MoveMentor Wrapped ${d.year}`}
+        <Card key={id} id={id} d={d} lang={lang} open={!asking} guess={guess} onGuess={answer} act={last} />
+        {at.turns > 0 && (
+          <div
+            key={at.turns}
+            className={ws(`wwp ${at.turns % 2 ? 'a' : 'b'}`)}
+            style={vars({ '--wc': GROUNDS[at.from] })}
+            aria-hidden="true"
           >
-            <div className="wr-slides">
-              {ids.map((card, k) => (
-                <div
-                  key={card}
-                  className={`wr-slide ${k === index ? 'wr-is-live' : k < index ? 'wr-is-prev' : 'wr-is-next'}`}
-                  inert={k !== index}
-                >
-                  <LiveCard value={k === index}>
-                    {card === 'summary' ? (
-                      <div className="wr-fin">
-                        <div className="wr-fin__c">
-                          <Card id={card} d={d} lang={lang} share post />
-                        </div>
-                        <div className="wr-fin__a">
-                          <FinishActions t={t} total={d.games.total} pictures={pictures} onShare={share} />
-                        </div>
-                      </div>
-                    ) : (
-                      <Card id={card} d={d} lang={lang} />
-                    )}
-                  </LiveCard>
-                </div>
-              ))}
-            </div>
-            <button type="button" className="wr-tap wr-tap--prev" aria-label={t.ui.prev} {...tap(-1)} />
-            <button type="button" className="wr-tap wr-tap--next" aria-label={t.ui.next} {...tap(1)} />
-            <div className="wr-top">
-              <div
-                key={`${index}-${unfinished}`}
-                className="wr-segs"
-                role="img"
-                aria-label={t.ui.card(index + 1, ids.length)}
-                style={vars({ '--dur': `${SECONDS[id] ?? DEFAULT_SECONDS}s` })}
-                onAnimationEnd={() => go(index + 1)}
-              >
-                {ids.map((card, k) => (
-                  <i key={card} className={k < index ? 'wr-is-done' : k === index ? 'wr-is-on' : ''}>
-                    <b />
-                  </i>
-                ))}
-              </div>
-              <div className="wr-top__r">
-                <span className="wr-top__l">
-                  <Wordmark />
-                </span>
-                <button
-                  type="button"
-                  className="wr-pbtn"
-                  aria-label={sound ? t.ui.soundOff : t.ui.soundOn}
-                  onClick={toggleSound}
-                >
-                  <Glyph name={sound ? 'sound' : 'mute'} />
-                </button>
-                <button
-                  type="button"
-                  className="wr-pbtn"
-                  aria-label={paused ? t.ui.play : t.ui.pause}
-                  onClick={() => setPaused(!paused)}
-                >
-                  <Glyph name={paused ? 'play' : 'pause'} />
-                </button>
-                <button type="button" className="wr-pbtn" aria-label={t.ui.close} onClick={onClose}>
-                  <Glyph name="close" />
-                </button>
-              </div>
-            </div>
-            <div className="wr-bot">
-              {id === 'best' && (
-                <button type="button" className="wr-btn wr-btn--c" onClick={onReviewBest}>
-                  {t.best.button}
-                </button>
-              )}
-              <button type="button" className="wr-btn wr-btn--c" disabled={unfinished} onClick={share}>
-                <Glyph name="share" />
-                <span className={id === 'best' ? 'wr-sr' : undefined}>{t.ui.shareCard}</span>
-              </button>
-            </div>
-            {found && (
-              <div className="wr-toast" role="status">
-                <GradeMark grade="brilliant" />
-                <span>{t.brilliant.found}</span>
-                <button type="button" onClick={() => go(ids.indexOf('brilliant'))}>
-                  {t.brilliant.watch}
-                </button>
-              </div>
-            )}
-          </section>
-          <button type="button" className="wr-arr wr-arr--r" aria-label={t.ui.next} onClick={() => go(index + 1)}>
-            <Glyph name="right" />
+            {SQUARES.map((delay, i) => (
+              <i key={i} style={vars({ '--i': delay })} />
+            ))}
+          </div>
+        )}
+        <div className="ws-plr" data-theme="dark">
+          <Link className="ws-lgo" to="/" aria-label="MoveMentor">
+            <BrandMark />
+            <b>MoveMentor</b>
+          </Link>
+          <button type="button" className="ws-pn" disabled={first} aria-label={t.ui.prev} onClick={() => go(index - 1)}>
+            <Stroke name="prev" size={22} />
           </button>
+          <div
+            key={`${index}-${asking}-${unfinished}`}
+            className={ws(`sg go${stopped ? ' st' : ''}`)}
+            role="img"
+            aria-label={t.ui.card(index + 1, ids.length)}
+            style={vars({ '--d': `${asking ? GUESS_SECONDS : SECONDS}s` })}
+            onAnimationEnd={() => {
+              if (asking) setTold(true)
+              else if (!unfinished && !last) go(index + 1)
+            }}
+          >
+            {ids.map((card, k) => (
+              <i key={card} className={k < index ? ws('dn') : k === index ? ws('on') : undefined} />
+            ))}
+          </div>
+          <button type="button" className="ws-pn" disabled={last} aria-label={t.ui.next} onClick={() => go(index + 1)}>
+            <Stroke name="next" size={22} />
+          </button>
+          <div className="ws-bs">
+            <button type="button" disabled={unfinished} aria-label={t.ui.shareCard} onClick={() => setSharing(true)}>
+              <Stroke name="share" size={19} />
+            </button>
+            <button type="button" aria-label={sound ? t.ui.soundOff : t.ui.soundOn} onClick={toggleSound}>
+              <Stroke name={sound ? 'sound' : 'mute'} />
+            </button>
+            <button type="button" aria-label={paused ? t.ui.play : t.ui.pause} onClick={() => setPaused(!paused)}>
+              <Stroke name={paused ? 'play' : 'pause'} size={19} />
+            </button>
+            <button type="button" className="ws-fs" aria-label={t.ui.full} onClick={fullScreen}>
+              <Stroke name="full" />
+            </button>
+            <button type="button" aria-label={t.ui.close} onClick={onClose}>
+              <Stroke name="close" />
+            </button>
+          </div>
         </div>
+        {last && (
+          <div className="ws-wacts" data-theme="dark">
+            <button type="button" className="ed-btn ed-btn--primary" onClick={() => setSharing(true)}>
+              <Stroke name="share" size={19} />
+              {t.finish.share}
+            </button>
+            <button
+              type="button"
+              className="ed-btn ed-btn--secondary"
+              disabled={pictures.busy}
+              onClick={pictures.saveAll}
+            >
+              {t.finish.all}
+            </button>
+            <Link className="ed-btn ed-btn--secondary" to="/games">
+              {t.finish.review}
+            </Link>
+          </div>
+        )}
+        {id === 'rating' && d.bestWin && (
+          <div className="ws-wacts ws-over" data-theme="dark">
+            <button type="button" className="ed-btn ed-btn--secondary" onClick={onReviewBest}>
+              {t.ui.reviewBest}
+            </button>
+          </div>
+        )}
+        {found && (
+          <div className="ws-toast" role="status" data-theme="dark">
+            <b>!!</b>
+            <span>{t.brilliant.found}</span>
+            <button type="button" onClick={() => go(ids.indexOf('brilliant'))}>
+              {t.brilliant.watch}
+            </button>
+          </div>
+        )}
+        {note && (
+          <p className="ws-toast" role="status" data-theme="dark">
+            {note}
+          </p>
+        )}
       </div>
       {!sharing && pictures.note}
       {sharing && <ShareSheet id={id} d={d} t={t} lang={lang} pictures={pictures} onClose={() => setSharing(false)} />}

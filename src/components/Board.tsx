@@ -18,6 +18,7 @@ interface Props {
   theme?: Theme
   slide?: boolean
   quality?: Quality | null
+  badgeAt?: string
   arrow?: [string, string] | null
   arrows?: readonly (Mark & { fade?: number })[]
   tint?: Quality | null
@@ -37,6 +38,7 @@ export function Board({
   theme: given,
   slide,
   quality,
+  badgeAt,
   arrow,
   arrows,
   tint,
@@ -199,7 +201,7 @@ export function Board({
           >
             {!mini && coords && s.rank === 7 && <span className="coord file">{s.sq[0]}</span>}
             {!mini && coords && s.file === 0 && <span className="coord rank">{s.sq[1]}</span>}
-            {quality && last && last[1] === s.sq && (
+            {quality && (badgeAt ?? last?.[1]) === s.sq && (
               <MoveIcon key={fen} q={quality} size={28} className="sq-badge pop" />
             )}
             {s.piece && <Piece type={s.piece.type} color={s.piece.color} set={theme.set} finish={theme.finish} />}

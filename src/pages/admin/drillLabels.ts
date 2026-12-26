@@ -13,7 +13,8 @@ export const NAMES: Record<Category, string> = {
 }
 export const LEVEL_NAMES = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' }
 export const GOAL_NAMES = { win: 'Win', draw: 'Draw', best: 'Best move' }
-export const categoryName = (c: Category) => `${groupOf(c) === 'drills' ? 'Drills' : 'Endgames'} · ${NAMES[c]}`
+export const categoryName = (c: Category) =>
+  `${groupOf(c) === 'drills' ? 'Drills' : 'Endgames'}, ${NAMES[c].toLowerCase()}`
 export const ERRORS = {
   duplicate: 'This position is already in the list.',
   full: 'The list is full.',

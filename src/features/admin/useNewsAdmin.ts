@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { NewsAction, NewsItem, NewsList } from '../../../shared/news/types.ts'
 import { useAuth } from '../../lib/auth-context.tsx'
+import { forgetNews } from '../news/api.ts'
 import { call } from './call.ts'
+import { removal, type Change } from './optimistic.ts'
 
 export function useNewsAdmin(version = 0) {
   const { user } = useAuth()
@@ -28,19 +30,26 @@ export function useNewsAdmin(version = 0) {
     }
   }, [user, version])
 
+  const { items } = state
   const act = useCallback(
     async (action: NewsAction) => {
       if (!user) return false
+      const change = action.action === 'remove' ? removal(items, action.id) : null
+      const edit = (f: Change<NewsItem>['apply']) => setState((s) => ({ ...s, items: f(s.items) }))
+      if (change) edit(change.apply)
       try {
         const res = await call(user, '/api/news', 'POST', action)
-        if (!res.ok) return false
-        setState({ status: 'ready', items: ((await res.json()) as NewsList).items })
+        if (!res.ok) throw new Error(String(res.status))
+        const list = (await res.json()) as NewsList
+        forgetNews()
+        if (!change) setState({ status: 'ready', items: list.items })
         return true
       } catch {
+        if (change) edit(change.undo)
         return false
       }
     },
-    [user],
+    [user, items],
   )
 
   const upload = useCallback(

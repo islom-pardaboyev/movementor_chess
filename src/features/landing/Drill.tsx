@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Icon } from '../../components/Icons.tsx'
+import { MoveIcon } from '../../components/MoveIcon.tsx'
+import { Link } from 'react-router'
 import { useT } from '../../i18n/index.tsx'
-import { Badge } from './Badge.tsx'
-import { Pieces, SquareBadge } from './Board.tsx'
+import { Coords, Pieces, SquareBadge } from './Board.tsx'
 import { lastColor, piecesAt, place, PLIES, squareColor, SQUARES } from './board.ts'
 import { ANSWER, DRILL_PLY, LEGAL } from './puzzle.ts'
 
@@ -40,62 +40,59 @@ export function Drill() {
       ? { q: 'best' as const, h: t.pMid, d: s.wrong ? t.pNo : s.hint ? t.pH2 : t.pHow }
       : s.wrong
         ? { q: 'miss' as const, h: t.pNo, d: s.hint ? t.pH1 : t.pTask }
-        : { q: null, h: t.pTask, d: s.hint ? t.pH1 : t.pHow }
+        : { q: 'best' as const, h: t.pTask, d: s.hint ? t.pH1 : t.pHow }
 
   return (
-    <section id="try">
-      <div className="lp-w lp-sec">
-        <div className="lp-try">
-          <div className="rv">
-            <div className={done ? 'lp-board glow' : 'lp-board'} role="group" aria-label={t.pTask}>
-              {SQUARES.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  className="lp-sq"
-                  style={{
-                    ...place(q),
-                    background:
-                      q === s.sel || last.includes(q) ? lastColor(q) : q === s.wrong ? 'var(--q-miss)' : squareColor(q),
-                  }}
-                  aria-label={q}
-                  onClick={() => press(q)}
-                />
-              ))}
-              {(legal[s.sel] ?? []).map((q) => (
-                <span key={q} className={occupied.has(q) ? 'tgt cap' : 'tgt'} style={place(q)} />
-              ))}
-              <Pieces pieces={pieces} />
-              {(done || s.mid) && (
-                <SquareBadge badge={{ square: done ? 'd8' : 'b8', quality: 'best' }} tick={done ? 1 : 0} />
-              )}
-            </div>
-          </div>
-          <div className="rv lp-d1">
-            <h2>{t.pH}</h2>
-            <p className="lp-lead">{t.pD}</p>
-            <div className="msg" role="status">
-              <Badge quality={msg.q} mark="♔" />
-              <span key={msg.h + msg.d} className="w0">
-                <b>{msg.h}</b>
-                <span>{msg.d}</span>
-              </span>
-            </div>
-            <div className="lp-btns">
+    <section id="try" className="lp-ivory" data-theme="light">
+      <div className="lp-w lp-sec lp-try">
+        <div className="lp-ani">
+          <div className={done ? 'lp-board glow' : 'lp-board'} role="group" aria-label={t.pTask}>
+            {SQUARES.map((q) => (
               <button
+                key={q}
                 type="button"
-                className="btn btn-s"
-                onClick={() => set({ ...s, hint: true, wrong: '' })}
-                disabled={done}
-              >
-                <Icon name="bulb" size={18} />
-                {t.pHint}
-              </button>
-              <button type="button" className="btn btn-s" onClick={() => set(START)}>
-                <Icon name="refresh" size={18} />
-                {t.pReset}
-              </button>
-            </div>
+                className="lp-sq"
+                style={{
+                  ...place(q),
+                  background:
+                    q === s.sel || last.includes(q) ? lastColor(q) : q === s.wrong ? 'var(--q-miss)' : squareColor(q),
+                }}
+                aria-label={q}
+                onClick={() => press(q)}
+              />
+            ))}
+            <Coords />
+            {(legal[s.sel] ?? []).map((q) => (
+              <span key={q} className={occupied.has(q) ? 'tgt cap' : 'tgt'} style={place(q)} />
+            ))}
+            <Pieces pieces={pieces} />
+            {(done || s.mid) && (
+              <SquareBadge badge={{ square: done ? 'd8' : 'b8', quality: 'best' }} tick={done ? 1 : 0} />
+            )}
+          </div>
+        </div>
+        <div className="lp-ani">
+          <h2>{t.pH}</h2>
+          <p className="lp-lead">{t.pD}</p>
+          <div className="lp-msg" role="status">
+            <MoveIcon q={msg.q} size={40} />
+            <span key={msg.h + msg.d} className="w0">
+              <b>{msg.h}</b>
+              <span>{msg.d}</span>
+            </span>
+          </div>
+          <div className="lp-btns">
+            <button type="button" className="btn" onClick={() => set({ ...s, hint: true, wrong: '' })} disabled={done}>
+              {t.pHint}
+            </button>
+            <button type="button" className="btn" onClick={() => set(START)}>
+              {t.pReset}
+            </button>
+            {done && (
+              <Link className="btn btn-p" to="/auth?next=/train">
+                {t.pOpen}
+              </Link>
+            )}
           </div>
         </div>
       </div>

@@ -89,7 +89,7 @@ export function ConnectCard({ name, status, onName, onSubmit, onPgn }: ConnectCa
           aria-busy={loading}
         >
           {loading && <Icon name="spin" size={20} width={3} className="spinning" />}
-          {loading ? t.opening : status === 'network' ? T.ui.state.retry : t.submit}
+          <span>{loading ? t.opening : status === 'network' ? T.ui.state.retry : t.submit}</span>
         </button>
         <div className="cn-or">
           <span />

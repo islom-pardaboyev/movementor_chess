@@ -2,7 +2,6 @@ import { Link } from 'react-router'
 import { LangSwitch } from '../../components/LangSwitch.tsx'
 import { Logo } from '../../components/Header.tsx'
 import { useT } from '../../i18n/index.tsx'
-import { ModeToggle } from '../appearance/ModeToggle.tsx'
 
 export function LandingTop() {
   const { t: T } = useT()
@@ -24,13 +23,8 @@ export function LandingTop() {
         ))}
       </nav>
       <div className="lp-tools">
-        <ModeToggle
-          className="btn btn-s lp-icon mode-btn"
-          toLight={T.appearance.toLight}
-          toDark={T.appearance.toDark}
-        />
         <LangSwitch />
-        <Link className="btn btn-s" to="/auth">
+        <Link className="btn" to="/auth">
           {T.nav.signIn}
         </Link>
       </div>

@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { BrandMark, BrandName } from '../../components/BrandMark.tsx'
 import { LineIcon } from '../../components/LineIcon.tsx'
 import { useT } from '../../i18n/index.tsx'
+import { LinkRow } from './LinkRow.tsx'
 import { SystemPage } from './SystemPage.tsx'
-
-const SCENE = { fen: 'rn2kb1r/pp2qppp/2p2n2/4p1B1/2B1P3/1QN5/PPP2PPP/R3K2R', flipped: true }
 
 export function OfflineNotice() {
   const { t: T } = useT()
@@ -45,7 +44,7 @@ export function OfflineNotice() {
             <BrandName className="brand-name" />
           </span>
         }
-        scene={SCENE}
+        art={<LinkRow label={O.link} you={O.you} />}
         titleId="off-title"
         title={O.title}
         text={O.text}

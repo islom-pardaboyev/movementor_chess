@@ -16,6 +16,8 @@ interface Props {
   onIdea: (uci: string) => void
   onWhy?: () => void
   onBest?: () => void
+  onNext?: () => void
+  onFind?: () => void
   tones: Tone[]
   bad: boolean
 }
@@ -47,26 +49,66 @@ export function CoachCard(p: Props) {
           {p.evalText}
         </span>
       </div>
-      <p className="rv-coach-say">{p.text}</p>
-      {line && line.sans.length > 0 && (
-        <div className="rv-coach-line">
-          <span className="muted">{line.label}</span>
-          {line.sans.map((san, i) => (
-            <button key={i} type="button" className="rv-mv num" onClick={() => line.onPlay(i + 1)}>
-              {san}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="rv-coach-body">
+        <p className="rv-coach-say">{p.text}</p>
+        {line && line.sans.length > 0 && (
+          <div className="rv-coach-line">
+            <span className="muted">{line.label}</span>
+            {line.sans.map((san, i) => (
+              <button key={i} type="button" className="rv-mv num" onClick={() => line.onPlay(i + 1)}>
+                {san}
+              </button>
+            ))}
+          </div>
+        )}
+        {p.ideasOn && (
+          <ol className="rv-ideas">
+            {p.ideas.map((s, i) => (
+              <li key={s.uci}>
+                <button type="button" onClick={() => p.onIdea(s.uci)}>
+                  <i aria-hidden="true" style={{ opacity: 1 - i * 0.3 }} />
+                  <b>{s.san}</b>
+                  <span className="num">{formatEval(s.line)}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+        {p.tones.length > 0 && (
+          <ul className="rv-legend">
+            {p.tones.map((tone) => (
+              <li key={tone} className={tone}>
+                {u.tones[tone]}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <div className="rv-coach-acts">
-        {p.onWhy && (
-          <button type="button" className="ed-btn ed-btn--secondary ed-btn--sm" onClick={p.onWhy}>
-            {p.bad ? u.why : u.line}
+        {p.onNext && (
+          <button type="button" className="ed-btn ed-btn--primary ed-btn--sm" onClick={p.onNext}>
+            {u.next}
+            <kbd className="kc rv-kh" aria-hidden="true">
+              N
+            </kbd>
           </button>
         )}
         {p.onBest && (
-          <button type="button" className="ed-btn ed-btn--primary ed-btn--sm" onClick={p.onBest}>
+          <button type="button" className="ed-btn ed-btn--secondary ed-btn--sm" onClick={p.onBest}>
             {u.best}
+            <kbd className="kc rv-kh" aria-hidden="true">
+              E
+            </kbd>
+          </button>
+        )}
+        {p.onFind && (
+          <button type="button" className="ed-btn ed-btn--secondary ed-btn--sm" onClick={p.onFind}>
+            {u.find}
+          </button>
+        )}
+        {p.onWhy && (
+          <button type="button" className="ed-btn ed-btn--secondary ed-btn--sm" onClick={p.onWhy}>
+            {p.bad ? u.why : u.line}
           </button>
         )}
         {p.ideas.length > 0 && (
@@ -80,28 +122,6 @@ export function CoachCard(p: Props) {
           </button>
         )}
       </div>
-      {p.ideasOn && (
-        <ol className="rv-ideas">
-          {p.ideas.map((s, i) => (
-            <li key={s.uci}>
-              <button type="button" onClick={() => p.onIdea(s.uci)}>
-                <i aria-hidden="true" style={{ opacity: 1 - i * 0.3 }} />
-                <b>{s.san}</b>
-                <span className="num">{formatEval(s.line)}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
-      {p.tones.length > 0 && (
-        <ul className="rv-legend">
-          {p.tones.map((tone) => (
-            <li key={tone} className={tone}>
-              {u.tones[tone]}
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   )
 }

@@ -1,16 +1,16 @@
 import { CheckDraw } from '../../motion/CheckDraw.tsx'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { cleanPage, cleanText, MAX_TEXT } from '../../../shared/feedback/rules.ts'
 import { KINDS, type FeedbackKind, type Mood } from '../../../shared/feedback/types.ts'
 import { Icon } from '../../components/Icons.tsx'
 import { useT } from '../../i18n/index.tsx'
-import { Seg } from '../../motion/Seg.tsx'
 import { useAuth } from '../../lib/auth-context.tsx'
 import { sendFeedback } from './api.ts'
 import type { SendStatus } from './types.ts'
 import './feedback.css'
 
+const ICON = { suggestion: 'bulb', bug: 'warn', praise: 'heart', other: 'navMessages' } as const
 const MOOD: Record<FeedbackKind, Mood> = { suggestion: 'neu', bug: 'neg', praise: 'pos', other: 'neu' }
 
 export function FeedbackDialog({
@@ -27,6 +27,16 @@ export function FeedbackDialog({
   const { user } = useAuth()
   const { pathname } = useLocation()
   const page = cleanPage(pathname) ?? '/'
+  const names: Record<string, string> = {
+    '': T.nav.home,
+    games: T.nav.games,
+    review: F.pages.review,
+    train: T.nav.train,
+    messages: T.nav.messages,
+    wrapped: T.nav.wrapped,
+    account: F.pages.account,
+  }
+  const pageName = names[page.split('/')[1] ?? ''] ?? F.pages.other
   const [kind, setKind] = useState<FeedbackKind>(note ? 'bug' : 'suggestion')
   const [text, setText] = useState(note ? `${note}\n\n` : '')
   const [status, setStatus] = useState<SendStatus>('idle')
@@ -67,9 +77,14 @@ export function FeedbackDialog({
             {F.thanksTitle}
           </h2>
           <p>{F.thanks}</p>
-          <button type="button" className="ed-btn ed-btn--primary" onClick={() => dialog.current?.close()}>
-            {F.close}
-          </button>
+          <div className="fb-thanks-acts">
+            <Link to="/messages" className="ed-btn ed-btn--primary" onClick={() => dialog.current?.close()}>
+              {F.openMessages}
+            </Link>
+            <button type="button" className="ed-btn ed-btn--secondary" onClick={() => dialog.current?.close()}>
+              {F.close}
+            </button>
+          </div>
         </div>
       ) : (
         <form onSubmit={(e) => void submit(e)}>
@@ -86,19 +101,14 @@ export function FeedbackDialog({
             <span id="fb-kind" className="fb-label">
               {F.kindLabel}
             </span>
-            <Seg className="fb-seg" role="group" aria-labelledby="fb-kind">
+            <div className="fb-kinds" role="group" aria-labelledby="fb-kind">
               {KINDS.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  className={kind === k ? 'on' : ''}
-                  aria-pressed={kind === k}
-                  onClick={() => setKind(k)}
-                >
+                <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>
+                  <Icon name={ICON[k]} size={26} width={2} />
                   {F.kinds[k]}
                 </button>
               ))}
-            </Seg>
+            </div>
           </div>
 
           <div className="fb-group">
@@ -113,7 +123,10 @@ export function FeedbackDialog({
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
-            <p className="fb-page">{F.pageNote}</p>
+            <p className="fb-page">
+              <Icon name="check" size={17} width={3} />
+              {F.pageNote(pageName)}
+            </p>
           </div>
 
           {(status === 'error' || status === 'limit') && (

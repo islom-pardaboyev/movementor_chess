@@ -1,20 +1,17 @@
-export function BrandMark({ className }: { className?: string }) {
+const HEAD =
+  'C90 24 78 16 64 14L54 2L52 17C45 20 40 26 37 33L12 58C9 61 9 65 11 68.5L14 74C16 77.5 20 78.5 23.5 77L33 72.5C41 74.5 50 72.5 58 66C60 76 53 82 46 87C40 91 37 95 36 100'
+
+export function BrandMark({ className = '' }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 512 512" aria-hidden="true">
-      <rect width="512" height="512" rx="122.88" fill="#5B45A8" />
-      <rect width="512" height="471.04" rx="122.88" fill="#9D85F5" />
-      <path
-        d="M165.99 346.57Q153.7 346.57 147.1 339.81Q140.49 333.06 140.49 320.77V150.27Q140.49 137.68 147.56 131.07Q154.62 124.47 167.53 124.47Q178.28 124.47 184.58 128.61Q190.87 132.76 196.1 142.28L256.61 251.34L317.13 142.28Q322.66 132.76 328.96 128.61Q335.26 124.47 346.01 124.47Q358.3 124.47 364.9 131.07Q371.51 137.68 371.51 150.27V320.77Q371.51 333.06 365.06 339.81Q358.6 346.57 346.01 346.57Q333.72 346.57 327.12 339.81Q320.51 333.06 320.51 320.77V226.46L277.5 301.11Q273.2 307.87 268.44 311.24Q263.68 314.62 255.69 314.62Q248.01 314.62 243.1 311.24Q238.18 307.87 234.19 301.11L191.49 227.07V320.77Q191.49 333.06 185.04 339.81Q178.59 346.57 165.99 346.57Z"
-        fill="#171029"
-      />
+    <svg className={`mkx ${className}`} viewBox="0 0 100 100" aria-hidden="true">
+      <rect className="mk-bg" width="100" height="100" rx="23" />
+      <path className="mk-a" d={`M36 100H23A23 23 0 0 1 0 77V23A23 23 0 0 1 23 0H77A23 23 0 0 1 100 23V44${HEAD}Z`} />
+      <path className="mk-l" pathLength={1} d={`M100 44${HEAD}`} />
+      <path className="mk-e" d="M40 38L55 30.5L57 45L45 47Z" />
     </svg>
   )
 }
 
 export function BrandName({ className }: { className?: string }) {
-  return (
-    <span className={className}>
-      Move<span className="brand-accent">Mentor</span>
-    </span>
-  )
+  return <span className={className}>MoveMentor</span>
 }

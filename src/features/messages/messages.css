@@ -14,74 +14,36 @@
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-}
-.chat-day {
-  align-self: center;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--ink-muted);
-}
-.chat-msg {
-  display: flex;
-  align-items: flex-end;
   gap: 10px;
 }
-.chat-msg.mine {
-  flex-direction: row-reverse;
-}
-.chat-ava {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--action-edge);
-  color: #fff;
-  font: 800 13px var(--font-heading);
-}
-.chat-msg.team .chat-ava {
-  background: var(--action);
-  color: var(--on-action);
-}
-.chat-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+.chat-msg {
+  align-self: flex-start;
+  max-width: 72%;
   min-width: 0;
-  max-width: 78%;
-}
-.chat-msg.mine .chat-col {
-  align-items: flex-end;
-}
-.chat-who {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-.chat-who b {
-  color: var(--ink-soft);
-}
-.chat-msg.team .chat-who b {
-  color: var(--accent-text);
-}
-.chat-bubble {
-  padding: 12px 14px;
-  border-radius: 14px 14px 14px 4px;
+  padding: 11px 16px 10px;
+  border-radius: 16px;
   background: var(--raised);
+}
+.chat-msg.mine {
+  align-self: flex-end;
+  background: var(--p);
+  color: var(--on-p);
+}
+.chat-log .chat-msg p {
+  margin: 0;
   font-size: 15px;
-  line-height: 22px;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.chat-msg.mine .chat-bubble {
-  border-radius: 14px 14px 4px 14px;
-  background: var(--active-row);
-  border: 1px solid rgb(157 133 245 / 0.4);
+.chat-msg time {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.chat-msg.mine time {
+  color: color-mix(in srgb, var(--on-p) 78%, var(--p));
 }
 
 .chat-composer {
@@ -116,19 +78,6 @@
   opacity: 1;
   cursor: progress;
 }
-.chat-spin {
-  width: 16px;
-  height: 16px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: chat-spin 0.7s linear infinite;
-}
-@keyframes chat-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 .chat-hint {
   margin: 0;
   font-size: 12px;
@@ -162,8 +111,8 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-md);
-  background: var(--active-row);
-  color: var(--accent-text);
+  background: var(--p-soft);
+  color: var(--p-text);
 }
 .msg-toast-body {
   flex: 1;

@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { groupOf } from '../../../shared/drills/rules.ts'
-import { DRILL_CATEGORIES, ENDGAME_CATEGORIES, type Category, type Group } from '../../../shared/drills/types.ts'
+import {
+  DRILL_CATEGORIES,
+  ENDGAME_CATEGORIES,
+  LEVELS,
+  type Category,
+  type Group,
+} from '../../../shared/drills/types.ts'
 import { useDrills } from '../../features/drills/useDrills.ts'
 import { useSolvedDrills } from '../../features/drills/useSolvedDrills.ts'
 import { useT } from '../../i18n/index.tsx'
@@ -21,6 +27,7 @@ export function DrillList() {
   const all = state.status === 'ready' ? state.drills : []
   const inGroup = all.filter((d) => groupOf(d.category) === group)
   const list = inGroup.filter((d) => category === 'all' || d.category === category)
+  const done = inGroup.filter((d) => solved.has(d.id)).length
   const count = (g: Group) => all.filter((d) => groupOf(d.category) === g).length
 
   return (
@@ -35,7 +42,7 @@ export function DrillList() {
           label={t.hubTitle}
           value={group}
           onChange={(g) => setParams(g === 'endgames' ? { tab: g } : {}, { replace: true })}
-          options={(['drills', 'endgames'] as const).map((g) => [
+          options={(['endgames', 'drills'] as const).map((g) => [
             g,
             <>
               {t.groups[g]} <small className="num">{count(g)}</small>
@@ -59,8 +66,11 @@ export function DrillList() {
           </button>
         ))}
         {state.status === 'ready' && (
-          <span className="muted num dr-count">
-            {t.solvedCount(inGroup.filter((d) => solved.has(d.id)).length, inGroup.length)}
+          <span className="num dr-count">
+            <span className="dr-bar" aria-hidden="true">
+              <i style={{ width: `${inGroup.length ? (done / inGroup.length) * 100 : 0}%` }} />
+            </span>
+            <b className="h">{t.solvedCount(done, inGroup.length)}</b>
           </span>
         )}
       </div>
@@ -100,16 +110,19 @@ export function DrillList() {
             <span className="dr-itemhead">
               <b className="h">{d.title[lang]}</b>
               {solved.has(d.id) && (
-                <span className="dr-ok dr-solved">
+                <span className="dr-solved" role="img" aria-label={t.solved}>
                   <Icon name="check" size={14} width={3} />
-                  {t.solved}
                 </span>
               )}
             </span>
             <span className="dr-meta">
               <GoalTag goal={d.goal} />
-              <span className="dr-tag">{t.levels[d.level]}</span>
-              <span className="muted">{t.categories[d.category]}</span>
+              <span className="muted">{t.levels[d.level]}</span>
+              <span className="dr-level" aria-hidden="true">
+                {[0, 1, 2].map((i) => (
+                  <i key={i} className={i <= LEVELS.indexOf(d.level) ? 'on' : undefined} />
+                ))}
+              </span>
             </span>
           </Link>
         ))}

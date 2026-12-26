@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import { Initial, LineIcon } from '../../components/LineIcon.tsx'
+import { LineIcon } from '../../components/LineIcon.tsx'
 import { dayOf } from '../../../shared/admin/rules.ts'
 import type { AdminData } from '../../features/admin/types.ts'
-import { formatDay, relativeDay } from './format.ts'
+import { relativeDay } from './format.ts'
 import { Pager } from './Pager.tsx'
 import './kpi.css'
 import './table.css'
 import './chesscom.css'
 
 const SIZE = 10
-const SORTS = { reviews: 'Most reviewed', recent: 'Recent', name: 'A–Z' } as const
+const SORTS = { reviews: 'Most reviewed', recent: 'Recent', name: 'A to Z' } as const
 type Sort = keyof typeof SORTS
 
 const order: Record<Sort, (a: AdminData['chesscom'][number], b: AdminData['chesscom'][number]) => number> = {
@@ -41,40 +41,23 @@ export function Chesscom({ list }: { list: AdminData['chesscom'] }) {
           Whose games were reviewed, how often, and by whom. Uploaded PGN files have no username.
         </p>
       </div>
-      <div className="adm-stats adm-stats--4">
-        <div className="adm-card adm-stat">
-          <span className="adm-stat-title">Usernames</span>
-          <span className="adm-stat-val">
-            <b>{list.length}</b>
-          </span>
+      <section className="adm-card adm-kpis adm-kpis--3" aria-label="Totals">
+        <div>
+          <span className="adm-muted">Usernames</span>
+          <span className="adm-kpi-val">{list.length}</span>
+          <span className="adm-kpi-note">{undated} without a date, older imports</span>
         </div>
-        <div className="adm-card adm-stat">
-          <span className="adm-stat-title">Reviews with a username</span>
-          <span className="adm-stat-val">
-            <b>{reviews}</b>
-          </span>
+        <div>
+          <span className="adm-muted">Reviews with a username</span>
+          <span className="adm-kpi-val">{reviews}</span>
+          <span className="adm-kpi-note">the rest came from PGN files</span>
         </div>
-        <div className="adm-card adm-stat">
-          <span className="adm-stat-title">Most reviewed</span>
-          <span className="adm-stat-val">
-            {top ? (
-              <>
-                <b className="adm-name">{top.username}</b>
-                <span className="adm-unit">{top.reviews} reviews</span>
-              </>
-            ) : (
-              <b>—</b>
-            )}
-          </span>
+        <div>
+          <span className="adm-muted">Most reviewed</span>
+          <span className="adm-kpi-val">{top?.username ?? '—'}</span>
+          <span className="adm-kpi-note">{top ? `${top.reviews} reviews` : 'No reviews yet'}</span>
         </div>
-        <div className="adm-card adm-stat">
-          <span className="adm-stat-title">Without a date</span>
-          <span className="adm-stat-val">
-            <b>{undated}</b>
-            <span className="adm-unit">usernames, older imports</span>
-          </span>
-        </div>
-      </div>
+      </section>
       <section className="adm-card adm-table">
         <div className="adm-head adm-pad">
           <div className="adm-switch" role="group" aria-label="Sort">
@@ -89,7 +72,7 @@ export function Chesscom({ list }: { list: AdminData['chesscom'] }) {
             <input
               className="adm-input"
               type="search"
-              placeholder="Search by username"
+              placeholder="Search a username"
               aria-label="Search by username"
               value={search}
               onChange={(e) => {
@@ -99,96 +82,47 @@ export function Chesscom({ list }: { list: AdminData['chesscom'] }) {
             />
           </span>
         </div>
-        <div className="adm-grid adm-cc" role="table" aria-label="Chess.com usernames">
-          <div className="adm-cc-row adm-cc-head" role="row">
-            <span role="columnheader">Username</span>
-            <span role="columnheader">Reviews</span>
-            <span role="columnheader">Reviewed by</span>
-            <span role="columnheader">Last review</span>
-            <span />
-          </div>
-          {found.slice((page - 1) * SIZE, page * SIZE).map((c) => {
-            const last = relativeDay(c.lastReview, today)
+        <ul className="adm-cc">
+          {found.slice((page - 1) * SIZE, page * SIZE).map((c, i) => {
             const isOpen = open === c.username
             return (
-              <div key={c.username} className={`adm-cc-item${isOpen ? ' open' : ''}`} role="rowgroup">
-                <button
-                  type="button"
-                  className="adm-cc-row"
-                  role="row"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpen(isOpen ? null : c.username)}
-                >
-                  <span className="adm-row adm-name" role="cell">
-                    <Initial email={c.username} className="sq" />
-                    {c.username}
+              <li key={c.username} className={isOpen ? 'open' : undefined}>
+                <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : c.username)}>
+                  <span className="adm-muted">{(page - 1) * SIZE + i + 1}</span>
+                  <b>{c.username}</b>
+                  <span className="adm-bar" aria-hidden="true">
+                    <i style={{ width: `${(c.reviews / topReviews) * 100}%` }} />
                   </span>
-                  <span className="adm-meter" role="cell">
-                    <span aria-hidden="true">
-                      <i style={{ width: `${(c.reviews / topReviews) * 100}%` }} />
-                    </span>
-                    <b>{c.reviews}</b>
-                  </span>
-                  <span className="adm-row" role="cell">
-                    {c.by[0] && (
-                      <>
-                        <Initial email={c.by[0].email} className="sm" />
-                        {c.by[0].email || '—'}
-                        {c.by.length > 1 && <span className="adm-muted">+{c.by.length - 1}</span>}
-                      </>
-                    )}
-                  </span>
-                  <span className={`adm-last ${last.tone}`} role="cell">
-                    {last.label}
-                  </span>
+                  <b>{c.reviews}</b>
+                  <span className="adm-muted">{relativeDay(c.lastReview, today).label}</span>
                   <span className="adm-chev" aria-hidden="true">
                     <LineIcon name="chevron" size={18} />
                   </span>
                 </button>
                 {isOpen && (
-                  <dl className="adm-detail">
-                    <div>
-                      <dt>Reviewers</dt>
-                      <dd>
-                        {c.by.map((b) => (
-                          <span key={b.email}>
-                            {b.email || '—'} <span className="adm-muted">× {b.count}</span>
-                          </span>
-                        ))}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Profile</dt>
-                      <dd>
-                        <a
-                          href={`https://www.chess.com/member/${encodeURIComponent(c.username)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          chess.com/member/{c.username} <LineIcon name="external" size={13} />
-                        </a>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Last review date</dt>
-                      <dd>{c.lastReview === null ? 'Not recorded' : formatDay(c.lastReview)}</dd>
-                    </div>
-                  </dl>
+                  <div className="adm-cc-detail">
+                    <span className="adm-muted">Reviewed by</span>
+                    {c.by.map((b) => (
+                      <span key={b.email} className="adm-cc-chip">
+                        {b.email || '—'}
+                        {c.by.length > 1 && <span className="adm-muted"> × {b.count}</span>}
+                      </span>
+                    ))}
+                    <a
+                      href={`https://www.chess.com/member/${encodeURIComponent(c.username)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      chess.com profile <LineIcon name="external" size={13} />
+                    </a>
+                  </div>
                 )}
-              </div>
+              </li>
             )
           })}
-        </div>
+        </ul>
         {!found.length && <p className="adm-empty">{needle ? 'No username matches.' : 'No reviews yet.'}</p>}
-        <Pager
-          page={page}
-          pages={pages}
-          size={SIZE}
-          total={found.length}
-          noun=" usernames"
-          hint="click a row for details"
-          onPage={setPage}
-        />
+        <Pager page={page} pages={pages} size={SIZE} total={found.length} noun=" usernames" onPage={setPage} />
       </section>
     </>
   )

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useT } from '../../i18n/index.tsx'
 import { calm } from '../../motion/motion.ts'
-import { Badge } from './Badge.tsx'
+import { MoveIcon } from '../../components/MoveIcon.tsx'
+import { Ribbon } from '../../components/Ribbon.tsx'
 import { Board } from './Board.tsx'
 import { chanceAt, moveQuality, piecesAt, PLIES } from './board.ts'
 import { GAME } from './game.ts'
 import { Line, Solid, Tick } from './icons.tsx'
 import { CHESS_NAME } from './pending.ts'
+import { terrain, terrainTop } from './terrain.ts'
 import { useMoveText } from './useMoveText.ts'
 
 const pause = (ply: number) => {
@@ -59,95 +61,117 @@ export function Hero({ onOpenGames }: { onOpenGames: (name: string) => void }) {
   const m = useMoveText(ply)
   const move = ply ? GAME[ply - 1]! : null
   return (
-    <section id="top" className="lp-w lp-hero">
-      <div>
-        <h1>{t.h1}</h1>
-        <p className="lp-lead">{t.sub}</p>
-        <form onSubmit={submit} noValidate>
-          <label className="lp-label" htmlFor="lp-name">
-            {t.nameLabel}
-          </label>
-          <div className="lp-form">
-            <input
-              id="lp-name"
-              className="input"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value)
-                setError(null)
-              }}
-              placeholder={t.ph}
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              aria-invalid={!!error}
-              aria-describedby="lp-err"
-            />
-            <button className="btn btn-p btn-lg" type="submit">
-              {t.cta}
-            </button>
-          </div>
-          <p className="lp-err" id="lp-err" role="alert">
-            {error && (
-              <>
-                <Line d="M12 4 2.5 20h19zM12 10v4M12 17v.01" size={18} />
-                {t[error]}
-              </>
-            )}
-          </p>
-        </form>
-        <ul className="lp-oks">
-          {[t.ok1, t.ok2, t.ok3].map((ok) => (
-            <li key={ok}>
-              <Tick />
-              {ok}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="lp-stagew">
+    <>
+      <section id="top" className="lp-w lp-hgrid">
+        <div>
+          <h1 className="rise">{t.h1}</h1>
+          <p className="lp-lead rise d1">{t.sub}</p>
+          <form className="rise d2" onSubmit={submit} noValidate>
+            <label className="lp-label" htmlFor="lp-name">
+              {t.nameLabel}
+            </label>
+            <div className="lp-ask">
+              <input
+                id="lp-name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value)
+                  setError(null)
+                }}
+                placeholder={t.ph}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                aria-invalid={!!error}
+                aria-describedby="lp-err"
+              />
+              <button className="btn btn-p btn-lg" type="submit">
+                {t.cta}
+              </button>
+            </div>
+            <p className="lp-err" id="lp-err" role="alert">
+              {error && (
+                <>
+                  <Line d="M12 4 2.5 20h19zM12 10v4M12 17v.01" size={18} />
+                  {t[error]}
+                </>
+              )}
+            </p>
+          </form>
+          <ul className="lp-oks rise d3">
+            {[t.ok1, t.ok2, t.ok3].map((ok) => (
+              <li key={ok}>
+                <Tick />
+                {ok}
+              </li>
+            ))}
+          </ul>
+        </div>
         <div className="lp-stage" ref={stage}>
           <div className="lp-eval" role="img" aria-label={`${t.evalL} ${m.ev}`}>
             <i style={{ transform: `scaleY(${(chanceAt(ply) / 100).toFixed(3)})` }} />
           </div>
           <Board
             assemble
+            coords
             label={t.sample}
             pieces={piecesAt(ply)}
             last={move ? [move[1], move[2]] : []}
             badge={move ? { square: move[2], quality: move[4] } : null}
             tick={ply}
           />
-        </div>
-        <div className="lp-card">
-          <Badge quality={m.quality} />
-          <div key={ply} className="w0">
-            <div className="lp-san">
-              <span className="num">{m.san}</span> <span style={{ color: m.nameColor }}>{m.name}</span>
+          <div className="lp-say">
+            {m.quality && <MoveIcon q={m.quality} size={42} />}
+            <div key={ply} className="w0">
+              <p className="lp-san">
+                <span className="num">{m.san}</span> <span>{m.name}</span>
+              </p>
+              <p className="lp-desc">
+                {m.desc}
+                {m.best && <b> {m.best}</b>}
+              </p>
             </div>
-            <div className="lp-desc">{m.desc}</div>
-            {m.best && <div className="lp-best">{m.best}</div>}
+            <button type="button" className="lp-ib" onClick={() => jump(-1)} aria-label={t.prev}>
+              <Line d="M15 6l-6 6 6 6" size={20} width={2.6} />
+            </button>
+            <button
+              type="button"
+              className="lp-ib"
+              onClick={() => setPlaying((p) => !p)}
+              aria-label={playing ? t.pause : t.play}
+            >
+              <Solid d={playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4.5v15l13-7.5z'} />
+            </button>
+            <button type="button" className="lp-ib" onClick={() => jump(1)} aria-label={t.next}>
+              <Line d="M9 6l6 6-6 6" size={20} width={2.6} />
+            </button>
           </div>
-          <span className="tag num">{m.ev}</span>
         </div>
-        <div className="lp-ctl">
-          <button type="button" className="ib" onClick={() => jump(-1)} aria-label={t.prev}>
-            <Line d="M15 6l-6 6 6 6" size={18} width={2.6} />
-          </button>
-          <button
-            type="button"
-            className="ib"
-            onClick={() => setPlaying((p) => !p)}
-            aria-label={playing ? t.pause : t.play}
+      </section>
+      <div className="lp-terr">
+        <Ribbon
+          wins={terrain.wins}
+          rows={terrain.rows}
+          ply={ply}
+          label={t.sample}
+          height={250}
+          onSelect={(p) => {
+            setPlaying(false)
+            setPly(p)
+          }}
+        />
+        {move && (
+          <span
+            className="lp-flag num"
+            style={{
+              left: `clamp(64px, ${(ply / PLIES) * 100}%, calc(100% - 64px))`,
+              top: `max(4px, calc(${terrainTop(ply)}% - 56px))`,
+            }}
           >
-            <Solid d={playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4.5v15l13-7.5z'} />
-          </button>
-          <button type="button" className="ib" onClick={() => jump(1)} aria-label={t.next}>
-            <Line d="M9 6l6 6-6 6" size={18} width={2.6} />
-          </button>
-          <span className="lp-sample">{t.sample}</span>
-        </div>
+            {m.san}
+          </span>
+        )}
       </div>
-    </section>
+    </>
   )
 }

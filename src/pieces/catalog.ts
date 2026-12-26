@@ -29,7 +29,7 @@ export const SET_IDS = [CLASSIC_SET, ...FLAT_IDS, 'club', ...Object.keys(SET_ART
 export const BOARD_IDS = Object.keys(BOARDS)
 export const FINISH_IDS = Object.keys(FINISHES)
 
-export const MAIN_THEME: Theme = { board: 'etyud', set: CLASSIC_SET, finish: 'print' }
+export const MAIN_THEME: Theme = { board: 'lojuvard', set: CLASSIC_SET, finish: 'print' }
 
 export const parseTheme = (t: Partial<Theme>): Theme => ({
   board: t.board && Object.hasOwn(BOARDS, t.board) ? t.board : MAIN_THEME.board,
@@ -39,7 +39,7 @@ export const parseTheme = (t: Partial<Theme>): Theme => ({
 
 export const PRESETS: { key: string; theme: Theme }[] = [
   { key: 'etyud', theme: MAIN_THEME },
-  { key: 'etyud-club', theme: { board: 'etyud', set: 'club', finish: 'print' } },
+  { key: 'etyud-club', theme: { board: 'lojuvard', set: 'club', finish: 'print' } },
   { key: 'ustoz-tun', theme: { board: 'tun', set: 'ustoz', finish: 'print' } },
   { key: 'qirra-grafit', theme: { board: 'grafit', set: 'qirra', finish: 'print' } },
   { key: 'sodda-gazeta', theme: { board: 'gazeta', set: 'sodda', finish: 'print' } },

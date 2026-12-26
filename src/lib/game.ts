@@ -1,5 +1,5 @@
 import type { GameInfo, PositionEval } from '../analysis/types.ts'
-import { loadAnalysis, loadGame } from './db.ts'
+import { loadAnalyses, loadAnalysis, loadGame } from './db.ts'
 import { moveList, parsePgn, SAMPLE_PGN } from './pgn.ts'
 
 export async function loadGameById(id: string): Promise<GameInfo | undefined> {
@@ -8,8 +8,7 @@ export async function loadGameById(id: string): Promise<GameInfo | undefined> {
   return p.ok ? p.game : undefined
 }
 
-export async function loadComplete(game: GameInfo): Promise<PositionEval[] | null> {
-  const cached = await loadAnalysis(game.id)
+function complete(game: GameInfo, cached: PositionEval[] | null | undefined): PositionEval[] | null {
   if (!cached) return null
   let need: number
   try {
@@ -19,6 +18,13 @@ export async function loadComplete(game: GameInfo): Promise<PositionEval[] | nul
   }
   return cached.length === need && cached.every((e) => e?.lines?.length) ? cached : null
 }
+
+export async function loadCompleteAll(games: GameInfo[]): Promise<(PositionEval[] | null)[]> {
+  const found = await loadAnalyses(games.map((g) => g.id))
+  return games.map((g) => complete(g, found.get(g.id)))
+}
+
+export const loadComplete = async (game: GameInfo) => complete(game, await loadAnalysis(game.id))
 
 export function timeControl(pgn: string): string {
   const m = /\[TimeControl "(\d+)(?:\+(\d+))?"\]/.exec(pgn)

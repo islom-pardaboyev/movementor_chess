@@ -4,6 +4,8 @@ import type { AccessState, AdminAction, AdminError } from '../shared/admin/types
 import type { AccessLists, Account, SiteState } from '../shared/site/types.ts'
 
 const MAX_ALLOWED = 200
+const TTL = 10_000
+let cached: { at: number; state: SiteState; lists: AccessLists | null } | null = null
 const publicDoc = () => db.doc('site/public')
 const accessDoc = () => db.doc('site/access')
 
@@ -28,13 +30,21 @@ export async function accessLists(): Promise<AccessLists> {
   return { admins: adminEmails(), allowed: toList((await accessDoc().get()).data()) }
 }
 
+export async function siteSnapshot(withLists: boolean) {
+  if (!cached || Date.now() - cached.at > TTL) cached = { at: Date.now(), state: await readState(), lists: null }
+  const snap = cached
+  if (withLists && !snap.lists) snap.lists = await accessLists()
+  return snap
+}
+
 export async function isOpenTo(account: Account | null): Promise<boolean> {
-  if (!(await readState()).on) return true
-  return isAllowed(account, await accessLists())
+  const { state } = await siteSnapshot(false)
+  if (!state.on) return true
+  return isAllowed(account, (await siteSnapshot(true)).lists!)
 }
 
 export async function applyAction(action: AdminAction): Promise<AccessState | AdminError> {
-  return db.runTransaction(async (tx) => {
+  const result = await db.runTransaction<AccessState | AdminError>(async (tx) => {
     const [site, access] = await Promise.all([tx.get(publicDoc()), tx.get(accessDoc())])
     const state = toState(site.data())
     let allowed = toList(access.data())
@@ -55,4 +65,6 @@ export async function applyAction(action: AdminAction): Promise<AccessState | Ad
     tx.set(publicDoc(), state)
     return { site: state, allowed }
   })
+  cached = null
+  return result
 }

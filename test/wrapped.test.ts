@@ -184,7 +184,7 @@ test('familyOf: Chess.com havolasidan debyut oilasi', () => {
 })
 
 test('debyut tarjimalari uz va ru da bir xil röyxat', () => {
-  const keys = (l: 'uz' | 'ru') => Object.keys(wrappedTexts[l].openings.names)
+  const keys = (l: 'uz' | 'ru') => Object.keys(wrappedTexts[l].opening.names)
   assert.deepEqual(keys('uz'), keys('ru'))
   assert.ok(keys('uz').includes('Italian Game'))
 })
@@ -257,9 +257,23 @@ const wrapped = (p: Partial<WrappedData>): WrappedData => ({
 })
 
 test('deckOf: ma’lumot yöq kartalar tuşib qoladi', () => {
-  const bare = wrapped({ rating: null, time: null, white: null, black: null, nemesis: null, bestWin: null })
-  assert.deepEqual(deckOf(bare), ['intro', 'games', 'brilliant', 'summary'])
-  assert.ok(deckOf(wrapped({ black: null })).includes('openings'))
+  const bare = wrapped({
+    rating: null,
+    time: null,
+    moves: null,
+    tree: null,
+    think: null,
+    comeback: null,
+    nemesis: null,
+    mates: null,
+    legend: null,
+    style: { attack: null, speed: null, night: null },
+  })
+  assert.deepEqual(deckOf(bare), ['intro', 'total', 'brilliant', 'summary'])
+  const some = wrapped({ style: { attack: null, speed: 40, night: null } })
+  assert.ok(deckOf(some).includes('style'))
+  assert.ok(deckOf(some).includes('piece'))
+  assert.ok(!deckOf(some).includes('comeback'))
 })
 
 test('fit: sig‘adigan ölçam, uzun ism ikki qatorga bölinadi', () => {
@@ -303,16 +317,30 @@ test('zipOf: imzo, fayllar soni va nazorat yiğindisi', async () => {
 
 test('matnlar: hamma tilda sonlar bilan tuzilgan gaplar undefined bermaydi', () => {
   for (const t of Object.values(wrappedTexts)) {
+    const counts = [0, 1, 2, 5, 21, 47, 72]
     const lines = [
-      ...[1, 2, 5, 21, 47, 72].flatMap((h) => [t.total.every(h), t.time.night(h, true), t.time.night(0, false)]),
+      ...counts.flatMap((n) => [
+        t.intro.text(n, t.num(n)),
+        t.total.title(n, t.num(n)),
+        t.total.hours(n),
+        t.square.least('a8', n, 2027),
+        t.rivals.text(n + 3, n),
+        t.mates.title(n),
+        t.mates.with(n, t.withPiece.q),
+        t.mates.standing(n),
+        t.comeback.text(t.date(3, 0), 'x', n),
+        t.comeback.count(n),
+        t.think.usual(t.date(3, 0), n, n),
+      ]),
       ...[0, 1, 11].flatMap((m) => [
-        t.rating.up(900, m, 1000),
-        t.rating.peak(m),
-        t.rating.down(900, 50, m),
+        t.rating.up('Rapid', 900, m, 1000),
+        t.rating.down('Rapid', m, 900),
+        t.rating.flat('Rapid', 900),
         t.date(3, m),
       ]),
       ...[0, 1, 11].map((k) => t.error.networkText(k)),
-      ...[0, 6].map((d) => t.time.line(d)),
+      ...[0, 6].map((d) => t.time.busiest(d, '21:00')),
+      ...[true, false, null].flatMap((night) => [t.style.name(night, true), t.style.name(night, null)]),
       ...Object.values(t.legend.why).map((why) => why(21)),
       t.brilliant.mateIn(3),
       t.num(1234567),

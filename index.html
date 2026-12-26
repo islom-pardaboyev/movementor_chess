@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="uz">
+<html lang="uz" translate="no">
   <head>
     <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#222129" />
+    <meta name="theme-color" content="#0a0b10" />
     <script src="/theme-init.js"></script>
     <title>MoveMentor: shaxmat partiyalarini bepul tahlil qiling</title>
     <meta
@@ -16,15 +17,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="MoveMentor" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
-    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#9d85f5" />
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+    <link rel="icon" href="/favicon-32x32.png?v=3" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16x16.png?v=3" type="image/png" sizes="16x16" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg?v=3" color="#3a63e8" />
     <meta name="msapplication-config" content="/browserconfig.xml" />
-    <meta name="msapplication-TileColor" content="#2b2a33" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="msapplication-TileColor" content="#11131a" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="/manifest.webmanifest?v=3" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="MoveMentor" />
     <meta property="og:locale" content="uz_UZ" />
@@ -33,7 +34,7 @@
       property="og:description"
       content="Chess.com partiyalaringizni Stockfish bilan bepul va cheksiz tahlil qiling: xatolar, eng yaxshi yurishlar va aniqlik foizi. Chess.com nomi yoki PGN yetarli."
     />
-    <meta property="og:image" content="/social/og-image.jpg?v=2" />
+    <meta property="og:image" content="/social/og-image.jpg?v=3" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -44,7 +45,7 @@
       name="twitter:description"
       content="Chess.com partiyalaringizni Stockfish bilan bepul va cheksiz tahlil qiling: xatolar, eng yaxshi yurishlar va aniqlik foizi. Chess.com nomi yoki PGN yetarli."
     />
-    <meta name="twitter:image" content="/social/twitter-card.jpg?v=2" />
+    <meta name="twitter:image" content="/social/twitter-card.jpg?v=3" />
     <meta name="twitter:image:alt" content="MoveMentor logotipi" />
     <script type="application/ld+json">
       {
@@ -61,81 +62,179 @@
     <style>
       body {
         margin: 0;
-        background: #2b2a33;
+        background: #11131a;
       }
       .ld {
         position: fixed;
         inset: 0;
         z-index: 100;
+        display: grid;
+        place-items: center;
+        background: var(--page, #11131a);
+        color: var(--ink, #f6f3ea);
+      }
+      :root[data-theme='light'] body {
+        background: #f1f3f9;
+      }
+      :root[data-theme='light'] .ld {
+        background: var(--page, #f1f3f9);
+        color: var(--ink, #11131a);
+      }
+      .tour {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 132px;
+        aspect-ratio: 1;
+        --t: 3.4s;
+      }
+      .tour > i {
+        --rk: var(--board-dark, #5d74ad);
+        background: var(--rk);
+      }
+      .tour > i:nth-child(odd) {
+        --rk: var(--board-light, #eceae2);
+      }
+      .tour > i:first-child {
+        border-radius: 12% 0 0;
+        background: var(--gold, #f0bd4f);
+      }
+      .tour > i:nth-child(3) {
+        border-radius: 0 12% 0 0;
+      }
+      .tour > i:nth-child(7) {
+        border-radius: 0 0 0 12%;
+      }
+      .tour > i:nth-child(9) {
+        border-radius: 0 0 12%;
+      }
+      .tour > i[style] {
+        animation: lit var(--t) linear infinite;
+        animation-delay: calc(var(--o) * var(--t) / 8 - var(--t) - var(--off, 0ms));
+      }
+      .tour > .kt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 33.334%;
+        height: 33.334%;
+        box-sizing: border-box;
+        padding: 4.5%;
+        animation: kt var(--t) cubic-bezier(0.4, 0, 0.2, 1) calc(var(--off, 0ms) * -1) infinite;
+      }
+      .tour svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        animation: hk calc(var(--t) / 8) ease-in-out calc(var(--off, 0ms) * -1) infinite;
+      }
+      .tour svg path {
+        fill: #f6f3ea;
+        stroke: #11131a;
+        stroke-width: 9;
+        paint-order: stroke;
+        stroke-linejoin: round;
+      }
+      @keyframes lit {
+        0% {
+          background: var(--rk);
+        }
+        1%,
+        9% {
+          background: var(--gold, #f0bd4f);
+        }
+        30%,
+        100% {
+          background: var(--rk);
+        }
+      }
+      @keyframes kt {
+        0%,
+        4.5% {
+          transform: translate(0%, 0%);
+        }
+        12.5%,
+        17% {
+          transform: translate(100%, 200%);
+        }
+        25%,
+        29.5% {
+          transform: translate(200%, 0%);
+        }
+        37.5%,
+        42% {
+          transform: translate(0%, 100%);
+        }
+        50%,
+        54.5% {
+          transform: translate(200%, 200%);
+        }
+        62.5%,
+        67% {
+          transform: translate(100%, 0%);
+        }
+        75%,
+        79.5% {
+          transform: translate(0%, 200%);
+        }
+        87.5%,
+        92% {
+          transform: translate(200%, 100%);
+        }
+        100% {
+          transform: translate(0%, 0%);
+        }
+      }
+      @keyframes hk {
+        0%,
+        36%,
+        100% {
+          transform: none;
+        }
+        68% {
+          transform: translateY(-22%) scale(1.12);
+        }
+      }
+      .ldr {
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        gap: 20px;
-        background: #2b2a33;
-        color: #b9b6c6;
+        gap: 22px;
+        text-align: center;
+      }
+      .ldr p {
+        min-height: 22px;
+        margin: 0;
         font:
-          600 14px 'Manrope Variable',
+          800 17px/1.3 'Geologica Variable',
           system-ui,
           sans-serif;
       }
-      :root[data-theme='light'] body,
-      :root[data-theme='light'] .ld {
-        background: #f5f4f9;
+      .ldr p i {
+        font-style: normal;
+        animation: dot 1.2s steps(1) infinite;
       }
-      :root[data-theme='light'] .ld {
-        color: #55526a;
-      }
-      .ld-mark {
-        width: 72px;
-        height: 72px;
-        border-radius: 18px;
-        background: #9d85f5;
-        box-shadow: 0 6px 0 #5b45a8;
-        fill: #171029;
-      }
-      .ld-bar {
-        display: flex;
-        margin-top: 8px;
-        border-radius: 5px;
-        overflow: hidden;
-      }
-      .ld-bar i {
-        width: 18px;
-        height: 14px;
-        background: #9d85f5;
-        opacity: 0.3;
-        animation: ld-step 1.2s ease-in-out infinite;
-      }
-      .ld-bar i:nth-child(2) {
-        animation-delay: 0.1s;
-      }
-      .ld-bar i:nth-child(3) {
+      .ldr p i:nth-of-type(2) {
         animation-delay: 0.2s;
       }
-      .ld-bar i:nth-child(4) {
-        animation-delay: 0.3s;
-      }
-      .ld-bar i:nth-child(5) {
+      .ldr p i:nth-of-type(3) {
         animation-delay: 0.4s;
       }
-      .ld-bar i:nth-child(6) {
-        animation-delay: 0.5s;
-      }
-      .ld-text {
-        min-height: 20px;
-      }
-      @keyframes ld-step {
-        40% {
+      @keyframes dot {
+        0% {
+          opacity: 0.2;
+        }
+        50% {
           opacity: 1;
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .ld-bar i {
+        .tour > i[style],
+        .tour > .kt,
+        .tour svg,
+        .ldr p i {
           animation: none;
-        }
-        .ld-bar i:nth-child(odd) {
-          opacity: 1;
         }
       }
     </style>
@@ -150,13 +249,20 @@
     >
     <div id="root">
       <div class="ld" role="status" aria-label="MoveMentor">
-        <svg class="ld-mark" viewBox="0 0 512 512" aria-hidden="true">
-          <path
-            d="M165.99 367.05Q153.7 367.05 147.1 360.29Q140.49 353.54 140.49 341.25V170.75Q140.49 158.16 147.56 151.55Q154.62 144.95 167.53 144.95Q178.28 144.95 184.58 149.09Q190.87 153.24 196.1 162.76L256.61 271.82L317.13 162.76Q322.66 153.24 328.96 149.09Q335.26 144.95 346.01 144.95Q358.3 144.95 364.9 151.55Q371.51 158.16 371.51 170.75V341.25Q371.51 353.54 365.06 360.29Q358.6 367.05 346.01 367.05Q333.72 367.05 327.12 360.29Q320.51 353.54 320.51 341.25V246.94L277.5 321.59Q273.2 328.35 268.44 331.72Q263.68 335.1 255.69 335.1Q248.01 335.1 243.1 331.72Q238.18 328.35 234.19 321.59L191.49 247.55V341.25Q191.49 353.54 185.04 360.29Q178.59 367.05 165.99 367.05Z"
-          />
-        </svg>
-        <span class="ld-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="ld-text"></span>
+        <div class="ldr">
+          <div class="tour" aria-hidden="true">
+            <i style="--o: 0"></i><i style="--o: 5"></i><i style="--o: 2"></i><i style="--o: 3"></i><i></i
+            ><i style="--o: 7"></i><i style="--o: 6"></i><i style="--o: 1"></i><i style="--o: 4"></i>
+            <div class="kt">
+              <svg viewBox="0 0 98 100">
+                <path
+                  d="M94 100V52C91 27 78 16 64 14L54 2L52 17C45 20 40 26 37 33L12 58C9 61 9 65 11 68.5L14 74C16 77.5 20 78.5 23.5 77L33 72.5C41 74.5 50 72.5 58 66C60 76 53 82 46 87C40 91 37 95 36 100Z"
+                />
+              </svg>
+            </div>
+          </div>
+          <p></p>
+        </div>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

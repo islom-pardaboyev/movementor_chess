@@ -1,26 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
-import { analysesRev, analyzedGames } from '../../lib/db.ts'
-import { loadComplete } from '../../lib/game.ts'
-import { OWNER } from '../../lib/sync.ts'
+import { loadPuzzles, puzzlesKey } from './loadPuzzles.ts'
 import { loadSolved } from './progress.ts'
-import { buildPuzzles } from './puzzles.ts'
 
 let cache: { key: string; ids: Promise<string[]> } | null = null
 function allIds(): Promise<string[]> {
-  const key = `${analysesRev}:${localStorage.getItem(OWNER)}`
+  const key = puzzlesKey()
   if (cache?.key === key) return cache.ids
-  const ids = analyzedGames(20)
-    .then(async (games) =>
-      (
-        await Promise.all(
-          games.map(async (g) => {
-            const evals = await loadComplete(g)
-            return evals ? buildPuzzles(g, evals).map((p) => p.id) : []
-          }),
-        )
-      ).flat(),
-    )
+  const ids = loadPuzzles()
+    .then((puzzles) => puzzles.map((p) => p.id))
     .catch(() => {
       cache = null
       return []

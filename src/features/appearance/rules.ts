@@ -1,7 +1,7 @@
 import type { Appearance, AppearanceChoice } from './types.ts'
 
 export const APPEARANCE_KEY = 'etyud:appearance'
-export const PAGE_COLOR: Record<Appearance, string> = { dark: '#222129', light: '#ffffff' }
+export const PAGE_COLOR: Record<Appearance, string> = { dark: '#0a0b10', light: '#e2e6f1' }
 
 export function parseAppearance(value: string | null, deviceDark: boolean): AppearanceChoice {
   const [choice, device] = (value ?? '').split(':')

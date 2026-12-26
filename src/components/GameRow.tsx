@@ -6,6 +6,8 @@ import { capital } from '../lib/game.ts'
 import { moveList } from '../lib/pgn.ts'
 import { mySide, opponentOf, opponentRating, outcomeOf, type RowStatus } from '../pages/games/stats.ts'
 import { Board } from './Board.tsx'
+import { MoveIcon } from './MoveIcon.tsx'
+import { Ribbon } from './Ribbon.tsx'
 
 const STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'
 
@@ -64,37 +66,35 @@ export function GameRow({
         <p className="gm-opp">
           {opponentOf(g, me)} {rating !== undefined && <span className="num muted">{rating}</span>}
         </p>
-        <p className="gm-sub">{side ? `${side === 'w' ? u.sideW : u.sideB}, ${kind}` : kind}</p>
+        <p className="gm-sub">
+          {result && <b className={`gm-outcome ${outcome ?? ''}`}>{result}</b>}{' '}
+          <span>
+            {side === 'w' ? u.sideW : u.sideB}, {kind}
+          </span>
+        </p>
         <p className="gm-meta">
-          {g.opening && <span className="gm-open">{g.opening}</span>}
-          {nMoves > 0 && <span className="num">{t.moves(nMoves)}</span>}
-          {term && <span>{t.term[term]}</span>}
+          {[g.opening, nMoves > 0 ? t.moves(nMoves) : '', term ? t.term[term] : ''].filter(Boolean).join(', ')}
+          {', '}
+          <time className="num" dateTime={d.toISOString()}>
+            {time}
+          </time>
         </p>
       </div>
-      <p className={`gm-outcome ${outcome ?? ''}`}>{result}</p>
-      <time className="gm-when num" dateTime={d.toISOString()}>
-        {time}
-      </time>
-      <div className="gm-act">
-        {status?.acc != null && (
-          <div className="gm-acc">
-            <b className="num">{status.acc.toFixed(1)}%</b>
-            <small>{u.accWord}</small>
-            {status.bl != null && status.mi != null && (
-              <small className="gm-errs num">
-                <span className="bl">{status.bl} ??</span> <span className="mi">{status.mi} ?</span>
-              </small>
-            )}
-          </div>
+      <div className="gm-rb">
+        {status?.wins ? (
+          <Ribbon wins={status.wins} rows={status.rows} height={60} label={T.ui.review.graph} />
+        ) : (
+          status && <p className="muted">{u.noGraph}</p>
         )}
-        <button
-          type="button"
-          className="ed-btn ed-btn--secondary gm-go"
-          data-todo={(status && !reviewed) || undefined}
-          onClick={onReview}
-        >
-          {reviewed ? u.open : t.analyze}
-        </button>
+      </div>
+      <div className="gm-acc">
+        {status?.acc != null && <b className="h num">{status.acc.toFixed(1)}%</b>}
+        {status?.bl != null && status.mi != null && (
+          <span className="num">
+            <MoveIcon q="blunder" size={18} label={T.review.qualities.blunder} /> {status.bl}
+            <MoveIcon q="mistake" size={18} label={T.review.qualities.mistake} /> {status.mi}
+          </span>
+        )}
       </div>
       <div className="gm-fav">
         <button
@@ -124,6 +124,14 @@ export function GameRow({
           </svg>
         </button>
       </div>
+      <button
+        type="button"
+        className={`ed-btn ed-btn--${status && !reviewed ? 'primary' : 'secondary'} gm-go`}
+        data-todo={(status && !reviewed) || undefined}
+        onClick={onReview}
+      >
+        {reviewed ? u.open : t.analyze}
+      </button>
     </li>
   )
 }

@@ -6,7 +6,7 @@ import { LineIcon } from '../../components/LineIcon.tsx'
 import type { DrillListState } from '../../features/admin/useDrillList.ts'
 import { AdminAlert } from './AdminAlert.tsx'
 import { CopyPromptButton } from './CopyPromptButton.tsx'
-import { ERRORS, GOAL_NAMES, LEVEL_NAMES, NAMES } from './drillLabels.ts'
+import { ERRORS, GOAL_NAMES, LEVEL_NAMES, categoryName } from './drillLabels.ts'
 import { useDrillCheck } from './useDrillCheck.ts'
 
 export function DrillForm({
@@ -68,9 +68,15 @@ export function DrillForm({
             {checking
               ? `Checking ${step}/${total}…`
               : results
-                ? `${ready.length} ready, ${results.length - ready.length} need fixing`
+                ? `${ready.length} ready, ${results.length - ready.length} ${results.length - ready.length === 1 ? 'needs' : 'need'} fixing`
                 : 'Not checked yet'}
           </h2>
+          {results && <p className="adm-muted adm-small">Only the drills that pass are published.</p>}
+          {(checking || results) && (
+            <span className="adm-bar adm-dr-progress" aria-hidden="true">
+              <i style={{ width: checking ? `${(step / Math.max(1, total)) * 100}%` : '100%' }} />
+            </span>
+          )}
           {problem && (
             <p className="adm-dr-problem" role="alert">
               {problem}
@@ -90,7 +96,7 @@ export function DrillForm({
                     <b>{r.drill?.title.en ?? `Item ${i + 1}`}</b>
                     <span className={r.error ? 'bad' : 'ok'}>
                       {r.error ??
-                        `OK · ${NAMES[r.drill!.category]} · ${GOAL_NAMES[r.drill!.goal]} · ${LEVEL_NAMES[r.drill!.level]}`}
+                        `OK. ${categoryName(r.drill!.category)}, ${GOAL_NAMES[r.drill!.goal].toLowerCase()}, ${LEVEL_NAMES[r.drill!.level].toLowerCase()}`}
                     </span>
                   </div>
                   <span className={r.error ? 'bad' : 'ok'}>

@@ -4,7 +4,7 @@ import { useT } from '../../i18n/index.tsx'
 import { CRASH_NOTE_KEY } from '../feedback/types.ts'
 import { SystemPage } from './SystemPage.tsx'
 
-const SCENE = { fen: 'rnbqkbnr/pppppppp/8/8/4K3/8/PPPPPPPP/RNBQ1BNR', fallen: 'e4' }
+const SCENE = { fen: 'rnbqkbnr/pppppppp/8/8/4K3/8/PPPPPPPP/RNBQ1BNR', fallen: 'e4', marked: ['e4'] }
 
 export function CrashPage({ detail }: { detail: string }) {
   const { t: T } = useT()

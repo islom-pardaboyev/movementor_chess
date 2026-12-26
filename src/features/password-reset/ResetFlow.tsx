@@ -103,11 +103,6 @@ export function ResetFlow({ initialEmail, onBack, onDone }: ResetFlowProps) {
 
   return (
     <>
-      {step === 'code' && (
-        <span className="pr-mail" aria-hidden="true">
-          <Icon name="mail" size={28} width={2} />
-        </span>
-      )}
       <h1>{step === 'email' ? t.title : t.codeTitle}</h1>
       <p className="au-sub">{step === 'email' ? t.lead : t.sent(email.trim())}</p>
 
@@ -141,7 +136,7 @@ export function ResetFlow({ initialEmail, onBack, onDone }: ResetFlowProps) {
           {alert}
           <button type="submit" className={primary} disabled={busy} aria-busy={busy}>
             {spin}
-            {busy ? t.sending : t.send}
+            <span>{busy ? t.sending : t.send}</span>
           </button>
         </form>
       ) : (
@@ -165,7 +160,7 @@ export function ResetFlow({ initialEmail, onBack, onDone }: ResetFlowProps) {
                 }}
               />
               {[0, 1, 2, 3, 4, 5].map((i) => (
-                <span key={i} aria-hidden="true" className={i === code.length ? 'at' : ''}>
+                <span key={i} aria-hidden="true" className={`${code[i] ? 'on' : ''}${i === code.length ? ' at' : ''}`}>
                   {code[i]}
                 </span>
               ))}
@@ -202,7 +197,7 @@ export function ResetFlow({ initialEmail, onBack, onDone }: ResetFlowProps) {
           {alert}
           <button type="submit" className={primary} disabled={busy} aria-busy={busy}>
             {spin}
-            {busy ? t.saving : t.save}
+            <span>{busy ? t.saving : t.save}</span>
           </button>
         </form>
       )}

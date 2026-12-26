@@ -1,20 +1,22 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { formatEval, lineWin } from '../../analysis/winpct.ts'
-import { useLiveEval } from '../../analysis/useLiveEval.ts'
 import { Board } from '../../components/Board.tsx'
-import { Switch } from '../../components/Switch.tsx'
+import { Icon } from '../../components/Icons.tsx'
+import { MoveIcon } from '../../components/MoveIcon.tsx'
 import { fenAt, goTo, newLine, outcomeOf, playMove, startFen } from '../../features/analysis-board/line.ts'
 import { sideOf } from '../../features/drills/editor.ts'
+import { EngineField } from '../../features/engine-choice/EngineField.tsx'
+import { useEngineChoice } from '../../features/engine-choice/useEngineChoice.ts'
+import { useMoveGrades } from '../../features/engine-choice/useMoveGrades.ts'
 import { useT } from '../../i18n/index.tsx'
-import { loadPrefs } from '../../lib/settings.ts'
 import { playSound, soundFor } from '../../lib/sound.ts'
 import { useBoardOptions, useTheme } from '../../lib/theme.ts'
 import { EvalBar } from '../review/EvalBar.tsx'
 import { NavButtons } from '../review/NavButtons.tsx'
-import { moveLabel, sanList } from '../review/san.ts'
+import { moveLabel } from '../review/san.ts'
 import { useReviewKeys } from '../review/useReviewKeys.ts'
-import { Back, Shell } from './parts.tsx'
+import { Back, LabTabs, Shell } from './parts.tsx'
 import '../review/review-board.css'
 import '../review/review-panels.css'
 
@@ -31,15 +33,19 @@ function Sandbox({ start }: { start: string }) {
   const opts = useBoardOptions()
   const [line, setLine] = useState(() => newLine(start))
   const [flipped, setFlipped] = useState(() => sideOf(start) === 'b')
-  const [engine, setEngine] = useState(false)
-  const [prefs] = useState(loadPrefs)
+  const choice = useEngineChoice()
 
   const fen = fenAt(line)
   const move = line.at ? line.moves[line.at - 1]! : null
   const over = outcomeOf(fen)
-  const live = useLiveEval(engine && !over ? [fen] : [], prefs)
+  const engine = choice.model !== null
+  const live = useMoveGrades(line.start, line.moves, choice.model)
+  const { rows } = live
+  const quality = line.at ? rows[line.at - 1]?.quality : undefined
   const best = engine && !over ? live.evals[fen]?.lines[0] : undefined
-  const pv = best?.pv[0]
+  const winner = over === 'mate' ? (sideOf(fen) === 'w' ? 'b' : 'w') : null
+  const whitePct = winner ? (winner === 'w' ? 100 : 0) : best ? lineWin(best) : 50
+  const score = over ? (winner ? (winner === 'w' ? '1-0' : '0-1') : '½-½') : best ? formatEval(best) : '…'
 
   const go = (n: number) => setLine((l) => goTo(l, n))
   const step = (d: 1 | -1) => setLine((l) => goTo(l, l.at + d))
@@ -53,18 +59,15 @@ function Sandbox({ start }: { start: string }) {
   }
 
   return (
-    <Shell>
-      <Back to="/train" label={T.ui.drills.hubTitle} />
-      <div>
-        <h1 className="h">{t.title}</h1>
-        <p className="muted">{t.lead}</p>
+    <Shell board>
+      <div className="dr-labtop">
+        <Back to="/train" label={T.ui.drills.hubTitle} />
+        <LabTabs active="board" />
       </div>
       <div className="dr-play">
         <div className="dr-boardcol">
           <div className="rv-board-row">
-            {engine && (
-              <EvalBar whitePct={best ? lineWin(best) : 50} flipped={flipped} text={best ? formatEval(best) : '…'} />
-            )}
+            {engine && <EvalBar whitePct={whitePct} flipped={flipped} text={score} />}
             <div className="rv-board-box">
               <Board
                 fen={fen}
@@ -73,7 +76,8 @@ function Sandbox({ start }: { start: string }) {
                 theme={theme}
                 coords={opts.coords}
                 showLast={opts.last}
-                arrow={pv ? [pv.slice(0, 2), pv.slice(2, 4)] : null}
+                quality={opts.badges ? (quality ?? null) : null}
+                tint={opts.badges ? quality : null}
                 onMove={play}
                 label={t.title}
               />
@@ -82,8 +86,52 @@ function Sandbox({ start }: { start: string }) {
         </div>
 
         <div className="dr-side">
-          <div className="dr-result" role="status">
-            <b className="h">{over ? t.over[over] : t.turn[sideOf(fen)]}</b>
+          <div role="status">
+            <h1 className="h dr-title">{over ? t.over[over] : t.turn[sideOf(fen)]}</h1>
+            <p className="dr-goal">{t.lead}</p>
+          </div>
+          <div className="card ab-card">
+            <div>
+              <b className="h">{t.engine}</b>
+              <small className="muted">{t.engineAbout}</small>
+            </div>
+            <EngineField {...choice} />
+            {engine && live.failed && (
+              <div className="dr-result bad" role="alert">
+                {T.ui.drills.engineError}
+              </div>
+            )}
+            {engine && move && (
+              <p className="ab-grade" role="status">
+                {quality ? (
+                  <>
+                    <MoveIcon q={quality} size={32} />
+                    <b>{move.san}</b>
+                    <span>{T.review.qualities[quality]}</span>
+                  </>
+                ) : (
+                  <span className="muted">{T.ui.drills.judging}</span>
+                )}
+              </p>
+            )}
+          </div>
+          <div className="card ab-card">
+            <b className="h">{T.ui.drills.moves}</b>
+            <div className="ab-moves">
+              {line.moves.length === 0 && <span className="muted">{t.noMoves}</span>}
+              {line.moves.map((m, i) => (
+                <button
+                  key={i + m.lan}
+                  type="button"
+                  className={line.at === i + 1 ? 'on' : ''}
+                  aria-current={line.at === i + 1 || undefined}
+                  onClick={() => go(i + 1)}
+                >
+                  {moveLabel(line.moves, i + 1)}
+                  {rows[i] && <MoveIcon q={rows[i].quality} size={18} label={T.review.qualities[rows[i].quality]} />}
+                </button>
+              ))}
+            </div>
           </div>
           <NavButtons
             atStart={line.at === 0}
@@ -94,46 +142,15 @@ function Sandbox({ start }: { start: string }) {
             onNext={() => step(1)}
             onLast={() => go(line.moves.length)}
           />
-          <div className="ab-engine">
-            <span>
-              <b>{t.engine}</b>
-              <small className="muted">{t.engineAbout}</small>
-            </span>
-            <Switch on={engine} label={t.engine} onChange={setEngine} />
-          </div>
-          {engine && live.failed && (
-            <div className="dr-result bad" role="alert">
-              {T.ui.drills.engineError}
-            </div>
-          )}
-          {best && (
-            <p className="ab-pv num">
-              <b>{formatEval(best)}</b> {sanList(fen, best.pv.slice(0, 8)).join(' ')}
-            </p>
-          )}
-          <div className="ab-moves">
-            {line.moves.length === 0 && <span className="muted">{t.noMoves}</span>}
-            {line.moves.map((m, i) => (
-              <button
-                key={i + m.lan}
-                type="button"
-                className={line.at === i + 1 ? 'on' : ''}
-                aria-current={line.at === i + 1 || undefined}
-                onClick={() => go(i + 1)}
-              >
-                {moveLabel(line.moves, i + 1)}
-              </button>
-            ))}
-          </div>
-          <div className="dr-row">
-            <button type="button" className="ed-btn ed-btn--secondary" onClick={() => setFlipped((f) => !f)}>
-              {t.flip}
+          <div className="rv-nav">
+            <button type="button" aria-label={t.flip} title={t.flip} onClick={() => setFlipped((f) => !f)}>
+              <Icon name="flip" size={20} width={2.4} />
             </button>
-            <button type="button" className="ed-btn ed-btn--secondary" onClick={() => setLine(newLine(start))}>
-              {t.reset}
+            <button type="button" aria-label={t.reset} title={t.reset} onClick={() => setLine(newLine(start))}>
+              <Icon name="refresh" size={20} width={2.4} />
             </button>
-            <Link className="ed-btn ed-btn--secondary" to={`/train/custom?fen=${encodeURIComponent(fen)}`}>
-              {t.edit}
+            <Link aria-label={t.edit} title={t.edit} to={`/train/custom?fen=${encodeURIComponent(fen)}`}>
+              <Icon name="edit" size={20} width={2.4} />
             </Link>
           </div>
         </div>

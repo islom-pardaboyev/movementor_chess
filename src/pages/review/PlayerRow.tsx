@@ -4,11 +4,11 @@ import { Piece } from '../../pieces/Piece.tsx'
 import type { PieceType } from '../../pieces/catalog.ts'
 import type { PlayerProps } from './types.ts'
 
-export function PlayerRow({ name, c, mat, theme, profile, rating, accuracy, best }: PlayerProps) {
+export function PlayerRow({ name, c, mat, theme, profile, rating, accuracy, best, mine }: PlayerProps) {
   const caps: PieceType[] = c === 'w' ? mat.byWhite : mat.byBlack
   const lead = c === 'w' ? mat.diff : -mat.diff
   return (
-    <div className="rv-player">
+    <div className={`rv-player${best ? ' best' : ''}`}>
       {profile?.avatar ? (
         <Avatar p={profile} size={36} />
       ) : (
@@ -28,7 +28,7 @@ export function PlayerRow({ name, c, mat, theme, profile, rating, accuracy, best
         ))}
       </span>
       {lead > 0 && <span className="rv-lead num">+{lead}</span>}
-      {accuracy !== null && <span className={`rv-pacc num${best ? ' best' : ''}`}>{accuracy.toFixed(1)}%</span>}
+      {accuracy !== null && <span className={`rv-pacc num${mine ? ' mine' : ''}`}>{accuracy.toFixed(1)}%</span>}
     </div>
   )
 }

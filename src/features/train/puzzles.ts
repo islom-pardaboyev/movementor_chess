@@ -1,4 +1,5 @@
 import { classify } from '../../analysis/classify.ts'
+import { phaseOf } from '../../analysis/phases.ts'
 import type { Color, GameInfo, PositionEval } from '../../analysis/types.ts'
 import { lineWin } from '../../analysis/winpct.ts'
 import { moveList } from '../../lib/pgn.ts'
@@ -7,6 +8,7 @@ import type { Puzzle } from './types.ts'
 const MINE = new Set(['mistake', 'blunder', 'miss'])
 const MIN_WIN_BEFORE = 25
 const ALT_GAP = 3
+const CLEAR_GAP = 5
 
 const colorOf = (game: GameInfo): Color | null => {
   const me = game.me?.toLowerCase()
@@ -37,6 +39,8 @@ export function buildPuzzles(game: GameInfo, evals: PositionEval[]): Puzzle[] {
     if (!before || !best || best === r.uci) continue
     const top = winFor(color, before.lines[0])
     if (top < MIN_WIN_BEFORE) continue
+    const third = before.lines[2]
+    if (third && top - winFor(color, third) <= CLEAR_GAP) continue
     const second = before.lines[1]
     const accept = [best]
     const alt = second?.pv[0]
@@ -53,6 +57,8 @@ export function buildPuzzles(game: GameInfo, evals: PositionEval[]): Puzzle[] {
       topWin: top,
       played: r.uci,
       loss: r.loss,
+      quality: r.quality,
+      phase: phaseOf(r.ply, parsed.fens[r.ply - 1]!),
       opponent: color === 'w' ? game.black : game.white,
       last: prev ? [prev.from, prev.to] : null,
     })

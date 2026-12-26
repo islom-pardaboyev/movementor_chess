@@ -18,25 +18,17 @@ export function DrillTable({
   onChange: (action: DrillChange) => Promise<void>
 }) {
   const [confirm, setConfirm] = useState<string | null>(null)
-  const [pending, setPending] = useState<string | null>(null)
+  const [pending, setPending] = useState<ReadonlySet<string>>(new Set())
   const change = async (action: DrillChange) => {
-    setPending(action.id)
-    await onChange(action)
-    setPending(null)
     setConfirm(null)
+    setPending((now) => new Set(now).add(action.id))
+    await onChange(action)
+    setPending((now) => new Set([...now].filter((id) => id !== action.id)))
   }
 
   return (
     <section className="adm-card adm-table">
       <div className="adm-dr-scroll">
-        <div className="adm-dr-row adm-dr-th">
-          <span>Drill</span>
-          <span>Category</span>
-          <span>Goal</span>
-          <span>Level</span>
-          <span>Status</span>
-          <span>Actions</span>
-        </div>
         {rows.map((d) => (
           <div key={d.id} className={`adm-dr-row${d.hidden ? ' is-hidden' : ''}`}>
             <span className="adm-dr-name">
@@ -49,7 +41,7 @@ export function DrillTable({
             <span>{GOAL_NAMES[d.goal]}</span>
             <span>{LEVEL_NAMES[d.level]}</span>
             <span>
-              <em className={d.hidden ? '' : 'win'}>{d.hidden ? 'Hidden' : 'Published'}</em>
+              <em className={d.hidden ? undefined : 'win'}>{d.hidden ? 'Hidden' : 'Published'}</em>
             </span>
             <span className="adm-dr-acts">
               {confirm === d.id ? (
@@ -61,7 +53,7 @@ export function DrillTable({
                   <button
                     type="button"
                     className="adm-btn adm-btn--sm adm-dr-delete"
-                    disabled={pending === d.id}
+                    disabled={pending.has(d.id)}
                     onClick={() => void change({ action: 'remove', id: d.id })}
                   >
                     Delete
@@ -80,12 +72,12 @@ export function DrillTable({
                   <button
                     type="button"
                     className="adm-icon"
-                    disabled={pending === d.id}
+                    disabled={pending.has(d.id)}
                     aria-label={`${d.hidden ? 'Show' : 'Hide'} ${d.title.en}`}
                     title={d.hidden ? 'Show' : 'Hide'}
                     onClick={() => void change({ action: 'hide', id: d.id, hidden: !d.hidden })}
                   >
-                    <LineIcon name={pending === d.id ? 'spinner' : d.hidden ? 'eyeOff' : 'eye'} size={18} />
+                    <LineIcon name={d.hidden ? 'eyeOff' : 'eye'} size={18} />
                   </button>
                   <button
                     type="button"

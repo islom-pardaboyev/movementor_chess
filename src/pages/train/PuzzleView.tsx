@@ -17,7 +17,6 @@ type Status = 'idle' | 'checking' | 'wrong' | 'wrongSame' | 'correct' | 'correct
 
 interface Props {
   puzzle: Puzzle
-  onMoved: () => void
   onSolved: (id: string) => void
   onRevealed: (id: string) => void
   onSkip: () => void
@@ -25,7 +24,7 @@ interface Props {
   check: (fen: string) => Promise<PositionEval | null>
 }
 
-export function PuzzleView({ puzzle, onMoved, onSolved, onRevealed, onSkip, onNext, check }: Props) {
+export function PuzzleView({ puzzle, onSolved, onRevealed, onSkip, onNext, check }: Props) {
   const { t: T } = useT()
   const t = T.ui.train
   const theme = useTheme()
@@ -62,7 +61,6 @@ export function PuzzleView({ puzzle, onMoved, onSolved, onRevealed, onSkip, onNe
       setStatus(alt ? 'correctAlt' : 'correct')
       setBadSq(null)
       onSolved(puzzle.id)
-      onMoved()
     }
     if (isCorrect(puzzle, uci)) return solve(false)
     if (uci === puzzle.played) return fail(to, 'wrongSame')
@@ -77,7 +75,6 @@ export function PuzzleView({ puzzle, onMoved, onSolved, onRevealed, onSkip, onNe
     setStatus('revealed')
     setBadSq(null)
     onRevealed(puzzle.id)
-    onMoved()
   }
 
   const best = puzzle.best
@@ -121,14 +118,16 @@ export function PuzzleView({ puzzle, onMoved, onSolved, onRevealed, onSkip, onNe
           )}
         </div>
 
-        <div className="pr-win">
-          <div>
-            <span>{t.winChance}</span>
-            <span className="num">
-              <strong>{before}%</strong> → <strong className="pr-bad">{afterWin}%</strong>
-            </span>
+        <div className="card pr-win">
+          <p>
+            <span className="muted">{t.winChance}</span>
+            <strong className="h num">{solvedNow ? before : afterWin}%</strong>
+          </p>
+          <div className={solvedNow ? 'pr-meter ok' : 'pr-meter'} aria-hidden="true">
+            <i style={{ width: `${before}%` }} />
+            <i style={{ width: `${solvedNow ? before : afterWin}%` }} />
           </div>
-          <p>{afterWin < 10 ? t.lostGame : t.cost(Math.round(puzzle.loss))}</p>
+          <p className="pr-why muted">{t.swing(before, afterWin)}</p>
         </div>
 
         <div aria-live="polite" role="status">

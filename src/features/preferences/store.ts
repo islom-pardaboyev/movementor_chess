@@ -33,8 +33,14 @@ export const useAccountPrefs = () =>
     () => state,
   )
 
-if (typeof window !== 'undefined')
-  window.addEventListener(SYNCED_EVENT, () => {
-    state = read()
-    emit()
+const reload = () => {
+  state = read()
+  emit()
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(SYNCED_EVENT, reload)
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY || e.key === null) reload()
   })
+}

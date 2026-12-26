@@ -13,6 +13,7 @@ import { OfflineNotice } from './features/site/OfflineNotice.tsx'
 import { SiteGate } from './features/site/SiteGate.tsx'
 import { StreakProvider } from './features/streak/StreakProvider.tsx'
 import { wrappedShown } from './features/wrapped/config.ts'
+import { KeyboardShortcuts } from './features/keyboard/KeyboardShortcuts.tsx'
 
 const Home = lazy(() => import('./pages/Home.tsx').then((m) => ({ default: m.Home })))
 const Games = lazy(() => import('./pages/games/Games.tsx').then((m) => ({ default: m.Games })))
@@ -174,6 +175,7 @@ export function App() {
                   <ScrollTop />
                   <LoginNotice />
                   <LangUrl />
+                  <KeyboardShortcuts />
                   <SiteGate>
                     <Pages />
                   </SiteGate>

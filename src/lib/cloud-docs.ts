@@ -1,5 +1,6 @@
 import type * as Fs from 'firebase/firestore/lite'
 import type { GameInfo, PositionEval } from '../analysis/types.ts'
+import { chunk } from './chunk.ts'
 import type { Prefs } from './types.ts'
 
 export interface Session {
@@ -9,6 +10,9 @@ export interface Session {
 }
 
 const MAX_EVALS = 900_000
+const IN_LIMIT = 10
+const BATCH_OPS = 400
+const BATCH_CHARS = 4_000_000
 
 const ref = (s: Session, kind: 'games' | 'analyses' | 'meta', id: string) => s.fs.doc(s.db, 'users', s.uid, kind, id)
 
@@ -22,16 +26,10 @@ export async function readGame(s: Session, id: string): Promise<GameInfo | undef
   return (await s.fs.getDoc(ref(s, 'games', id))).data()?.game as GameInfo | undefined
 }
 
-export async function writeAnalysis(
-  s: Session,
-  id: string,
-  evals: PositionEval[],
-  extra: { game?: GameInfo; prefs?: Prefs | null; imported?: boolean },
-) {
-  const json = JSON.stringify(evals)
-  if (json.length > MAX_EVALS) return
-  const batch = s.fs.writeBatch(s.db)
-  batch.set(ref(s, 'analyses', id), { evals: json, updatedAt: s.fs.serverTimestamp() })
+type Extra = { game?: GameInfo; prefs?: Prefs | null; imported?: boolean }
+
+function addAnalysis(s: Session, batch: Fs.WriteBatch, id: string, evals: string, extra: Extra) {
+  batch.set(ref(s, 'analyses', id), { evals, updatedAt: s.fs.serverTimestamp() })
   batch.set(
     ref(s, 'games', id),
     {
@@ -42,15 +40,62 @@ export async function writeAnalysis(
     },
     { merge: true },
   )
+}
+
+export async function writeAnalysis(s: Session, id: string, evals: PositionEval[], extra: Extra) {
+  const json = JSON.stringify(evals)
+  if (json.length > MAX_EVALS) return
+  const batch = s.fs.writeBatch(s.db)
+  addAnalysis(s, batch, id, json, extra)
   await batch.commit()
 }
 
-export async function readAnalysis(s: Session, id: string) {
-  const json = (await s.fs.getDoc(ref(s, 'analyses', id))).data()?.evals as string | undefined
-  if (!json) return undefined
-  const meta = (await s.fs.getDoc(ref(s, 'games', id))).data()
-  const prefs = meta?.model && meta.depth ? ({ model: meta.model, depth: meta.depth } as Prefs) : null
-  return { evals: JSON.parse(json) as PositionEval[], prefs }
+export async function writeLibrary(
+  s: Session,
+  entries: { game: GameInfo; evals?: PositionEval[] | null; prefs: Prefs | null }[],
+) {
+  let batch = s.fs.writeBatch(s.db)
+  let ops = 0
+  let chars = 0
+  for (const { game, evals, prefs } of entries) {
+    const json = evals ? JSON.stringify(evals) : ''
+    if (json.length > MAX_EVALS) continue
+    const size = json.length + game.pgn.length
+    if (ops && (ops + 2 > BATCH_OPS || chars + size > BATCH_CHARS)) {
+      await batch.commit()
+      batch = s.fs.writeBatch(s.db)
+      ops = 0
+      chars = 0
+    }
+    if (json) addAnalysis(s, batch, game.id, json, { game, prefs, imported: true })
+    else batch.set(ref(s, 'games', game.id), { game: clean(game), updatedAt: s.fs.serverTimestamp() }, { merge: true })
+    ops += json ? 2 : 1
+    chars += size
+  }
+  if (ops) await batch.commit()
+}
+
+async function readMany(s: Session, kind: 'games' | 'analyses', ids: string[]) {
+  const col = s.fs.collection(s.db, 'users', s.uid, kind)
+  const snaps = await Promise.all(
+    chunk(ids, IN_LIMIT).map((part) => s.fs.getDocs(s.fs.query(col, s.fs.where(s.fs.documentId(), 'in', part)))),
+  )
+  return new Map(snaps.flatMap((snap) => snap.docs.map((d) => [d.id, d.data()] as const)))
+}
+
+export async function readAnalyses(s: Session, ids: string[]) {
+  const analyses = await readMany(s, 'analyses', ids)
+  const games = await readMany(s, 'games', [...analyses.keys()])
+  const found = new Map<string, { evals: PositionEval[]; prefs: Prefs | null }>()
+  for (const [id, data] of analyses) {
+    if (!data.evals) continue
+    const meta = games.get(id)
+    const prefs = meta?.model && meta.depth ? ({ model: meta.model, depth: meta.depth } as Prefs) : null
+    try {
+      found.set(id, { evals: JSON.parse(data.evals as string) as PositionEval[], prefs })
+    } catch {}
+  }
+  return found
 }
 
 export async function listAnalyzedGames(s: Session, max: number): Promise<GameInfo[]> {

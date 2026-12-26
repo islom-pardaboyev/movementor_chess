@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CATEGORIES, type Category, type Drill } from '../../../shared/drills/types.ts'
+import { groupOf } from '../../../shared/drills/rules.ts'
+import { CATEGORIES, type Category, type Drill, type Group } from '../../../shared/drills/types.ts'
 import { Icon } from '../../components/Icons.tsx'
 import { LineIcon } from '../../components/LineIcon.tsx'
 import { useDrillList, type DrillListState } from '../../features/admin/useDrillList.ts'
 import './drills.css'
+import './feedback.css'
 import { AdminAlert } from './AdminAlert.tsx'
 import { AdminSkeleton } from './AdminSkeleton.tsx'
 import { DrillEmpty } from './DrillEmpty.tsx'
 import { DrillForm } from './DrillForm.tsx'
 import { DrillTable, type DrillChange } from './DrillTable.tsx'
-import { ERRORS, categoryName } from './drillLabels.ts'
+import { ERRORS, NAMES } from './drillLabels.ts'
 
 export function Drills({ version }: { version: number }) {
   return <DrillsView list={useDrillList(version)} />
@@ -20,7 +22,7 @@ function DrillsView({ list }: { list: DrillListState }) {
   const [editing, setEditing] = useState<Drill | null>(null)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
-  const [category, setCategory] = useState<Category | 'all'>('all')
+  const [category, setCategory] = useState<Category | Group | 'all'>('all')
   const [status, setStatus] = useState<'all' | 'published' | 'hidden'>('all')
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -30,7 +32,8 @@ function DrillsView({ list }: { list: DrillListState }) {
     () =>
       list.drills.filter(
         (d) =>
-          (category === 'all' || d.category === category) && (status === 'all' || d.hidden === (status === 'hidden')),
+          (category === 'all' || d.category === category || groupOf(d.category) === category) &&
+          (status === 'all' || d.hidden === (status === 'hidden')),
       ),
     [list.drills, category, status],
   )
@@ -74,6 +77,13 @@ function DrillsView({ list }: { list: DrillListState }) {
       />
     )
 
+  const group = category === 'all' || category === 'drills' || category === 'endgames' ? category : groupOf(category)
+  const inGroup = (g: Group) => list.drills.filter((d) => groupOf(d.category) === g).length
+  const groups = [
+    ['all', 'All', list.drills.length],
+    ['endgames', 'Endgames', inGroup('endgames')],
+    ['drills', 'Drills', inGroup('drills')],
+  ] as const
   const counts = { all: list.drills.length, published: list.drills.length - hidden, hidden }
 
   return (
@@ -109,22 +119,29 @@ function DrillsView({ list }: { list: DrillListState }) {
                 </button>
               ))}
             </div>
-            <label>
-              Category
-              <select
-                className="adm-input"
-                value={category}
-                onChange={(e) => setCategory(e.target.value as Category | 'all')}
-              >
-                <option value="all">All</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {categoryName(c)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="adm-tchips" role="group" aria-label="Category">
+              {groups.map(([key, label, n]) => (
+                <button key={key} type="button" aria-pressed={group === key} onClick={() => setCategory(key)}>
+                  {label}
+                  <span>{n}</span>
+                </button>
+              ))}
+            </div>
           </div>
+          {group !== 'all' && (
+            <div className="adm-tchips" role="group" aria-label={`${group} categories`}>
+              {CATEGORIES.filter((c) => groupOf(c) === group).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={category === c}
+                  onClick={() => setCategory(category === c ? group : c)}
+                >
+                  {NAMES[c]}
+                </button>
+              ))}
+            </div>
+          )}
           <DrillTable rows={rows} onEdit={openPanel} onChange={change} />
         </>
       )}

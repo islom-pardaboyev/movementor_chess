@@ -1,0 +1,85 @@
+.mkx {
+  flex: none;
+  overflow: hidden;
+}
+.mk-bg {
+  fill: var(--mk-b);
+}
+.mk-a {
+  fill: var(--mk-a);
+  animation: mka 0.95s ease-out;
+}
+.mk-l {
+  fill: none;
+  stroke: var(--mk-a);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: mkl 0.95s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.mk-e {
+  fill: var(--gold);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: mke 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) 0.82s backwards;
+}
+.mk-still :is(.mk-a, .mk-l, .mk-e) {
+  animation: none;
+}
+.logo:hover .mkx {
+  animation: hopm 0.62s cubic-bezier(0.35, 0, 0.35, 1);
+}
+.logo:hover .mk-e {
+  animation: blink 0.62s ease-in-out 0.25s;
+}
+@keyframes mkl {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes mka {
+  0%,
+  62% {
+    opacity: 0;
+  }
+}
+@keyframes mke {
+  from {
+    transform: translate(260%, -420%) rotate(90deg);
+  }
+}
+@keyframes hopm {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: scale(1.05, 0.93);
+  }
+  48% {
+    transform: translateY(-16%) rotate(-7deg);
+  }
+  82% {
+    transform: scale(1.04, 0.95);
+  }
+}
+@keyframes blink {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scaleY(0.08);
+  }
+}

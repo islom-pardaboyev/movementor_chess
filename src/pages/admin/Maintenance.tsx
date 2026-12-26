@@ -1,10 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { MAX_MESSAGE } from '../../../shared/site/rules.ts'
-import { BrandMark } from '../../components/BrandMark.tsx'
 import { Initial, LineIcon } from '../../components/LineIcon.tsx'
 import type { AdminAction, AdminData, AdminError, AdminState } from '../../features/admin/types.ts'
 import { en } from '../../i18n/en.ts'
 import { formatUntil } from './format.ts'
+import { VisitorPreview } from './VisitorPreview.tsx'
 import './maintenance.css'
 
 const ERRORS: Partial<Record<AdminError, string>> = {
@@ -36,7 +36,6 @@ export function Maintenance({ data, email, act }: Props) {
   const [typed, setTyped] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [now] = useState(() => Date.now())
   const dialog = useRef<HTMLDialogElement>(null)
 
   const chosen = when.date ? new Date(`${when.date}T${when.time || '00:00'}`).getTime() : null
@@ -45,17 +44,19 @@ export function Maintenance({ data, email, act }: Props) {
   const needle = typed.trim().toLowerCase()
   const suggestions = needle.length >= 2 ? [...registered].filter((e) => e.includes(needle)).slice(0, 5) : []
   const people = data.allowed.length + 1
-  const left = chosen === null ? 0 : Math.max(0, Math.round((chosen - now) / 1000))
 
   async function run(action: AdminAction) {
-    setBusy(true)
+    const slow = action.action === 'maintenance'
+    if (slow) setBusy(true)
+    setError('')
     const failed = await act(action)
-    setBusy(false)
-    setError(failed ? (ERRORS[failed] ?? "Couldn't save. Try again.") : '')
+    if (slow) setBusy(false)
+    if (failed) setError(ERRORS[failed] ?? "Couldn't save. Try again.")
     return !failed
   }
   async function add(value: string) {
-    if (await run({ action: 'allow', email: value })) setTyped('')
+    setTyped('')
+    if (!(await run({ action: 'allow', email: value }))) setTyped((now) => now || value)
   }
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -77,7 +78,6 @@ export function Maintenance({ data, email, act }: Props) {
               <LineIcon name={on ? 'lock' : 'check'} size={28} />
             </span>
             <div>
-              <span className="adm-caps">Current state</span>
               <p className="adm-state-text" role="status">
                 {on ? 'Maintenance is on' : 'The site is live'}
               </p>
@@ -86,7 +86,7 @@ export function Maintenance({ data, email, act }: Props) {
           </div>
           <fieldset>
             <legend>
-              Expected back <span className="adm-chip">optional</span>
+              Expected back <span>optional</span>
             </legend>
             <div className="adm-pair">
               <input
@@ -147,109 +147,84 @@ export function Maintenance({ data, email, act }: Props) {
           )}
         </section>
 
-        <div className="adm-stack">
-          <section className="adm-card">
-            <div className="adm-head">
-              <h2>Allowed people</h2>
-              <span className="adm-muted adm-small">
-                {people} {people === 1 ? 'person' : 'people'} · you included
-              </span>
-            </div>
-            <p className="adm-muted adm-small">
-              They can keep using the site during maintenance. They sign in with Google.
-            </p>
-            <form className="adm-add" onSubmit={submit}>
-              <input
-                className="adm-input"
-                aria-label="Email to allow, or search registered users"
-                placeholder="Type an email or search users"
-                autoComplete="off"
-                value={typed}
-                onChange={(e) => {
-                  setTyped(e.target.value)
-                  setError('')
-                }}
-              />
-              <button
-                type="submit"
-                className="adm-btn adm-btn--quiet"
-                disabled={busy || !/^\S+@\S+\.\S+$/.test(needle)}
-              >
-                Add
-              </button>
-            </form>
-            {needle.length >= 2 && !error && (
-              <ul className="adm-list adm-suggest">
-                <li className="adm-suggest-title">Registered users</li>
-                {suggestions.map((s) => (
-                  <li key={s}>
-                    <button type="button" disabled={data.allowed.includes(s)} onClick={() => void add(s)}>
-                      <Initial email={s} />
-                      <span>{s}</span>
-                      <span>{data.allowed.includes(s) ? 'Added' : 'Add'}</span>
-                    </button>
-                  </li>
-                ))}
-                {!suggestions.length && (
-                  <li className="adm-empty">No registered user found. Type the full email to add it.</li>
-                )}
-              </ul>
-            )}
-            <ul className="adm-list">
-              <li className="adm-owner">
-                <Initial email={email} />
-                <div>
-                  <b>{email}</b>
-                  <span className="adm-muted adm-small">Admin · always allowed</span>
-                </div>
-                <span className="adm-locked" title="The admin can't be removed">
-                  <LineIcon name="lock" size={16} />
-                </span>
-              </li>
-              {data.allowed.map((a) => (
-                <li key={a}>
-                  <Initial email={a} />
-                  <div>
-                    <b>{a}</b>
-                    <span className="adm-muted adm-small">{registered.has(a) ? 'Registered' : 'Added by email'}</span>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${a}`}
-                    disabled={busy}
-                    onClick={() => void run({ action: 'disallow', email: a })}
-                  >
-                    <LineIcon name="close" />
-                  </button>
-                </li>
-              ))}
-              {!data.allowed.length && (
-                <li className="adm-empty">Nobody else yet. Add testers who should keep access.</li>
-              )}
-            </ul>
-          </section>
-
-          <section className="adm-card">
-            <h3 className="adm-caps">What visitors will see</h3>
-            <div className="adm-preview">
-              <BrandMark className="adm-preview-mark" />
-              <b>{en.maintenance.title}</b>
-              <p>{text || en.maintenance.text}</p>
-              {chosen !== null && left > 0 ? (
-                <div className="adm-count">
-                  <span>{Math.floor(left / 3600)}h</span>
-                  <span>{Math.floor((left % 3600) / 60)}m</span>
-                  <span>until {formatUntil(chosen)}</span>
-                </div>
-              ) : (
-                <span className="adm-count">
-                  <span>{en.maintenance.soon}</span>
-                </span>
-              )}
-            </div>
-          </section>
+        <div className="adm-seen">
+          <h2>What visitors will see</h2>
+          <VisitorPreview until={chosen} message={text} />
         </div>
       </div>
+
+      <section className="adm-card adm-allowed">
+        <div className="adm-head">
+          <div>
+            <h2>Allowed people</h2>
+            <p className="adm-muted adm-small">
+              They keep using the site during maintenance. {people} {people === 1 ? 'person' : 'people'}, you included.
+            </p>
+          </div>
+          <form className="adm-add" onSubmit={submit}>
+            <input
+              className="adm-input"
+              aria-label="Email to allow, or search registered users"
+              placeholder="Type an email or search users"
+              autoComplete="off"
+              value={typed}
+              onChange={(e) => {
+                setTyped(e.target.value)
+                setError('')
+              }}
+            />
+            <button type="submit" className="adm-btn adm-btn--quiet" disabled={!/^\S+@\S+\.\S+$/.test(needle)}>
+              Add
+            </button>
+          </form>
+        </div>
+        {needle.length >= 2 && !error && (
+          <ul className="adm-list adm-suggest">
+            <li className="adm-suggest-title">Registered users</li>
+            {suggestions.map((s) => (
+              <li key={s}>
+                <button type="button" disabled={data.allowed.includes(s)} onClick={() => void add(s)}>
+                  <Initial email={s} />
+                  <span>{s}</span>
+                  <span>{data.allowed.includes(s) ? 'Added' : 'Add'}</span>
+                </button>
+              </li>
+            ))}
+            {!suggestions.length && (
+              <li className="adm-empty">No registered user found. Type the full email to add it.</li>
+            )}
+          </ul>
+        )}
+        <ul className="adm-list">
+          <li className="adm-owner">
+            <Initial email={email} />
+            <div>
+              <b>{email}</b>
+              <span className="adm-muted adm-small">Admin · always allowed</span>
+            </div>
+            <span className="adm-locked" title="The admin can't be removed">
+              <LineIcon name="lock" size={16} />
+            </span>
+          </li>
+          {data.allowed.map((a) => (
+            <li key={a}>
+              <Initial email={a} />
+              <div>
+                <b>{a}</b>
+                <span className="adm-muted adm-small">{registered.has(a) ? 'Registered' : 'Added by email'}</span>
+              </div>
+              <button
+                type="button"
+                aria-label={`Remove ${a}`}
+                onClick={() => void run({ action: 'disallow', email: a })}
+              >
+                <LineIcon name="close" />
+              </button>
+            </li>
+          ))}
+          {!data.allowed.length && <li className="adm-empty">Nobody else yet. Add testers who should keep access.</li>}
+        </ul>
+      </section>
 
       <dialog ref={dialog} className="adm-dialog" aria-labelledby="adm-confirm">
         <h2 id="adm-confirm">Close the site now?</h2>

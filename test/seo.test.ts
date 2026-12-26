@@ -15,7 +15,7 @@ test('har ochiq sahifa o‘z sarlavhasi, tili va canonical bilan', () => {
     site,
   )
   assert.ok(page.includes(`<title>${en.ui.seo.home[0]}</title>`))
-  assert.ok(page.includes('<html lang="en">'))
+  assert.ok(page.includes('<html lang="en" '))
   assert.ok(page.includes(`<link rel="canonical" href="${site}/en" />`))
   assert.ok(page.includes(`hreflang="x-default" href="${site}/"`))
   assert.ok(!page.includes('partiyalaringizni'), 'o‘zbekcha matn qolmasin')
@@ -63,5 +63,17 @@ test('ilovaning har bir bo‘limi Vercel rewrite’larida bor', () => {
       covered.some((r) => r.test(url)),
       url,
     )
+  }
+})
+
+test('brauzer sahifani tarjima qilmaydi: tarjimon DOM ni o‘zgartirsa React qulaydi', () => {
+  for (const path of ['/', '/en', '/ru']) {
+    const page = pageHtml(
+      html,
+      PAGES.find((p) => p.path === path)!,
+      site,
+    )
+    assert.match(page, /<html lang="(uz|en|ru)" translate="no">/)
+    assert.ok(page.includes('<meta name="google" content="notranslate" />'))
   }
 })

@@ -15,7 +15,6 @@ import { useT } from '../../i18n/index.tsx'
 import { SYNCED_EVENT } from '../../lib/sync.ts'
 import { DoneView, EmptyView, LoadingView } from './TrainStates.tsx'
 import { PuzzleView } from './PuzzleView.tsx'
-import { SetCard } from './SetCard.tsx'
 import './Train.css'
 
 export function Train() {
@@ -28,7 +27,6 @@ export function Train() {
   const [results, setResults] = useState<Results>(new Map())
   const [redo, setRedo] = useState<ReadonlySet<string> | null>(null)
   const [index, setIndex] = useState(0)
-  const [movedId, setMovedId] = useState<string | null>(null)
   const queue = useMemo(() => {
     if (state.status !== 'ready') return []
     if (redo) return state.puzzles.filter((p) => redo.has(p.id)).sort((a, b) => b.loss - a.loss)
@@ -49,7 +47,6 @@ export function Train() {
     setRedo(nextRedo)
     setResults(new Map())
     setIndex(0)
-    setMovedId(null)
   }
   const restart = () => {
     const empty = new Set<string>()
@@ -76,7 +73,6 @@ export function Train() {
   const puzzle = queue[index]
   const check = useMoveCheck(!!puzzle)
   const counts = tally(queue, results)
-  const done = index + (puzzle && movedId === puzzle.id ? 1 : 0)
 
   return (
     <div className="page">
@@ -87,15 +83,19 @@ export function Train() {
             <Link to="/train" className="ed-btn ed-btn--secondary pr-close" aria-label={t.close}>
               <Icon name="close" size={18} width={2.4} />
             </Link>
-            <div
-              className="pr-bar"
-              role="progressbar"
-              aria-label={t.progress(index + 1, queue.length)}
-              aria-valuemin={0}
-              aria-valuemax={queue.length}
-              aria-valuenow={done}
-            >
-              <i style={{ width: `${(done / queue.length) * 100}%` }} />
+            <div className="pr-bar" role="group" aria-label={t.progress(index + 1, queue.length)}>
+              {queue.map((p, i) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`${results.get(p.id) ?? 'todo'}${i === index ? ' now' : ''}`}
+                  aria-label={t.dotTip(i + 1)}
+                  aria-current={i === index ? 'step' : undefined}
+                  onClick={() => setIndex(i)}
+                >
+                  <i />
+                </button>
+              ))}
             </div>
             <b className="num">
               {index + 1} / {queue.length}
@@ -133,30 +133,21 @@ export function Train() {
           />
         )}
         {puzzle && (
-          <>
-            <PuzzleView
-              key={puzzle.id}
-              puzzle={puzzle}
-              onMoved={() => setMovedId(puzzle.id)}
-              onSolved={markSolved}
-              onRevealed={(id) => note(id, 'revealed')}
-              onSkip={() => {
-                note(puzzle.id, 'skipped')
-                setIndex((i) => i + 1)
-              }}
-              onNext={() => setIndex((i) => i + 1)}
-              check={check}
-            />
-            <div className="pr-counts num">
-              <span className="ok">{t.solved(counts.solved)}</span>
-              <span className="shown">{t.shown(counts.revealed)}</span>
-              <span>{t.left(queue.length - counts.solved - counts.revealed - counts.skipped)}</span>
-            </div>
-            <SetCard queue={queue} results={results} current={index} onJump={setIndex} />
-          </>
+          <PuzzleView
+            key={puzzle.id}
+            puzzle={puzzle}
+            onSolved={markSolved}
+            onRevealed={(id) => note(id, 'revealed')}
+            onSkip={() => {
+              note(puzzle.id, 'skipped')
+              setIndex((i) => i + 1)
+            }}
+            onNext={() => setIndex((i) => i + 1)}
+            check={check}
+          />
         )}
       </main>
-      <Footer />
+      {!puzzle && <Footer />}
     </div>
   )
 }

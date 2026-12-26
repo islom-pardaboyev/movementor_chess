@@ -1,20 +1,18 @@
 import './admin.css'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { Icon } from '../../components/Icons.tsx'
-import { Initial, LineIcon } from '../../components/LineIcon.tsx'
+import { LineIcon } from '../../components/LineIcon.tsx'
 import { Loader } from '../../components/Loader.tsx'
 import { useAdmin } from '../../features/admin/useAdmin.ts'
-import { ModeToggle } from '../../features/appearance/ModeToggle.tsx'
 import { NotFound } from '../NotFound.tsx'
 import { AdminLogin } from './AdminLogin.tsx'
-import { Brand } from './Brand.tsx'
 import { Chesscom } from './Chesscom.tsx'
 import { Dashboard } from './Dashboard.tsx'
 import { Drills } from './Drills.tsx'
 import { Feedback } from './Feedback.tsx'
 import { Maintenance } from './Maintenance.tsx'
 import { News } from './News.tsx'
+import { Rail } from './Rail.tsx'
 import { formatUntil } from './format.ts'
 
 export function Admin() {
@@ -52,71 +50,17 @@ export function Admin() {
 
   const { data } = admin
   const fresh = newCount ?? data.feedbackNew
-  const current = (on: boolean) => (on ? 'page' : undefined)
   return (
     <div className="adm adm-shell">
-      <header className="adm-side">
-        <Brand />
-        <nav className="adm-nav" aria-label="Admin sections">
-          <Link to="/admin" aria-current={current(!(onMaintenance || onChesscom || onFeedback || onDrills || onNews))}>
-            <LineIcon name="chart" size={18} />
-            Statistics
-          </Link>
-          <Link to="/admin/chesscom" aria-current={current(onChesscom)}>
-            <LineIcon name="users" size={18} />
-            Chess.com
-          </Link>
-          <Link to="/admin/maintenance" aria-current={current(onMaintenance)}>
-            <LineIcon name="wrench" size={18} />
-            Maintenance
-            <i
-              className={`adm-dot ${data.site.on ? 'warn' : 'ok'}`}
-              role="img"
-              aria-label={data.site.on ? 'Site is closed' : 'Site is live'}
-            />
-          </Link>
-          <Link to="/admin/feedback" aria-current={current(onFeedback)}>
-            <Icon name="mail" size={18} width={2} />
-            Feedback
-            {fresh > 0 && <span className="adm-tabcount">{fresh}</span>}
-          </Link>
-          <Link to="/admin/drills" aria-current={current(onDrills)}>
-            <Icon name="target" size={18} width={2} />
-            Drills
-          </Link>
-          <Link to="/admin/news" aria-current={current(onNews)}>
-            <Icon name="bell" size={18} width={2} />
-            News
-          </Link>
-        </nav>
-        <div className="adm-tools">
-          <span className="adm-upd">
-            <i aria-hidden="true" />
-            Updated {new Intl.DateTimeFormat('en-GB', { timeStyle: 'short' }).format(admin.updatedAt)}
-          </span>
-          <ModeToggle className="adm-icon mode-btn" toLight="Light theme" toDark="Dark theme" />
-          <button
-            type="button"
-            className="adm-icon"
-            aria-label="Reload"
-            disabled={admin.reloading}
-            onClick={admin.reload}
-          >
-            <LineIcon name={admin.reloading ? 'spinner' : 'refresh'} size={20} />
-          </button>
-          <span className="adm-who" title={admin.email}>
-            <Initial email={admin.email} />
-            <button
-              type="button"
-              className="adm-icon adm-icon--flat"
-              aria-label="Log out"
-              onClick={() => void admin.logOut()}
-            >
-              <LineIcon name="logout" size={18} />
-            </button>
-          </span>
-        </div>
-      </header>
+      <Rail
+        fresh={fresh}
+        closed={data.site.on}
+        updatedAt={admin.updatedAt}
+        email={admin.email}
+        reloading={admin.reloading}
+        onReload={admin.reload}
+        onLogOut={() => void admin.logOut()}
+      />
       <div className="adm-body">
         {data.site.on && (
           <div className="adm-banner" role="status">
@@ -156,7 +100,14 @@ export function Admin() {
           ) : onNews ? (
             <News version={admin.updatedAt} />
           ) : (
-            <Dashboard data={data} email={admin.email} />
+            <Dashboard
+              data={data}
+              email={admin.email}
+              updatedAt={admin.updatedAt}
+              reloading={admin.reloading}
+              onReload={admin.reload}
+              version={admin.updatedAt}
+            />
           )}
         </main>
       </div>

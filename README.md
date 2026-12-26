@@ -36,7 +36,14 @@ There are 11 move marks, each with its meaning written next to it:
 
 ![The 11 move marks](docs/screenshots/marks.png)
 
-Also on the site: drills and endgames, a daily streak, favourite games, light and dark themes, and three languages (Uzbek, English, Russian).
+Also on the site:
+
+- Drills, endgames and an analysis board where you move both sides.
+- Wrapped: your chess year as a story you can share, open from 20 to 31 December.
+- A daily streak and favourite games.
+- Keyboard shortcuts you can change.
+- Board and piece sets, light and dark themes.
+- Three languages: Uzbek, English and Russian.
 
 ## How it differs
 

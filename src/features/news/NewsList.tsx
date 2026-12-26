@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { imageUrl } from '../../../shared/news/rules.ts'
 import type { NewsItem } from '../../../shared/news/types.ts'
 import { useT } from '../../i18n/index.tsx'
-import { NewsLink } from './NewsLink.tsx'
+import { NewsArticle } from './NewsArticle.tsx'
 import './news.css'
 
 interface Props {
@@ -29,20 +29,21 @@ function Loaded({ items, seenAt, onSeen }: { items: NewsItem[]; seenAt: number; 
   useEffect(onSeen, [items, onSeen])
 
   if (!items.length) return <div className="news-empty">{M.empty}</div>
-  const day = new Intl.DateTimeFormat(lang, { day: '2-digit', month: '2-digit', year: 'numeric' })
   return (
     <div className="news-list">
       {items.map((i) => (
-        <article key={i.id} className="news-item">
-          <div className="news-meta">
-            <time dateTime={new Date(i.at).toISOString()}>{day.format(i.at)}</time>
-            {i.at > since && <span className="news-new">{M.isNew}</span>}
-          </div>
-          <h2 className="h">{i.title[lang]}</h2>
-          {i.image && <img className="news-img" src={imageUrl(i.image)} alt="" loading="lazy" />}
-          <p>{i.text[lang]}</p>
-          {i.link && <NewsLink to={i.link} label={M.open} />}
-        </article>
+        <NewsArticle
+          key={i.id}
+          at={i.at}
+          lang={lang}
+          title={i.title[lang]}
+          text={i.text[lang]}
+          image={i.image ? imageUrl(i.image) : null}
+          link={i.link}
+          important={i.important}
+          fresh={i.at > since}
+          labels={M}
+        />
       ))}
     </div>
   )

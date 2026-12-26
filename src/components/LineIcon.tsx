@@ -1,4 +1,5 @@
 const PATHS = {
+  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
   lock: 'M5 11h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4',
   eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   eyeOff: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM3 3l18 18',
@@ -47,10 +48,7 @@ export function LineIcon({ name, size = 18 }: { name: keyof typeof PATHS; size?:
 }
 
 export const Initial = ({ email, className = '' }: { email: string; className?: string }) => (
-  <span className={`ini ${className}`} style={{ background: avatarColor(email) }} aria-hidden="true">
+  <span className={`ini ${className}`} aria-hidden="true">
     {(email[0] ?? '?').toUpperCase()}
   </span>
 )
-
-const COLORS = ['#4a7c3f', '#5b7fa6', '#8a6f64', '#7a67a8', '#5f9aa0', '#a8744a', '#a0597a']
-const avatarColor = (email: string) => COLORS[[...email].reduce((h, c) => h + c.charCodeAt(0), 0) % COLORS.length]

@@ -7,7 +7,10 @@ import { LineIcon } from '../../components/LineIcon.tsx'
 import { useT } from '../../i18n/index.tsx'
 import { SystemPage } from './SystemPage.tsx'
 
-const SCENE = { fen: 'r1b1kb1r/p1pp1ppp/8/8/8/8/PP1PP1PP/R1BQ1BNR' }
+const SCENE = {
+  fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',
+  drops: ['b8', 'd8', 'g8', 'b7', 'e7', 'c2', 'f2', 'b1', 'e1'],
+}
 const two = (n: number) => String(n).padStart(2, '0')
 
 function useSecondsLeft(until: number | null) {
@@ -55,7 +58,9 @@ export function MaintenancePage({
             {T.nav.signOut}
           </button>
         ) : (
-          <Link to="/auth">{M.signIn}</Link>
+          <Link to="/auth" className="ed-btn ed-btn--secondary ed-btn--sm">
+            {M.signIn}
+          </Link>
         )
       }
       scene={SCENE}

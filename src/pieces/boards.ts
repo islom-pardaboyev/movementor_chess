@@ -32,6 +32,10 @@ const DOTS = range(36)
   .join('')
 
 export const BOARDS: Record<string, BoardColors> = {
+  lojuvard: {
+    ...board('#ECEAE2', '#5D74AD', '#F4D98A', '#CFA344'),
+    onLight: '#44588C',
+  },
   etyud: board('#ECE9F5', '#7D6BB0', '#F3DC8C', '#C7A95C'),
   grafit: {
     ...board('#DCDFE4', '#7E8894', '#B9CCE6', '#7DA0CC'),
@@ -61,7 +65,6 @@ export const BOARDS: Record<string, BoardColors> = {
   siyoh: {
     ...board('#E8E4F2', '#8475AE', '#CDBBFA', '#9D86E0'),
     onLight: '#66578F',
-    art: art("<path d='M0,60H60V0Z' fill='#7C6DA6'/>"),
   },
   gazeta: {
     ...board('#FFFFFF', '#D9DBDF', '#CCD9EE', '#A9C0E2'),

@@ -1,3 +1,4 @@
+import { useFeedback } from '../../features/feedback/context.ts'
 import { Chess } from 'chess.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -8,11 +9,11 @@ import { phaseAccuracy } from '../../analysis/phases.ts'
 import { offerOf, sacrificeOf } from '../../analysis/sacrifice.ts'
 import type { GameInfo, PositionEval, Quality, Tone } from '../../analysis/types.ts'
 import { useLiveEval } from '../../analysis/useLiveEval.ts'
-import { formatEval, lineWin } from '../../analysis/winpct.ts'
+import { formatEval, lineWin, winsOf } from '../../analysis/winpct.ts'
 import { Board } from '../../components/Board.tsx'
 import { GameEnd } from '../../components/GameEnd.tsx'
 import { EnginePanel } from '../../components/EnginePanel.tsx'
-import { EvalGraph } from '../../components/EvalGraph.tsx'
+import { Ribbon } from '../../components/Ribbon.tsx'
 import { Header } from '../../components/Header.tsx'
 import { Icon } from '../../components/Icons.tsx'
 import { ThemePanel } from '../../components/ThemePanel.tsx'
@@ -49,6 +50,7 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
   const u = T.ui.review
   const nav = useNavigate()
   const theme = useTheme()
+  const feedback = useFeedback()
   const opts = useBoardOptions()
   const [tab, setTab] = useState<Tab>('moves')
   const [themeOpen, setThemeOpen] = useState(false)
@@ -73,9 +75,8 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
     select: selectRaw,
     show,
   } = useVariant(parsed, evals, rows, used)
-  const { goTo, stepBy, playMoves, select, replay } = useAutoPlay({ go, step, tryMove, select: selectRaw })
+  const { goTo, stepBy, playMoves, select, replay, playing } = useAutoPlay({ go, step, tryMove, select: selectRaw })
   const [ideasOn, setIdeasOn] = useState(false)
-  useReviewKeys(max, branch, stepBy, goTo)
   const wName = id === 'sample' ? t.white : game.white
   const bName = id === 'sample' ? t.black : game.black
   const flipped = !!game.me && game.black.toLowerCase() === game.me.toLowerCase()
@@ -123,6 +124,29 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
   const punishSans = sanList(fen, punishPv)
   const whitePct = lineWin(shownEval?.lines[0])
   const evalText = mate ? (winner === 'w' ? '1-0' : '0-1') : formatEval(shownEval?.lines[0])
+  const myColor =
+    game.me && game.black.toLowerCase() === game.me.toLowerCase()
+      ? 'b'
+      : game.me && game.white.toLowerCase() === game.me.toLowerCase()
+        ? 'w'
+        : null
+  const slips = rows.filter(
+    (r) => (!myColor || r.color === myColor) && ['mistake', 'miss', 'blunder'].includes(r.quality),
+  )
+  const nextSlip = slips.find((r) => r.ply > (branch ? branch.from : ply)) ?? slips[0]
+  const toNext = nextSlip ? () => goTo(nextSlip.ply) : undefined
+  const onBest =
+    row && !isGood(row.quality) && bestPv[0] && bestPv[0] !== row.uci
+      ? () => replay(show(at - 1, bestPv.slice(0, 5)))
+      : undefined
+  const togglePlay = () => {
+    if (playing) return replay(0)
+    if (branch) return
+    const from = ply >= max ? 0 : ply
+    goTo(from)
+    replay(max - from)
+  }
+  useReviewKeys(max, branch, stepBy, goTo, { n: toNext, e: onBest })
   const nextPv = branch ? (cur?.lines[0]?.pv.slice(0, 6) ?? []) : []
   const metaBits = [
     id === 'sample' ? t.sampleOpening : (openingName(parsed.fens) ?? game.opening),
@@ -163,6 +187,7 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
       profile={profiles[c === 'w' ? wName : bName]}
       rating={c === 'w' ? game.whiteRating : game.blackRating}
       accuracy={summary.accuracy[c]}
+      mine={myColor ? c === myColor : c === 'w'}
       best={(summary.accuracy[c] ?? 0) >= (summary.accuracy[c === 'w' ? 'b' : 'w'] ?? 0)}
     />
   )
@@ -237,15 +262,6 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
             </div>
           </div>
           {player(flipped ? 'b' : 'w')}
-          <NavButtons
-            atStart={at === 0}
-            atEnd={branch ? branch.at >= branch.moves.length : ply >= max}
-            atLast={!branch && ply >= max}
-            onFirst={() => goTo(0)}
-            onPrev={() => stepBy(-1)}
-            onNext={() => stepBy(1)}
-            onLast={() => goTo(max)}
-          />
         </section>
 
         <aside className="rv-side rise d1">
@@ -254,10 +270,23 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
               <Icon name="back" size={16} width={2.6} />
               {t.back.replace(/^←\s*/, '')}
             </Link>
-            <button type="button" className="ed-btn ed-btn--secondary ed-btn--sm" onClick={() => setThemeOpen(true)}>
-              <Icon name="grid" size={16} />
-              {T.theme.button}
-            </button>
+            <span className="rv-tools">
+              {feedback.canSend && (
+                <button
+                  type="button"
+                  className="ed-btn ed-btn--secondary ed-btn--sm rv-flag"
+                  onClick={feedback.open}
+                  aria-label={u.disagree}
+                  title={u.disagree}
+                >
+                  <Icon name="flag" size={18} />
+                </button>
+              )}
+              <button type="button" className="ed-btn ed-btn--secondary ed-btn--sm" onClick={() => setThemeOpen(true)}>
+                <Icon name="grid" size={16} />
+                {T.theme.button}
+              </button>
+            </span>
           </div>
 
           <CoachCard
@@ -291,33 +320,12 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
             onIdeas={() => setIdeasOn(!ideasOn)}
             onIdea={(uci) => playMoves(uci)}
             onWhy={row && whyPv.length ? () => replay(show(at, whyPv)) : undefined}
-            onBest={
-              row && !isGood(row.quality) && bestPv[0] && bestPv[0] !== row.uci
-                ? () => replay(show(at - 1, bestPv.slice(0, 5)))
-                : undefined
-            }
+            onBest={onBest}
+            onNext={toNext}
+            onFind={bad && !branch ? () => goTo(at - 1) : undefined}
             tones={tones}
             bad={bad}
           />
-
-          {branch ? (
-            <VariantPanel
-              branch={branch}
-              moves={parsed.moves}
-              fen={fen}
-              nextPv={nextPv}
-              thinking={thinking}
-              onSelect={select}
-              onExit={() => goTo(branch.from)}
-              onPlay={(ucis) => playMoves(...ucis)}
-            />
-          ) : (
-            <p className="rv-hint muted">{u.tryHint}</p>
-          )}
-
-          <div className="rv-graph">
-            <EvalGraph evals={evals} rows={rows} ply={ply} total={total} onSelect={goTo} label={u.graph} />
-          </div>
 
           <Seg className="rv-tabs">
             {(['moves', 'engine', 'summary'] as const).map((k) => (
@@ -334,7 +342,24 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
           </Seg>
 
           <div className="rv-pane">
-            {tab === 'moves' && <MoveList moves={parsed.moves} rows={rows} ply={branch ? null : ply} go={goTo} />}
+            {branch && (
+              <VariantPanel
+                branch={branch}
+                moves={parsed.moves}
+                fen={fen}
+                nextPv={nextPv}
+                thinking={thinking}
+                onSelect={select}
+                onExit={() => goTo(branch.from)}
+                onPlay={(ucis) => playMoves(...ucis)}
+              />
+            )}
+            {tab === 'moves' && !branch && (
+              <>
+                <p className="rv-hint muted">{u.tryHint}</p>
+                <MoveList moves={parsed.moves} rows={rows} ply={ply} go={goTo} />
+              </>
+            )}
             {tab === 'engine' && (
               <EnginePanel
                 fen={fen}
@@ -360,6 +385,31 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
               />
             )}
           </div>
+
+          <section className="card rv-deck" aria-label={u.nav}>
+            <div className="rv-graph">
+              <Ribbon
+                wins={winsOf(evals, total)}
+                rows={rows}
+                ply={ply}
+                total={total}
+                onSelect={goTo}
+                label={u.graph}
+                height={64}
+              />
+            </div>
+            <NavButtons
+              atStart={at === 0}
+              atEnd={branch ? branch.at >= branch.moves.length : ply >= max}
+              atLast={!branch && ply >= max}
+              playing={playing}
+              onPlay={togglePlay}
+              onFirst={() => goTo(0)}
+              onPrev={() => stepBy(-1)}
+              onNext={() => stepBy(1)}
+              onLast={() => goTo(max)}
+            />
+          </section>
         </aside>
       </main>
       {themeOpen && <ThemePanel onClose={() => setThemeOpen(false)} />}

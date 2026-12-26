@@ -1,13 +1,15 @@
+import { useEffect, useRef } from 'react'
 import type { Move } from 'chess.js'
 import { summarize } from '../../analysis/classify.ts'
 import type { MoveRow, PositionEval } from '../../analysis/types.ts'
-import { formatEval, lineWin } from '../../analysis/winpct.ts'
-import { Board } from '../../components/Board.tsx'
+import { winsOf } from '../../analysis/winpct.ts'
 import { Icon } from '../../components/Icons.tsx'
+import { KnightTour } from '../../components/Loader.tsx'
+import { MoveIcon } from '../../components/MoveIcon.tsx'
+import { Ribbon } from '../../components/Ribbon.tsx'
 import { useT } from '../../i18n/index.tsx'
 import { MODELS } from '../../lib/settings.ts'
 import type { Prefs } from '../../lib/types.ts'
-import { useTheme } from '../../lib/theme.ts'
 import { formatEta } from './format.ts'
 
 interface Props {
@@ -15,7 +17,6 @@ interface Props {
   chosen: Prefs
   eta: number
   moves: Move[]
-  fens: string[]
   rows: MoveRow[]
   evals: (PositionEval | undefined)[]
   count: number
@@ -29,14 +30,16 @@ interface Props {
 export function RunView(p: Props) {
   const { t: T } = useT()
   const t = T.ui.setup
-  const theme = useTheme()
   const { chosen, moves, rows } = p
   const total = moves.length
   const at = rows.length
-  const move = at > 0 ? moves[at - 1] : undefined
-  const line = p.evals[at]?.lines[0]
-  const white = lineWin(line)
-  const flipped = p.side === 'b'
+  const list = useRef<HTMLOListElement>(null)
+
+  useEffect(() => {
+    const box = list.current
+    const tile = box?.children[at] as HTMLElement | undefined
+    if (box && tile) box.scrollTop = tile.offsetTop - (box.clientHeight - tile.offsetHeight) / 2
+  }, [at])
   const done = p.count / (total + 1)
 
   const s = summarize(rows)
@@ -51,81 +54,79 @@ export function RunView(p: Props) {
     .join(' · ')
   const sum = (q: 'blunder' | 'mistake') => sides.reduce((n, c) => n + s.counts[c][q], 0)
 
+  const brilliant = rows.find((r) => r.quality === 'brilliant' && (!p.side || r.color === p.side))
+
   return (
     <div className="su-run">
-      <div className="su-stage">
-        <div className="su-eval" role="img" aria-label={`${T.review.eval}: ${formatEval(line)}`}>
-          <i style={{ height: `${white}%`, [flipped ? 'top' : 'bottom']: 0 }} />
-        </div>
-        <div className="su-board">
-          <Board
-            fen={p.fens[at]!}
-            last={move ? [move.from, move.to] : null}
-            quality={rows[at - 1]?.quality ?? null}
-            flipped={flipped}
-            theme={theme}
-            label={t.boardNow}
-          />
+      <div className="su-status">
+        {!p.done && (
+          <div className="su-loader">
+            <KnightTour />
+          </div>
+        )}
+        <div role="status">
+          <h1>{p.done ? t.ready : t.runTitle}</h1>
+          <p className="su-count num">
+            {p.done
+              ? t.summary(acc, sum('blunder'), sum('mistake'))
+              : !p.ready
+                ? t.loadingSize(chosen.model === 'full' ? 'Full' : 'Lite', MODELS[chosen.model].mb)
+                : `${t.seen(at, total)}${p.count > 0 ? ` · ${t.left(formatEta(p.eta * (1 - done)))}` : ''}`}
+          </p>
         </div>
       </div>
 
-      {p.done ? (
-        <div className="su-status">
-          <div role="status">
-            <h1>{t.ready}</h1>
-            <p className="su-count num">{t.summary(acc, sum('blunder'), sum('mistake'))}</p>
-          </div>
-          <div className="su-actions">
-            <button type="button" className="ed-btn ed-btn--primary ed-btn--lg" onClick={p.onView} autoFocus>
-              {t.view}
-            </button>
-            <button type="button" className="ed-btn ed-btn--secondary" onClick={p.onCancel}>
-              {t.change}
-            </button>
-          </div>
+      <div
+        className="su-wave"
+        role="progressbar"
+        aria-label={t.progress}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round((p.done ? 1 : done) * 100)}
+      >
+        <div style={{ clipPath: `inset(0 ${(1 - (p.done ? 1 : total ? at / total : 0)) * 100}% 0 0 round 14px)` }}>
+          <Ribbon wins={winsOf(p.evals, total)} total={total} height={96} label={T.ui.review.graph} />
         </div>
-      ) : (
-        <div className="su-status">
-          <div role="status">
-            <h1>{t.runTitle}</h1>
-            <p className="su-count num">
-              {t.seen(at, total)}
-              {p.count > 0 && ` · ${t.left(formatEta(p.eta * (1 - done)))}`}
-            </p>
-          </div>
-          <div
-            className="su-progress"
-            role="progressbar"
-            aria-label={t.progress}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(done * 100)}
-          >
-            <i style={{ width: `${done * 100}%` }} />
-          </div>
-          <ul className="su-steps">
-            <li className={p.ready ? 'done' : 'now'}>
-              <span aria-hidden="true">{p.ready && <Icon name="check" size={18} width={3} />}</span>
-              {p.ready
-                ? t.engineReady
-                : t.loadingSize(chosen.model === 'full' ? 'Full' : 'Lite', MODELS[chosen.model].mb)}
+      </div>
+
+      <ol ref={list} className="su-tiles" aria-label={T.ui.setup.progress}>
+        {moves.map((m, i) => {
+          const q = rows[i]?.quality
+          return (
+            <li key={i} className={q ? 'on' : i === at && !p.done ? 'now' : undefined}>
+              {q && <MoveIcon q={q} size={24} />}
+              <span className="num">{m.san}</span>
             </li>
-            <li className={p.ready ? 'now' : ''}>
-              <span aria-hidden="true" />
-              {t.evaluating}
-            </li>
-          </ul>
-          <p className="su-stay">
-            <Icon name="info" size={20} width={2} />
-            {t.stay}
-          </p>
-          <div className="su-actions">
-            <button type="button" className="ed-btn ed-btn--secondary" onClick={p.onCancel}>
-              {t.cancel}
-            </button>
-          </div>
+          )
+        })}
+      </ol>
+
+      {!p.done && (
+        <p className="su-stay">
+          <Icon name="info" size={20} width={2} />
+          {t.stay}
+        </p>
+      )}
+      {p.done && brilliant && (
+        <div className="card su-best">
+          <MoveIcon q="brilliant" size={40} />
+          <b>
+            {Math.ceil(brilliant.ply / 2)}
+            {brilliant.color === 'w' ? '. ' : '… '}
+            {brilliant.san} · {T.review.qualities.brilliant}
+          </b>
         </div>
       )}
+      <div className="su-actions">
+        {p.done && (
+          <button type="button" className="ed-btn ed-btn--primary" onClick={p.onView} autoFocus>
+            {t.view}
+          </button>
+        )}
+        <button type="button" className="ed-btn ed-btn--secondary" onClick={p.onCancel}>
+          {p.done ? t.change : t.cancel}
+        </button>
+      </div>
     </div>
   )
 }

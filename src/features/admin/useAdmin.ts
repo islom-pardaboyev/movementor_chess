@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AccessState } from '../../../shared/admin/types.ts'
 import { useAuth } from '../../lib/auth-context.tsx'
+import { serial } from '../../lib/serial.ts'
 import { call } from './call.ts'
+import { allowedChange, type Change } from './optimistic.ts'
 import type { AdminData, AdminError, AdminState, LoginError } from './types.ts'
 
 export function useAdmin(): AdminState {
@@ -68,21 +70,39 @@ export function useAdmin(): AdminState {
     setState({ status: 'login', data: null, updatedAt: 0 })
   }, [user])
 
+  const { data } = state
+  const [queue] = useState(serial)
   const act = useCallback<AdminState['act']>(
     async (action) => {
       if (!user) return 'unauthorized'
+      const change = allowedChange(data?.allowed ?? [], action, user.email ?? '')
+      const edit = (f: Change<string>['apply']) =>
+        setState((s) => ({ ...s, data: s.data && { ...s.data, allowed: f(s.data.allowed) } }))
+      if (change) edit(change.apply)
+      const fail = (error: AdminError) => {
+        if (change) edit(change.undo)
+        return error
+      }
       try {
-        const res = await call(user, '/api/admin', 'POST', action)
+        const res = await queue(() => call(user, '/api/admin', 'POST', action))
         if (res.status === 401) setState({ status: 'login', data: null, updatedAt: 0 })
         const body = (await res.json()) as AccessState & { error?: AdminError }
-        if (!res.ok) return body.error ?? 'server'
-        setState((s) => ({ ...s, data: s.data && { ...s.data, site: body.site, allowed: body.allowed } }))
+        if (!res.ok) return fail(body.error ?? 'server')
+        if (!change)
+          setState((s) => ({
+            ...s,
+            data: s.data && {
+              ...s.data,
+              site: body.site,
+              ...(action.action !== 'maintenance' && { allowed: body.allowed }),
+            },
+          }))
         return null
       } catch {
-        return 'server'
+        return fail('server')
       }
     },
-    [user],
+    [user, data, queue],
   )
 
   return { ...state, email: user?.email ?? '', reload, reloading, logIn, logOut, act }

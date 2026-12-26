@@ -81,7 +81,7 @@ export function ChessCard({ onNote }: { onNote: (note: ChessNote | null) => void
         {user && changed && <div className="ac-hint">{t.switchWarn}</div>}
         <button type="submit" className="ed-btn ed-btn--primary ac-save" disabled={checking || !changed}>
           {checking && <Icon name="spin" size={18} width={3} className="spinning" />}
-          {checking ? t.checking : t.save}
+          <span>{checking ? t.checking : t.save}</span>
         </button>
       </form>
     </section>

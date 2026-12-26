@@ -44,5 +44,6 @@ export function useAutoPlay({ go, step, tryMove, select }: Controls) {
       select(n)
     },
     replay: setAuto,
+    playing: auto > 0,
   }
 }

@@ -1,10 +1,7 @@
-import './cards/cards.css'
-import './wrapped.css'
-import './player.css'
-import './wide.css'
+import './cards/scene.css'
+import './screens.css'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Header } from '../../components/Header.tsx'
 import { useSeo } from '../../features/seo/useSeo.ts'
 import { WRAPPED_YEAR } from '../../features/wrapped/config.ts'
 import { primeMusic, stopMusic } from '../../features/wrapped/music.ts'
@@ -47,7 +44,11 @@ export function Wrapped() {
   const { games, status, reset, load } = year
   const brilliant = useBrilliant(games, year.user, WRAPPED_YEAR)
   const stats = useMemo(() => (games?.length ? buildYear(games, year.user, WRAPPED_YEAR) : null), [games, year.user])
-  const data = useMemo<WrappedData | null>(() => stats && { ...stats, brilliant }, [stats, brilliant])
+  const { comeback } = year
+  const data = useMemo<WrappedData | null>(
+    () => stats && { ...stats, brilliant, comeback },
+    [stats, brilliant, comeback],
+  )
   const start = (name: string) => {
     primeMusic()
     void load(name)
@@ -70,33 +71,29 @@ export function Wrapped() {
   }
 
   return (
-    <div className="page">
-      <Header />
-      <main className="wr wr-site">
-        {status === 'idle' || status === 'ready' ? (
-          <Entry
-            key={String(other)}
-            t={t}
-            lang={lang}
-            known={other ? null : linked}
-            focus={other}
-            onStart={start}
-            onOther={pickOther}
-          />
-        ) : status === 'loading' ? (
-          <Loading t={t} months={year.months} onCancel={reset} />
-        ) : (
-          <Problem
-            kind={status}
-            t={t}
-            user={year.user}
-            loaded={year.months.length}
-            onStart={start}
-            onOther={pickOther}
-            onBack={reset}
-          />
-        )}
-      </main>
-    </div>
+    <main>
+      {status === 'idle' || status === 'ready' ? (
+        <Entry
+          key={String(other)}
+          t={t}
+          known={other ? null : linked}
+          focus={other}
+          onStart={start}
+          onOther={pickOther}
+        />
+      ) : status === 'loading' ? (
+        <Loading t={t} months={year.months} onCancel={reset} />
+      ) : (
+        <Problem
+          kind={status}
+          t={t}
+          user={year.user}
+          loaded={year.months.length}
+          onStart={start}
+          onOther={pickOther}
+          onBack={reset}
+        />
+      )}
+    </main>
   )
 }

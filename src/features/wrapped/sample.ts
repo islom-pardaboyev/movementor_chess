@@ -14,6 +14,21 @@ export const SAMPLE: WrappedData = {
   bestWin: null,
   quiet: { kind: 'mates', n: 212 },
   legend: { id: 'tal', value: 41 },
+  months: [],
+  hours: 142,
+  moves: {
+    pieces: { k: 1370, q: 2410, r: 3240, b: 3760, n: 4812 },
+    visits: new Array<number>(64).fill(0),
+    top: { square: 'f3', count: 611, piece: 'n' },
+    least: { square: 'a8', count: 3 },
+  },
+  line: null,
+  think: null,
+  mates: null,
+  streak: null,
+  versus: [],
+  style: { attack: 78, speed: 64, night: 64 },
+  comeback: null,
   brilliant: {
     status: 'ready',
     move: {

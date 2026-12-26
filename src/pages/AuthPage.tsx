@@ -96,155 +96,148 @@ export function AuthPage() {
 
   return (
     <div className="au">
-      <main className="au-main">
-        <div className="au-top">
-          <Logo />
-          <div className="au-tools">
-            <LangSwitch />
-            <ModeToggle className="icon-btn mode-btn" toLight={T.appearance.toLight} toDark={T.appearance.toDark} />
-          </div>
-        </div>
-        <div className="au-center rise">
-          <div className="au-box">
-            {resetting ? (
-              <ResetFlow
-                initialEmail={email || user?.email || ''}
-                onBack={() => setMode('in')}
-                onDone={() => nav(next, { replace: true })}
+      <AuthArt />
+      <header className="au-top">
+        <Logo />
+        <ModeToggle className="icon-btn mode-btn" toLight={T.appearance.toLight} toDark={T.appearance.toDark} />
+        <LangSwitch />
+      </header>
+      <main className="au-box rise">
+        {resetting ? (
+          <ResetFlow
+            initialEmail={email || user?.email || ''}
+            onBack={() => setMode('in')}
+            onDone={() => nav(next, { replace: true })}
+          />
+        ) : (
+          <>
+            <h1>{up ? t.welcomeUp : t.welcome}</h1>
+            <p className="au-sub">{needed ? t.needLead : up ? u.leadUp : u.lead}</p>
+
+            {notice ? (
+              <AuthNote
+                kind={notice}
+                detail={errors.form ?? ''}
+                onSignIn={() => setMode('in')}
+                onReset={() => setMode('reset')}
               />
             ) : (
-              <>
-                <h1>{up ? t.welcomeUp : t.welcome}</h1>
-                <p className="au-sub">{needed ? t.needLead : up ? u.leadUp : u.lead}</p>
-
-                {notice ? (
-                  <AuthNote
-                    kind={notice}
-                    detail={errors.form ?? ''}
-                    onSignIn={() => setMode('in')}
-                    onReset={() => setMode('reset')}
-                  />
-                ) : (
-                  errors.form && (
-                    <p className="notice error au-alert" role="alert">
-                      {errors.form}
-                    </p>
-                  )
-                )}
-
-                <button
-                  className="ed-btn ed-btn--secondary au-google"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => !needAgree() && void run(() => googleSignIn(up))}
-                >
-                  <GoogleIcon />
-                  {t.google}
-                </button>
-                <div className="au-or">
-                  <span />
-                  {u.or}
-                  <span />
-                </div>
-
-                <form className="au-form" onSubmit={submit} noValidate>
-                  <div className="ed-field">
-                    <label className="ed-field__label" htmlFor="em">
-                      {t.email}
-                    </label>
-                    <input
-                      id="em"
-                      className="ed-input"
-                      type="email"
-                      autoComplete="email"
-                      placeholder={t.emailPh}
-                      required
-                      aria-invalid={!!errors.email}
-                      aria-describedby={errors.email && 'em-err'}
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value)
-                        setNotice(null)
-                        clear('email')
-                      }}
-                    />
-                    <FieldError id="em-err" text={errors.email} />
-                  </div>
-                  <div className="ed-field">
-                    <div className="au-label-row">
-                      <label className="ed-field__label" htmlFor="pw">
-                        {t.password}
-                      </label>
-                      {!up && (
-                        <button type="button" className="au-link" onClick={() => setMode('reset')}>
-                          {T.reset.forgot}
-                        </button>
-                      )}
-                    </div>
-                    <PasswordInput
-                      id="pw"
-                      autoComplete={up ? 'new-password' : 'current-password'}
-                      placeholder={up ? u.passwordPh : undefined}
-                      required
-                      aria-invalid={!!errors.password}
-                      aria-describedby={errors.password && 'pw-err'}
-                      value={password}
-                      onChange={(e) => {
-                        setPassword(e.target.value)
-                        clear('password')
-                      }}
-                    />
-                    <FieldError id="pw-err" text={errors.password} />
-                    {up && password && !errors.password && (
-                      <>
-                        <div className="au-meter" aria-hidden="true">
-                          {[1, 2, 3, 4].map((i) => (
-                            <span key={i} className={i <= strength ? 'on' : ''} />
-                          ))}
-                        </div>
-                        <span className="ed-field__hint" aria-live="polite">
-                          {u.strength[strength]}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                  {up && (
-                    <div className="ed-field">
-                      <ConsentCheckbox
-                        ref={consent}
-                        checked={agreed}
-                        errorId={errors.agree && 'agree-err'}
-                        onChange={(v) => {
-                          setAgreed(v)
-                          clear('agree')
-                        }}
-                      />
-                      <FieldError id="agree-err" text={errors.agree} />
-                    </div>
-                  )}
-                  <button
-                    className="ed-btn ed-btn--primary ed-btn--lg au-submit"
-                    type="submit"
-                    disabled={busy}
-                    aria-busy={busy}
-                  >
-                    {busy && <Icon name="spin" size={20} width={3} className="spinning" />}
-                    {busy ? (up ? u.creating : u.signingIn) : up ? u.create : t.submitIn}
-                  </button>
-                </form>
-                <p className="au-switch">
-                  {up ? t.haveAccount : t.noAccount}{' '}
-                  <button type="button" onClick={() => setMode(up ? 'in' : 'up')}>
-                    {up ? t.goIn : t.goUp}
-                  </button>
+              errors.form && (
+                <p className="notice error au-alert" role="alert">
+                  {errors.form}
                 </p>
-              </>
+              )
             )}
-          </div>
-        </div>
-      </main>
 
-      <AuthArt />
+            <button
+              className="ed-btn ed-btn--secondary au-google"
+              type="button"
+              disabled={busy}
+              onClick={() => !needAgree() && void run(() => googleSignIn(up))}
+            >
+              <GoogleIcon />
+              {t.google}
+            </button>
+            <div className="au-or">
+              <span />
+              {u.or}
+              <span />
+            </div>
+
+            <form className="au-form" onSubmit={submit} noValidate>
+              <div className="ed-field">
+                <label className="ed-field__label" htmlFor="em">
+                  {t.email}
+                </label>
+                <input
+                  id="em"
+                  className="ed-input"
+                  type="email"
+                  autoComplete="email"
+                  placeholder={t.emailPh}
+                  required
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email && 'em-err'}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    setNotice(null)
+                    clear('email')
+                  }}
+                />
+                <FieldError id="em-err" text={errors.email} />
+              </div>
+              <div className="ed-field">
+                <div className="au-label-row">
+                  <label className="ed-field__label" htmlFor="pw">
+                    {t.password}
+                  </label>
+                  {!up && (
+                    <button type="button" className="au-link" onClick={() => setMode('reset')}>
+                      {T.reset.forgot}
+                    </button>
+                  )}
+                </div>
+                <PasswordInput
+                  id="pw"
+                  autoComplete={up ? 'new-password' : 'current-password'}
+                  placeholder={up ? u.passwordPh : undefined}
+                  required
+                  aria-invalid={!!errors.password}
+                  aria-describedby={errors.password && 'pw-err'}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    clear('password')
+                  }}
+                />
+                <FieldError id="pw-err" text={errors.password} />
+                {up && password && !errors.password && (
+                  <>
+                    <div className="au-meter" aria-hidden="true">
+                      {[1, 2, 3, 4].map((i) => (
+                        <span key={i} className={i <= strength ? 'on' : ''} />
+                      ))}
+                    </div>
+                    <span className="ed-field__hint" aria-live="polite">
+                      {u.strength[strength]}
+                    </span>
+                  </>
+                )}
+              </div>
+              {up && (
+                <div className="ed-field">
+                  <ConsentCheckbox
+                    ref={consent}
+                    checked={agreed}
+                    errorId={errors.agree && 'agree-err'}
+                    onChange={(v) => {
+                      setAgreed(v)
+                      clear('agree')
+                    }}
+                  />
+                  <FieldError id="agree-err" text={errors.agree} />
+                </div>
+              )}
+              <button
+                className="ed-btn ed-btn--primary ed-btn--lg au-submit"
+                type="submit"
+                disabled={busy}
+                aria-busy={busy}
+              >
+                {busy && <Icon name="spin" size={20} width={3} className="spinning" />}
+                <span>{busy ? (up ? u.creating : u.signingIn) : up ? u.create : t.submitIn}</span>
+              </button>
+            </form>
+            <p className="au-switch">
+              {up ? t.haveAccount : t.noAccount}{' '}
+              <button type="button" onClick={() => setMode(up ? 'in' : 'up')}>
+                {up ? t.goIn : t.goUp}
+              </button>
+            </p>
+          </>
+        )}
+      </main>
     </div>
   )
 }

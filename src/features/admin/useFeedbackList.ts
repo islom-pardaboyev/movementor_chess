@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { summarize } from '../../../shared/feedback/rules.ts'
 import type { FeedbackAction, FeedbackItem, FeedbackList } from '../../../shared/feedback/types.ts'
 import { useAuth } from '../../lib/auth-context.tsx'
+import { serial } from '../../lib/serial.ts'
 import { call } from './call.ts'
+import { feedbackChange, type Change } from './optimistic.ts'
 
 interface FeedbackListState {
   status: 'loading' | 'ready' | 'error'
@@ -49,28 +51,25 @@ export function useFeedbackList(onNew?: (count: number) => void, version = 0): F
     setRound((n) => n + 1)
   }, [])
 
+  const [queue] = useState(serial)
   const act = useCallback<FeedbackListState['act']>(
     async (action) => {
       if (!user) return false
+      const change = feedbackChange(items, action, Date.now())
+      const edit = (f: Change<FeedbackItem>['apply']) => setState((s) => ({ ...s, items: f(s.items) }))
+      edit(change.apply)
       try {
-        const res = await call(user, '/api/admin-feedback', 'POST', action)
-        if (!res.ok) return false
-        const body = (await res.json()) as { item?: FeedbackItem }
-        setState((s) => ({
-          ...s,
-          items:
-            action.action === 'remove'
-              ? s.items.filter((i) => i.id !== action.id)
-              : action.action === 'reply'
-                ? s.items.map((i) => (i.id === action.id && body.item ? body.item : i))
-                : s.items.map((i) => (i.id === action.id ? { ...i, status: action.status } : i)),
-        }))
+        const res = await queue(() => call(user, '/api/admin-feedback', 'POST', action))
+        if (!res.ok) throw new Error(String(res.status))
+        const { item } = (await res.json()) as { item?: FeedbackItem }
+        if (action.action === 'reply' && item) edit((now) => now.map((i) => (i.id === item.id ? item : i)))
         return true
       } catch {
+        edit(change.undo)
         return false
       }
     },
-    [user],
+    [user, items, queue],
   )
 
   return { ...state, reload, act }

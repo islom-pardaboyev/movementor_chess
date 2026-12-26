@@ -1,31 +1,12 @@
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .rv {
-    padding: 20px 16px;
-    gap: 20px;
-  }
-  .rv-side {
-    flex-basis: 360px;
-  }
-}
-
 @media (max-width: 1023px) {
   .rv {
+    display: flex;
     flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
+    max-width: none;
     padding: 14px 12px 32px;
     gap: 12px;
   }
-  .rv-board {
-    display: contents;
-  }
   .rv-board,
-  .rv-side {
-    flex: none;
-    width: 100%;
-    max-width: 720px;
-    margin: 0 auto;
-  }
   .rv-side {
     display: contents;
   }
@@ -43,12 +24,11 @@
   .rv-coach {
     order: 1;
   }
-  .rv-var,
-  .rv-hint {
-    order: 1;
-  }
-  .rv-graph {
+  .rv-deck {
     order: 2;
+    position: sticky;
+    bottom: calc(var(--tabbar-h) + 7px);
+    z-index: 5;
   }
   .rv-tabs {
     order: 3;
@@ -56,16 +36,41 @@
   .rv-pane {
     order: 4;
   }
-  .rv-nav {
-    order: 5;
-    position: sticky;
-    bottom: var(--tabbar-h);
-    z-index: 5;
-    padding: 8px 0 10px;
-    background: var(--page);
-  }
   .rv-player {
     padding-left: 0;
+  }
+}
+@media (max-width: 767px) {
+  .rv-top {
+    order: 0;
+  }
+  .rv-deck {
+    flex-direction: row-reverse;
+    align-items: center;
+    padding: 8px;
+  }
+  .rv-deck .rv-nav {
+    flex: none;
+    width: auto;
+    gap: 6px;
+  }
+  .rv-deck .rv-nav button {
+    flex: none;
+    width: 40px;
+  }
+  .rv-deck .rv-nav button.play {
+    flex: none;
+    width: 52px;
+  }
+  .rv-deck .rv-nav button:first-child,
+  .rv-deck .rv-nav button:last-child {
+    display: none;
+  }
+  .rv-graph {
+    flex: 1 1 0;
+  }
+  .rv-graph .rb {
+    height: 44px !important;
   }
 }
 @media (max-width: 480px) {
@@ -79,58 +84,71 @@
     font-size: 7px;
   }
   .rv-coach {
+    height: 330px;
     padding: 12px;
     gap: 10px;
   }
+  .rv-coach-acts {
+    gap: 6px;
+  }
+  .rv-coach-acts .ed-btn {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
 }
 
-@media (min-width: 1024px) and (min-height: 560px) {
-  .review-page {
-    height: 100vh;
+@media (min-width: 1024px) {
+  .rv-side {
+    gap: 10px;
+    height: calc(100dvh - 16px);
   }
-  .review-page > .rv {
-    flex-wrap: nowrap;
-    align-items: stretch;
-    min-height: 0;
-    padding-block: 14px;
-  }
-  .review-page .rv-board {
-    flex: 0 1 auto;
-    width: min(794px, calc(100vh - 180px));
-    max-width: none;
-    align-self: center;
-  }
-  .review-page .rv-side {
-    flex: 1 1 320px;
-    min-height: 0;
-    overflow-y: auto;
-  }
-  .review-page .rv-side > * {
+  .rv-side > * {
     flex: none;
   }
-  .review-page .rv-side > .rv-pane {
+  .rv-side > .rv-pane {
     flex: 1 1 0;
-    min-height: 120px;
-    display: flex;
-    flex-direction: column;
+    min-height: 0;
   }
   .rv-pane > .card {
-    flex: 0 1 auto;
+    flex: 1 1 0;
     min-height: 0;
     max-height: 100%;
     overflow-y: auto;
   }
+  .rv-side > .rv-pane:has(> .rv-var) {
+    overflow-y: auto;
+  }
+  .rv-pane:has(> .rv-var) > .card {
+    flex: none;
+    max-height: none;
+  }
 }
 
-@media (min-width: 1024px) and (min-height: 560px) and (max-height: 820px) {
-  .review-page .rv-side {
+@media (min-width: 1024px) and (max-height: 820px) {
+  .rv-side {
     gap: 8px;
   }
-  .review-page .rv-side > .rv-pane {
-    min-height: 90px;
+  .rv-hint {
+    display: none;
   }
-  .review-page .rv-side .eg {
-    height: 56px;
+  .rv-coach {
+    padding: 12px;
+    gap: 8px;
+  }
+  .rv-coach-acts {
+    gap: 6px;
+  }
+  .rv-coach-acts .ed-btn {
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .rv-deck {
+    gap: 4px;
+    padding: 8px;
+  }
+  .rv-graph .rb {
+    height: 40px !important;
   }
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { classify } from '../../analysis/classify.ts'
-import { GameSummary } from '../../components/GameSummary.tsx'
+import { SetupBoard } from './SetupBoard.tsx'
 import { Header } from '../../components/Header.tsx'
 import { StateCard } from '../../components/StateCard.tsx'
 import { Icon } from '../../components/Icons.tsx'
@@ -13,7 +13,7 @@ import { moveList } from '../../lib/pgn.ts'
 import { estimateSeconds, loadMeta, loadPrefs, MODELS, savePrefs } from '../../lib/settings.ts'
 import type { ModelId, Prefs } from '../../lib/types.ts'
 import { RunView } from './RunView.tsx'
-import { SetupForm } from './SetupForm.tsx'
+import { PRESETS, SetupForm } from './SetupForm.tsx'
 import type { Load } from './types.ts'
 import { useAnalysisRun } from './useAnalysisRun.ts'
 import './Setup.css'
@@ -89,6 +89,9 @@ export function Setup() {
   const chosen: Prefs = { model, depth: prefs.depth }
   const change = (p: Partial<Prefs>) => setPrefs({ ...prefs, ...p })
   const eta = estimateSeconds(model, prefs.depth, positions)
+  const times = PRESETS.map((p) =>
+    estimateSeconds(p.prefs.model === 'full' && fullOk === false ? 'lite' : p.prefs.model, p.prefs.depth, positions),
+  )
   const start = () => {
     if (!user && id !== 'sample') return nav(`/auth?next=${encodeURIComponent(`/review/${id}/setup`)}`)
     if (remember) savePrefs(chosen)
@@ -100,73 +103,75 @@ export function Setup() {
   const used = load.s === 'ok' ? load.used : null
 
   const running = phase === 'running' || phase === 'done'
-  const last = parsed.fens[parsed.fens.length - 1]!
-
   return (
     <div className="page">
       <Header />
       <main className="su">
-        {running ? (
-          <RunView
-            done={phase === 'done'}
-            chosen={chosen}
-            eta={eta}
+        <Link to="/games" className="backlink">
+          <Icon name="back" size={16} width={2.6} />
+          {T.review.back.replace(/^←\s*/, '')}
+        </Link>
+        <div className="su-grid">
+          <SetupBoard
+            game={game}
             moves={parsed.moves}
             fens={parsed.fens}
             rows={rows}
-            evals={evals}
-            count={count}
-            ready={ready}
+            running={running}
+            done={phase === 'done'}
             side={side}
-            names={names}
-            onCancel={cancel}
-            onView={() => nav(`/review/${id}`)}
           />
-        ) : (
-          <>
-            <Link to="/games" className="backlink">
-              <Icon name="back" size={16} width={2.6} />
-              {T.review.back.replace(/^←\s*/, '')}
-            </Link>
-            <div className="su-head">
-              <h1>{t.title}</h1>
-              <p>{t.lead}</p>
-            </div>
-            {(used || saved) && phase === 'setup' && (
-              <div className="su-used" role="note">
-                {used && <p>{t.analyzed(used.model === 'full' ? 'Full' : 'Lite', used.depth)}</p>}
-                {saved && (
-                  <button type="button" className="ed-btn ed-btn--secondary" onClick={() => nav(`/review/${id}`)}>
-                    {T.ui.review.previous}
-                  </button>
-                )}
-              </div>
-            )}
-            <div className="su-grid">
-              {phase === 'error' ? (
-                <StateCard kind="broken" title={T.ui.state.engine} text={T.review.engineError} alert>
-                  <button type="button" className="ed-btn ed-btn--primary" onClick={start}>
-                    {t.retry}
-                  </button>
-                  <button type="button" className="ed-btn ed-btn--secondary" onClick={cancel}>
-                    {t.cancel}
-                  </button>
-                </StateCard>
-              ) : (
+          <section className="su-side">
+            {running ? (
+              <RunView
+                done={phase === 'done'}
+                chosen={chosen}
+                eta={eta}
+                moves={parsed.moves}
+                rows={rows}
+                evals={evals}
+                count={count}
+                ready={ready}
+                side={side}
+                names={names}
+                onCancel={cancel}
+                onView={() => nav(`/review/${id}`)}
+              />
+            ) : phase === 'error' ? (
+              <StateCard kind="broken" title={T.ui.state.engine} text={T.review.engineError} alert>
+                <button type="button" className="ed-btn ed-btn--primary" onClick={start}>
+                  {t.retry}
+                </button>
+                <button type="button" className="ed-btn ed-btn--secondary" onClick={cancel}>
+                  {t.cancel}
+                </button>
+              </StateCard>
+            ) : (
+              <>
                 <SetupForm
                   chosen={chosen}
                   fullOk={fullOk}
                   eta={eta}
+                  times={times}
                   remember={remember}
                   onChange={change}
                   onRemember={setRemember}
                   onStart={start}
                 />
-              )}
-              <GameSummary game={game} halfMoves={parsed.moves.length} fen={last} side={side} />
-            </div>
-          </>
-        )}
+                {(used || saved) && (
+                  <div className="su-used" role="note">
+                    {used && <p>{t.analyzed(used.model === 'full' ? 'Full' : 'Lite', used.depth)}</p>}
+                    {saved && (
+                      <button type="button" className="ed-btn ed-btn--secondary" onClick={() => nav(`/review/${id}`)}>
+                        {T.ui.review.previous}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        </div>
       </main>
     </div>
   )

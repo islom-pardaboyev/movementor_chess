@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { LineIcon } from '../../components/LineIcon.tsx'
 import { ModeToggle } from '../../features/appearance/ModeToggle.tsx'
+import { useAppearance } from '../../features/appearance/store.ts'
+import { EYE, KNIGHT } from '../../features/auth-form/knight.ts'
 import type { AdminState, LoginError } from '../../features/admin/types.ts'
 import { Brand } from './Brand.tsx'
 import './login.css'
@@ -13,6 +15,7 @@ const ERRORS: Record<LoginError, string> = {
 }
 
 export function AdminLogin({ logIn }: { logIn: AdminState['logIn'] }) {
+  const theme = useAppearance()
   const [login, setLogin] = useState('')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
@@ -28,21 +31,25 @@ export function AdminLogin({ logIn }: { logIn: AdminState['logIn'] }) {
   }
 
   return (
-    <div className="adm adm-loginpage">
-      <div className="adm-top">
+    <div className="adm adm-loginpage" data-theme={theme === 'dark' ? 'light' : 'dark'}>
+      <div className="adm-sky" aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="xMinYMid slice">
+          <path className="adm-knight" d={KNIGHT} />
+          <path className="adm-eye" d={EYE} />
+        </svg>
+        <p>The other side of the board</p>
+      </div>
+      <header>
         <Brand />
         <ModeToggle className="adm-icon mode-btn" toLight="Light theme" toDark="Dark theme" />
-      </div>
-      <main className="adm-center">
-        <form className="adm-card adm-login" onSubmit={(e) => void submit(e)}>
-          <span className="adm-iconbox">
-            <LineIcon name="lock" size={28} />
-          </span>
+      </header>
+      <main>
+        <form onSubmit={(e) => void submit(e)}>
           <h1>Admin panel sign in</h1>
-          <p className="adm-muted">This page is only for the site owner. It contains users' emails.</p>
+          <p className="adm-muted">This page is only for the site owner. It contains users&apos; emails.</p>
           {error && (
             <p className="adm-alert" role="alert">
-              <LineIcon name="info" />
+              <LineIcon name="warning" />
               {ERRORS[error]}
             </p>
           )}
@@ -83,7 +90,7 @@ export function AdminLogin({ logIn }: { logIn: AdminState['logIn'] }) {
             {busy ? 'Checking…' : 'Sign in'}
           </button>
           <p className="adm-foot">
-            <LineIcon name="shield" size={16} />
+            <LineIcon name="lock" size={16} />
             Access is checked on the server
           </p>
         </form>

@@ -4,7 +4,6 @@ import geologicaLatin from '@fontsource-variable/geologica/files/geologica-latin
 import manropeCyrillic from '@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2?url'
 import manropeExt from '@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2?url'
 import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url'
-import nunitoLatin from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url'
 
 type Subset = 'latin' | 'ext' | 'cyrillic'
 export interface FontFile {
@@ -21,7 +20,6 @@ const FILES: FontFile[] = [
   { family: 'Manrope Variable', subset: 'latin', url: manropeLatin },
   { family: 'Manrope Variable', subset: 'ext', url: manropeExt },
   { family: 'Manrope Variable', subset: 'cyrillic', url: manropeCyrillic },
-  { family: 'Nunito Variable', subset: 'latin', url: nunitoLatin },
 ]
 const RANGES: Record<Subset, string> = {
   latin: '',

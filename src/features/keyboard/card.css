@@ -1,0 +1,128 @@
+.kset h2 {
+  margin: 0;
+}
+.kset-about {
+  margin: 4px 0 20px;
+  font-size: 14px;
+}
+.kset-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 8px 48px;
+  align-items: start;
+}
+.kset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.kset-row:first-child {
+  padding-top: 6px;
+  border-top: 0;
+}
+.kset-row b,
+.kset-keys b {
+  display: block;
+  font-size: 15px;
+}
+.kset-row span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.kset .dim {
+  opacity: 0.45;
+}
+.kset-keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kset-keys li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  border-top: 1px solid var(--line);
+}
+.kset-keys li:first-child {
+  border-top: 0;
+}
+.kset-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 96px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  color: var(--ink);
+  font: 800 14px var(--fh);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.kset-key:disabled {
+  cursor: default;
+}
+.kset-key:enabled:hover {
+  background: var(--fill-h);
+  border-color: var(--edge);
+}
+.kset-key.rec {
+  border-color: var(--p);
+  background: var(--p-soft);
+  color: var(--p-text);
+  animation: kset-rec 0.9s ease-in-out infinite alternate;
+}
+@keyframes kset-rec {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--action) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+.kset-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--line);
+}
+.kset-foot p {
+  flex: 1 1 200px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.kset-foot p.ok {
+  color: var(--win-text);
+}
+.kset-foot p.bad {
+  color: var(--loss-text);
+}
+@media (max-width: 767px) {
+  .kset-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kset-key.rec {
+    animation: none;
+  }
+}

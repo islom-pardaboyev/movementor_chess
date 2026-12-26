@@ -11,13 +11,13 @@ import { useTheme } from '../../lib/theme.ts'
 import './drills-hub.css'
 import './drills-play.css'
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children, board }: { children: ReactNode; board?: boolean }) {
   useSeo('train', { noindex: true })
   return (
     <div className="page">
       <Header />
-      <main className="dr">{children}</main>
-      <Footer />
+      <main className={board ? 'dr dr-full' : 'dr'}>{children}</main>
+      {!board && <Footer />}
     </div>
   )
 }
@@ -37,6 +37,25 @@ export function Back({ to, label }: { to: string; label: string }) {
       <Icon name="back" size={16} width={2.6} />
       {label}
     </Link>
+  )
+}
+
+export function LabTabs({ active }: { active: 'board' | 'custom' }) {
+  const { t: T } = useT()
+  const t = T.ui.drills
+  return (
+    <nav className="dr-seg dr-labtabs" aria-label={t.board.title}>
+      <Link to="/train/board" className={active === 'board' ? 'on' : ''} aria-current={active === 'board' || undefined}>
+        {t.board.title}
+      </Link>
+      <Link
+        to="/train/custom"
+        className={active === 'custom' ? 'on' : ''}
+        aria-current={active === 'custom' || undefined}
+      >
+        {t.customTitle}
+      </Link>
+    </nav>
   )
 }
 

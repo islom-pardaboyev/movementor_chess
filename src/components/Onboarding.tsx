@@ -2,9 +2,12 @@ import { Chess } from 'chess.js'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import type { Quality } from '../analysis/types.ts'
+import { terrain } from '../features/landing/terrain.ts'
 import { useT } from '../i18n/index.tsx'
 import { useTheme } from '../lib/theme.ts'
 import { Board } from './Board.tsx'
+import { MoveIcon } from './MoveIcon.tsx'
+import { Ribbon } from './Ribbon.tsx'
 import './Onboarding.css'
 
 const PUZZLE = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4'
@@ -70,7 +73,7 @@ export function Onboarding({ onName, onClose, onTour }: Props) {
       <div className="ob-head">
         <ol className="ob-dots" aria-label={t.step(step + 1, 3)}>
           {[0, 1, 2].map((i) => (
-            <li key={i} className={i <= step ? 'on' : ''} />
+            <li key={i} className={i === step ? 'now' : i < step ? 'on' : ''} />
           ))}
         </ol>
         <button type="button" className="ob-skip" onClick={onClose}>
@@ -112,7 +115,7 @@ export function Onboarding({ onName, onClose, onTour }: Props) {
           <p>{t.puzzleText}</p>
           <div className="ob-board">
             <div className="ob-eval" aria-hidden="true">
-              <span style={{ height: `${tried?.win ?? 60}%` }} />
+              <span style={{ transform: `scaleY(${(tried?.win ?? 60) / 100})` }} />
             </div>
             <Board
               fen={tried?.fen ?? PUZZLE}
@@ -120,11 +123,13 @@ export function Onboarding({ onName, onClose, onTour }: Props) {
               quality={tried?.quality}
               theme={theme}
               coords={false}
+              slide
               label={t.puzzleText}
               onMove={tried ? undefined : (a, b) => setTried(judge(a, b))}
             />
           </div>
           <p className={`ob-say ${tried?.quality ?? ''}`} role="status">
+            {tried && <MoveIcon q={tried.quality} size={30} />}
             {tried ? t.say[tried.quality as 'best' | 'miss' | 'blunder'] : t.hint}
           </p>
           <div className="ob-row">
@@ -150,15 +155,17 @@ export function Onboarding({ onName, onClose, onTour }: Props) {
             {t.lastTitle}
           </h2>
           <p>{named ? t.lastText : t.sampleText}</p>
-          {named ? (
+          <div className="ob-rib">
+            <Ribbon wins={terrain.wins} rows={terrain.rows} height={150} label={t.lastTitle} />
+          </div>
+          {named && (
             <button type="button" className="ed-btn ed-btn--primary" onClick={onTour}>
               {t.showMine}
             </button>
-          ) : (
-            <Link to="/review/sample" className="ed-btn ed-btn--primary" onClick={onClose}>
-              {t.showSample}
-            </Link>
           )}
+          <Link to="/review/sample" className={`ed-btn ed-btn--${named ? 'secondary' : 'primary'}`} onClick={onClose}>
+            {t.showSample}
+          </Link>
         </div>
       )}
     </dialog>

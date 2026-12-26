@@ -9,12 +9,25 @@ import { LANG_SHORT } from '../../i18n/urls.ts'
 import { DEPTHS, loadPrefs, savePrefs, type Prefs } from '../../lib/settings.ts'
 import { setBoardOption, setTheme, useBoardOptions, useTheme } from '../../lib/theme.ts'
 import { Seg } from '../../motion/Seg.tsx'
-import { BOARDS, SET_IDS, darkSquare } from '../../pieces/catalog.ts'
+import { BOARDS, SET_IDS, darkSquare, randomTheme } from '../../pieces/catalog.ts'
 import { Piece } from '../../pieces/Piece.tsx'
 
 const LANGS = ['uz', 'en', 'ru'] as const
 const MODE_ICON = { light: 'sun', dark: 'moon', system: 'monitor' } as const
-const PICKS = ['etyud', 'green', 'walnut', 'blue', 'grafit', 'tun', 'ganch', 'parket', 'zumrad', 'siyoh', 'gazeta']
+const PICKS = [
+  'lojuvard',
+  'etyud',
+  'green',
+  'walnut',
+  'blue',
+  'grafit',
+  'tun',
+  'ganch',
+  'parket',
+  'zumrad',
+  'siyoh',
+  'gazeta',
+]
 const PREVIEW = 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7'
 const PREVIEW_LAST: [string, string] = ['e8', 'g8']
 
@@ -31,8 +44,8 @@ export function LookCard({ onSaved }: Props) {
   const boards = PICKS.includes(theme.board) ? PICKS : [...PICKS, theme.board]
 
   return (
-    <section id="ac-look" tabIndex={-1} className="card ac-card ac-look" aria-labelledby="ac-look-title">
-      <h2 id="ac-look-title" className="ac-gap">
+    <section id="ac-look" className="card ac-card ac-look" aria-labelledby="ac-look-title">
+      <h2 id="ac-look-title" className="sr-only">
         {t.look}
       </h2>
       <div className="ac-look-cols">
@@ -45,6 +58,38 @@ export function LookCard({ onSaved }: Props) {
             showLast={opts.last}
             label={t.preview}
           />
+          <div className="ac-shuffle">
+            <button
+              type="button"
+              className="ed-btn ed-btn--secondary"
+              onClick={() => {
+                setTheme(randomTheme(theme))
+                onSaved()
+              }}
+            >
+              <Icon name="shuffle" />
+              {T.ui.review.surprise}
+            </button>
+            <span className="muted" aria-live="polite">
+              {t.boardNames[theme.board as keyof typeof t.boardNames] ?? T.theme.boards[theme.board]},{' '}
+              {T.theme.sets[theme.set]}
+            </span>
+          </div>
+          {(['coords', 'last', 'sound'] as const).map((k) => (
+            <div key={k} className="ac-row nowrap">
+              <div className="ac-row-t">
+                <b>{t.options[k][0]}</b>
+              </div>
+              <Switch
+                on={opts[k]}
+                label={t.options[k][0]!}
+                onChange={(v) => {
+                  setBoardOption(k, v)
+                  onSaved()
+                }}
+              />
+            </div>
+          ))}
         </div>
         <div className="ac-look-rows">
           <div className="ac-row">
@@ -153,36 +198,6 @@ export function LookCard({ onSaved }: Props) {
           </div>
         </div>
       </div>
-    </section>
-  )
-}
-
-export function GameCard({ onSaved }: Props) {
-  const { t: T } = useT()
-  const t = T.ui.account
-  const opts = useBoardOptions()
-
-  return (
-    <section className="card ac-card" aria-labelledby="ac-game">
-      <h2 id="ac-game" className="ac-gap">
-        {t.game}
-      </h2>
-      {(['sound', 'coords', 'last'] as const).map((k) => (
-        <div key={k} className="ac-row nowrap">
-          <div className="ac-row-t">
-            <b>{t.options[k][0]}</b>
-            <span>{t.options[k][1]}</span>
-          </div>
-          <Switch
-            on={opts[k]}
-            label={t.options[k][0]!}
-            onChange={(v) => {
-              setBoardOption(k, v)
-              onSaved()
-            }}
-          />
-        </div>
-      ))}
     </section>
   )
 }

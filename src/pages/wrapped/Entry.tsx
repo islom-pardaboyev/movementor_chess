@@ -1,10 +1,16 @@
 import { useState, type FormEvent } from 'react'
-import { USERNAME } from '../../features/wrapped/config.ts'
+import { USERNAME, WRAPPED_YEAR } from '../../features/wrapped/config.ts'
 import { SAMPLE } from '../../features/wrapped/sample.ts'
-import type { Lang } from '../../i18n/context.ts'
+import { yearSquares } from '../../features/wrapped/yearSquares.ts'
 import type { WrappedDict } from '../../i18n/wrapped/index.ts'
-import { Glyph, PieceIcon } from './cards/Art.tsx'
-import { Examples } from './Examples.tsx'
+import { Stroke } from './icons.tsx'
+import { Mark } from './Brand.tsx'
+
+import { PIECE } from './cards/pieces.ts'
+import { vars } from './cards/format.ts'
+
+const SQUARES = yearSquares(WRAPPED_YEAR)
+const TONE = { light: undefined, shade: 'ws-k', gold: 'ws-g' } as const
 
 interface FormProps {
   t: WrappedDict
@@ -25,10 +31,13 @@ export function NameForm({ t, initial, problem, focus, onSubmit }: FormProps) {
     else setBad(true)
   }
   return (
-    <form className="wr-form" onSubmit={submit} noValidate>
-      <label htmlFor="wr-user">{t.entry.label}</label>
+    <form className="ws-wfm" onSubmit={submit} noValidate>
+      <label className="ws-label" htmlFor="ws-user">
+        {t.entry.label}
+      </label>
       <input
-        id="wr-user"
+        id="ws-user"
+        className="ws-inp"
         value={name}
         maxLength={25}
         autoComplete="off"
@@ -36,78 +45,66 @@ export function NameForm({ t, initial, problem, focus, onSubmit }: FormProps) {
         autoFocus={focus}
         spellCheck={false}
         placeholder={SAMPLE.user}
-        aria-describedby="wr-hint"
+        aria-describedby="ws-hint"
         aria-invalid={error ? true : undefined}
         onChange={(e) => {
           setName(e.target.value)
           setBad(false)
         }}
       />
-      <p className={`wr-form__h${error ? ' wr-form__h--e' : ''}`} id="wr-hint">
+      <p className={`ws-hint${error ? ' ws-bad' : ''}`} id="ws-hint">
         {error ?? t.entry.hint}
       </p>
-      <button className="wr-btn wr-btn--xl" type="submit">
+      <button className="ed-btn ed-btn--primary ws-cta" type="submit">
         {t.entry.button}
-        <Glyph name="arrow" />
+        <Stroke name="arrow" />
       </button>
     </form>
   )
 }
 
-export const Unbroken = ({ text }: { text: string }) =>
-  text.split(/(\d{4}-[^\s,.]+)/).map((part, i) =>
-    i % 2 ? (
-      <span key={i} className="wr-nobr">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  )
-
 interface EntryProps {
   t: WrappedDict
-  lang: Lang
   known: string | null
   focus: boolean
   onStart: (user: string) => void
   onOther: () => void
 }
 
-export function Entry({ t, lang, known, focus, onStart, onOther }: EntryProps) {
+export function Entry({ t, known, focus, onStart, onOther }: EntryProps) {
   return (
-    <div className="wr-page wr-page--entry">
-      <div className="wr-entry">
-        <div className="wr-entry__t">
-          {known && (
-            <p className="wr-who">
-              <span className="wr-who__a">
-                <PieceIcon type="n" tint="w" className="wr-who__p" />
-              </span>
-              <b>{known}</b>
-            </p>
-          )}
-          <h1 className="wr-h1">
-            <Unbroken text={known ? t.entry.knownTitle : t.entry.title} />
-          </h1>
-          <p className="wr-lead">{known ? t.entry.knownText : t.entry.text}</p>
-          {known ? (
-            <>
-              <button type="button" className="wr-btn wr-btn--xxl" onClick={() => onStart(known)}>
-                {t.entry.button}
-                <Glyph name="arrow" />
-              </button>
-              <button type="button" className="wr-tbtn" onClick={onOther}>
-                {t.entry.other}
-              </button>
-            </>
-          ) : (
-            <NameForm t={t} initial="" focus={focus} onSubmit={onStart} />
-          )}
+    <div className={`ws-screen ws-w26${known ? '' : ' ws-nw'}`} data-theme="dark">
+      {SQUARES.map((s) => (
+        <i
+          key={`${s.x}-${s.y}`}
+          className={TONE[s.tone]}
+          style={vars({ '--x': s.x, '--y': s.y, '--px': s.px, '--py': s.py, '--d': s.delay })}
+          aria-hidden="true"
+        >
+          {s.tone === 'gold' && <img src={PIECE.bn} alt="" />}
+        </i>
+      ))}
+      <Mark />
+      <div className="ws-lo ws-rise">
+        <div>
+          <h1>{known ? t.entry.knownTitle(known) : t.entry.title}</h1>
+          <p className="ws-lead">{known ? t.entry.knownText : t.entry.text}</p>
+          {!known && <p className="ws-note">{t.entry.foot}</p>}
         </div>
-        <Examples lang={lang} />
+        {known ? (
+          <div className="ws-row">
+            <button type="button" className="ed-btn ed-btn--primary ws-cta" onClick={() => onStart(known)}>
+              {t.entry.button}
+              <Stroke name="arrow" />
+            </button>
+            <button type="button" className="ws-link" onClick={onOther}>
+              {t.entry.other}
+            </button>
+          </div>
+        ) : (
+          <NameForm t={t} initial="" focus={focus} onSubmit={onStart} />
+        )}
       </div>
-      <p className="wr-foot">{t.entry.foot}</p>
     </div>
   )
 }

@@ -87,7 +87,7 @@ export function usePictures(d: WrappedData, lang: Lang, t: WrappedDict): Picture
     busy,
     make,
     note: note && (
-      <div className="wr-toast wr-toast--plain wr-note" role="status">
+      <div className="ws-toast" role="status" data-theme="dark">
         <span>{note.text}</span>
         {note.files && (
           <button type="button" onClick={() => void shareFiles(note.files!)}>

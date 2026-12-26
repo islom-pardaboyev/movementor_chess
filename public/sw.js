@@ -1,4 +1,4 @@
-const CACHE = 'movementor-v3'
+const CACHE = 'movementor-v4'
 const SHELL = '/index.html'
 
 async function precache() {

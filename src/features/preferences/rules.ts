@@ -1,3 +1,4 @@
+import { parseKeys } from '../keyboard/rules.ts'
 import type { AccountPrefs, Avatar, FirstFilter } from './types.ts'
 
 export const AVATARS: Exclude<Avatar, ''>[] = ['wn', 'wq', 'wr', 'bk', 'bb', 'bp']
@@ -12,5 +13,10 @@ export function parsePrefs(value: string | null): AccountPrefs {
     avatar: AVATARS.find((a) => a === p.avatar) ?? '',
     auto: p.auto !== false,
     first: FIRST_FILTERS.find((f) => f === p.first) ?? 'all',
+    keys: parseKeys(p.keys),
+    shortcuts: p.shortcuts !== false,
+    holdHints: p.holdHints !== false,
+    keysButton: p.keysButton !== false,
+    pageKeys: p.pageKeys !== false,
   }
 }

@@ -42,6 +42,22 @@ test('foydalanuvchi aniqlanmasa yoki xatosi qora tomonda bo`lsa mashq yo`q', () 
   assert.deepEqual(buildPuzzles(game('Vali'), evals), [])
 })
 
+test('uch xil yurish deyarli teng bo`lsa mashq tuzilmaydi', () => {
+  const lines = (third: number) => [
+    ...evals.slice(0, 2),
+    {
+      lines: [
+        { cp: 30, pv: ['g1f3'] },
+        { cp: 28, pv: ['b1c3'] },
+        { cp: third, pv: ['d2d4'] },
+      ],
+    },
+    ...evals.slice(3),
+  ]
+  assert.equal(buildPuzzles(game('Ali'), lines(25)).length, 0)
+  assert.equal(buildPuzzles(game('Ali'), lines(-60)).length, 1)
+})
+
 test('pickPuzzles: yechilganlar tushadi, qimmatrog`i birinchi', () => {
   const base = buildPuzzles(game('Ali'), evals)[0]!
   const a = { ...base, id: 'a', loss: 10 }

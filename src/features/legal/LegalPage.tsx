@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Footer } from '../../components/Footer.tsx'
-import { Header } from '../../components/Header.tsx'
-import { Icon } from '../../components/Icons.tsx'
+import { Header, Logo } from '../../components/Header.tsx'
+import { LangSwitch } from '../../components/LangSwitch.tsx'
+import { useAuth } from '../../lib/auth-context.tsx'
+import { ModeToggle } from '../appearance/ModeToggle.tsx'
 import { useT } from '../../i18n/index.tsx'
 import { useSeo } from '../seo/useSeo.ts'
 import { LEGAL_KINDS, type LegalKind } from './types.ts'
@@ -28,14 +30,29 @@ function useActiveSection(count: number) {
 export function LegalPage({ kind }: { kind: LegalKind }) {
   const { t: T } = useT()
   useSeo(kind)
+  const { user, loading } = useAuth()
   const L = T.legal
   const doc = L[kind]
   const active = useActiveSection(doc.sections.length)
   return (
     <div className="page">
-      <Header />
+      {user || loading ? (
+        <Header />
+      ) : (
+        <header className="lg-top">
+          <Logo />
+          <div>
+            <ModeToggle className="icon-btn mode-btn" toLight={T.appearance.toLight} toDark={T.appearance.toDark} />
+            <LangSwitch />
+            <Link className="ed-btn ed-btn--secondary" to="/auth">
+              {T.nav.signIn}
+            </Link>
+          </div>
+        </header>
+      )}
       <main className="lg">
-        <nav className="card lg-toc" aria-label={L.contents}>
+        <nav className="lg-toc" aria-label={L.contents}>
+          <b>{L.contents}</b>
           {doc.sections.map((s, i) => (
             <a key={s.h} href={`#lg-${i}`} aria-current={i === active ? 'location' : undefined}>
               {s.h}
@@ -54,13 +71,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
           <p className="muted">
             {L.updated}: {L.date}
           </p>
-          <div className="lg-summary">
-            <Icon name="info" size={20} width={2} />
-            <div>
-              <b>{L.summary}</b>
-              <p>{doc.intro}</p>
-            </div>
-          </div>
+          <p className="lg-intro">{doc.intro}</p>
           {doc.sections.map((s, i) => (
             <section key={s.h} id={`lg-${i}`} aria-labelledby={`lg-h-${i}`}>
               <h2 id={`lg-h-${i}`}>{s.h}</h2>

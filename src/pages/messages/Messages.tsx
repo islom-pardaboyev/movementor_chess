@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { MAX_TEXT, cleanText } from '../../../shared/feedback/rules.ts'
+import { MAX_TEXT, cleanText, sortThreads } from '../../../shared/feedback/rules.ts'
 import { ChatComposer, ChatLog } from '../../components/ChatLog.tsx'
 import { Header } from '../../components/Header.tsx'
 import { Icon } from '../../components/Icons.tsx'
 import { useFeedback } from '../../features/feedback/context.ts'
 import { fetchThreads, markRead, sendReply } from '../../features/messages/api.ts'
 import { useMessages } from '../../features/messages/context.ts'
+import { forgetUnsent, keepUnsent, unsent } from '../../features/messages/unsent.ts'
 import { NewsList } from '../../features/news/NewsList.tsx'
 import type { MyThread } from '../../features/messages/types.ts'
 import { useSeo } from '../../features/seo/useSeo.ts'
 import { useT } from '../../i18n/index.tsx'
-import { useAuth, userLabel } from '../../lib/auth-context.tsx'
+import { useAuth } from '../../lib/auth-context.tsx'
+import { clockTime, shortDate } from '../../lib/dates.ts'
 import { Seg } from '../../motion/Seg.tsx'
 import './Messages.css'
 
@@ -45,12 +47,21 @@ export function Messages() {
   const [error, setError] = useState<string | null>(null)
   const [round, setRound] = useState(0)
   const [filter, setFilter] = useState<Filter>('all')
+  const selected = useRef(sel)
+  useEffect(() => {
+    selected.current = sel
+    return () => {
+      selected.current = null
+    }
+  }, [sel])
 
   const open = useCallback(
     (t: MyThread) => {
+      const failed = unsent(t.id)
+      forgetUnsent(t.id)
       setSel(t.id)
-      setDraft('')
-      setError(null)
+      setDraft(failed?.text ?? '')
+      setError(failed?.error ?? null)
       if (!t.unread || !user) return
       setState((s) => ({ ...s, threads: s.threads.map((x) => (x.id === t.id ? { ...x, unread: false } : x)) }))
       void markRead(user, t.id).then(refresh)
@@ -77,12 +88,8 @@ export function Messages() {
   const cur = state.threads.find((t) => t.id === sel) ?? null
   const shown = state.threads.filter((t) => filter === 'all' || (filter === 'answered') === isAnswered(t))
   const filterLabel: Record<Filter, string> = { all: M.filterAll, waiting: M.filterWaiting, answered: M.filterAnswered }
-  const day = (at: number) => {
-    const d = new Date(at)
-    return d.toDateString() === new Date().toDateString()
-      ? new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }).format(d)
-      : new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }).format(d)
-  }
+  const day = (at: number) =>
+    new Date(at).toDateString() === new Date().toDateString() ? clockTime(at, lang) : shortDate(at, lang)
 
   function showTab(tab: 'chats' | 'news') {
     setParams(tab === 'news' ? { tab } : {}, { replace: true })
@@ -92,16 +99,26 @@ export function Messages() {
 
   async function send() {
     const text = cleanText(draft)
-    if (!user || !cur || text === null) return
+    if (!user || !cur || busy || text === null) return
+    const { id } = cur
+    const sent = { from: 'user' as const, text, at: Date.now() }
+    const edit = (change: (t: MyThread) => MyThread) =>
+      setState((s) => ({ ...s, threads: sortThreads(s.threads.map((t) => (t.id === id ? change(t) : t))) }))
     setBusy(true)
     setError(null)
-    const r = await sendReply(user, cur.id, text)
-    setBusy(false)
-    if (typeof r === 'string')
-      return setError(r === 'limit' ? M.errors.limit : r === 'full' ? M.errors.full : M.errors.generic)
-    setState((s) => ({ ...s, threads: [r, ...s.threads.filter((t) => t.id !== r.id)] }))
     setDraft('')
-    refresh()
+    edit((t) => ({ ...t, messages: [...t.messages, sent] }))
+    const r = await sendReply(user, id, text)
+    setBusy(false)
+    if (typeof r !== 'string') {
+      edit(() => r)
+      return refresh()
+    }
+    edit((t) => ({ ...t, messages: t.messages.filter((m) => m !== sent) }))
+    const message = r === 'limit' ? M.errors.limit : r === 'full' ? M.errors.full : M.errors.generic
+    if (selected.current !== id) return keepUnsent(id, text, message)
+    setDraft((now) => (now ? `${text}\n${now}` : text))
+    setError(message)
   }
 
   return (
@@ -218,14 +235,7 @@ export function Messages() {
                     {isAnswered(cur) ? M.answered : M.waiting}
                   </span>
                 </header>
-                <ChatLog
-                  messages={cur.messages}
-                  me="user"
-                  names={{ user: M.you, admin: M.team }}
-                  locale={lang}
-                  today={M.today}
-                  initial={user ? userLabel(user) : undefined}
-                />
+                <ChatLog messages={cur.messages} me="user" names={{ user: M.you, admin: M.team }} locale={lang} />
                 <ChatComposer
                   value={draft}
                   onChange={setDraft}
@@ -234,7 +244,6 @@ export function Messages() {
                   placeholder={M.replyPlaceholder}
                   sendLabel={M.send}
                   disabled={busy || cleanText(draft) === null}
-                  busy={busy}
                   error={error}
                   max={MAX_TEXT}
                   hint={M.replyHint}

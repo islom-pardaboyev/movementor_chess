@@ -10,10 +10,10 @@ export function Avatar({ p, size = 30 }: { p?: Profile; size?: number }) {
       <img
         className="av"
         style={st}
-        src={p.avatar}
-        alt=""
         loading="lazy"
         decoding="async"
+        src={p.avatar}
+        alt=""
         referrerPolicy="no-referrer"
         onError={() => setBad(p.avatar ?? null)}
       />

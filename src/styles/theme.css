@@ -1,25 +1,26 @@
-:root {
+:root,
+[data-theme] {
   color-scheme: dark;
-  --page: #2b2a33;
-  --surface: #222129;
-  --raised: #2d2c36;
-  --deep: #1b1a21;
-  --line: color-mix(in srgb, var(--ink) 8%, transparent);
-  --edge: color-mix(in srgb, var(--ink) 20%, transparent);
-  --fill-quiet: color-mix(in srgb, var(--ink) 7%, transparent);
-  --ink: #ffffff;
-  --ink-soft: color-mix(in srgb, var(--ink) 78%, transparent);
-  --ink-muted: color-mix(in srgb, var(--ink) 62%, transparent);
-  --action: #9d85f5;
-  --action-hover: #bba8ff;
-  --action-edge: #5b45a8;
-  --on-action: #171029;
-  --focus: #bba8ff;
-  --active-row: rgba(157, 133, 245, 0.18);
-  --board-light: #ece9f5;
-  --board-dark: #7d6bb0;
-  --board-last-light: #f3dc8c;
-  --board-last-dark: #c7a95c;
+  --page: #11131a;
+  --surface: #1b1e28;
+  --raised: #262a38;
+  --deep: #0a0b10;
+  --line: rgba(246, 243, 234, 0.1);
+  --edge: rgba(246, 243, 234, 0.24);
+  --fill-quiet: rgba(246, 243, 234, 0.075);
+  --ink: #f6f3ea;
+  --ink-soft: rgba(246, 243, 234, 0.82);
+  --ink-muted: rgba(246, 243, 234, 0.66);
+  --action: #6a94ff;
+  --action-hover: #8fb0ff;
+  --action-edge: #2f50b8;
+  --on-action: #081029;
+  --focus: #8fb0ff;
+  --active-row: rgba(106, 148, 255, 0.17);
+  --board-light: #eceae2;
+  --board-dark: #5d74ad;
+  --board-last-light: #f4d98a;
+  --board-last-dark: #cfa344;
   --piece-white: #ffffff;
   --piece-black: #1c1b19;
   --arrow-best: #81b64c;
@@ -33,18 +34,22 @@
   --q-best: #6fbf63;
   --q-excellent: #96bf4e;
   --q-good: #a3b797;
-  --q-inaccuracy: #f3cb4b;
+  --q-inaccuracy: #e8d94f;
   --q-mistake: #f0a35c;
   --q-miss: #f08474;
   --q-blunder: #e8574a;
   --flame: #f08a3c;
   --flame-core: #f7c94b;
-  --result-win: #5cb85c;
-  --result-draw: #9e9c98;
-  --result-loss: #e8574a;
+  --tree-trunk: #8a5a3a;
+  --tree-low: #2f8a4e;
+  --tree-mid: #3fa562;
+  --tree-top: #5cc47d;
+  --result-win: #4fb970;
+  --result-draw: #9a9da8;
+  --result-loss: #ea5a4c;
   --fh: 'Geologica Variable', 'Montserrat', system-ui, sans-serif;
   --ft: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-logo: 'Nunito Variable', 'Nunito', system-ui, sans-serif;
+  --font-logo: var(--fh);
   --font-heading: var(--fh);
   --font-sans: var(--ft);
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -62,22 +67,22 @@
   --radius-lg: 14px;
   --radius-xl: 20px;
   --radius-pill: 9999px;
-  --shadow-action: 0 4px 0 #5b45a8;
-  --shadow-quiet: 0 4px 0 rgba(0, 0, 0, 0.25);
+  --shadow-action: 0 4px 0 var(--bp-e);
+  --shadow-quiet: 0 4px 0 var(--btn-edge);
   --shadow-dark: 0 4px 0 #000000;
-  --shadow-board: 0 24px 60px rgba(0, 0, 0, 0.45);
-  --shadow-pop: 0 30px 80px rgba(0, 0, 0, 0.55);
+  --shadow-board: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 30px 80px rgba(0, 0, 0, 0.65);
   --well: rgba(0, 0, 0, 0.25);
-  --accent-text: #bba8ff;
-  --accent-text-hover: #d9ceff;
-  --accent-mid: #9d85f5;
-  --win-text: #7fd07f;
-  --loss-text: #ff8a7a;
+  --accent-text: #a3beff;
+  --accent-text-hover: #c9d8ff;
+  --accent-mid: #6a94ff;
+  --win-text: #7fd69a;
+  --loss-text: #ff9385;
   --info-text: #a9cbf0;
   --brilliant-soft-text: #5fdcc2;
-  --result-win-text: var(--result-win);
-  --result-draw-text: var(--result-draw);
-  --result-loss-text: var(--result-loss);
+  --result-win-text: #7fd69a;
+  --result-draw-text: #bfc1ca;
+  --result-loss-text: #ff9385;
   --q-brilliant-text: var(--q-brilliant);
   --q-great-text: var(--q-great);
   --q-tricky-text: var(--q-tricky);
@@ -88,10 +93,10 @@
   --q-inaccuracy-text: var(--q-inaccuracy);
   --q-mistake-text: var(--q-mistake);
   --q-miss-text: var(--q-miss);
-  --q-blunder-text: var(--q-blunder);
-  --gold: #f3dc8c;
-  --gold-text: #f3dc8c;
-  --g-edge: rgba(0, 0, 0, 0.35);
+  --q-blunder-text: #f27769;
+  --gold: #f0bd4f;
+  --gold-text: #f3cb74;
+  --g-edge: rgba(0, 0, 0, 0.5);
   --danger: #c93a2d;
   --danger-edge: #8a2219;
   --on-danger: #ffffff;
@@ -100,42 +105,75 @@
   --soft: var(--ink-soft);
   --muted: var(--ink-muted);
   --fill: var(--fill-quiet);
-  --fill-h: color-mix(in srgb, var(--ink) 12%, transparent);
+  --fill-h: rgba(246, 243, 234, 0.13);
   --p: var(--action);
   --p-h: var(--action-hover);
   --p-edge: var(--action-edge);
   --on-p: var(--on-action);
   --p-text: var(--accent-text);
-  --p-soft: color-mix(in srgb, var(--action) 16%, transparent);
+  --p-soft: rgba(106, 148, 255, 0.17);
   --shadow: var(--shadow-board);
   --pop: var(--shadow-pop);
+
+  --bp: #f6f3ea;
+  --bp-h: #ffffff;
+  --bp-e: #b3ad9b;
+  --bp-i: #11131a;
+  --btn-edge: rgba(0, 0, 0, 0.5);
+  --sg: #3a4055;
+  --sg-i: #f6f3ea;
+  --mk-a: #f6f3ea;
+  --mk-b: #20242f;
+  --night: #07080c;
+  --board-co: #44588c;
+  --draw-text: #bfc1ca;
+  --on-q-brilliant: #08241d;
+  --on-q-great: #0c1a2c;
+  --on-q-tricky: #2c0f24;
+  --on-q-book: #23170c;
+  --on-q-best: #0d2109;
+  --on-q-excellent: #182307;
+  --on-q-good: #17200f;
+  --on-q-inaccuracy: #2a2003;
+  --on-q-mistake: #2c1703;
+  --on-q-miss: #2e0b05;
+  --on-q-blunder: #ffffff;
+  --scene-ivory: #f6f3ea;
+  --scene-ink: #11131a;
+  --scene-midnight: #0f1a4d;
+  --scene-green: #1f5a41;
+  --scene-green-deep: #174a35;
+  --scene-lapis: #2f55d4;
+  --scene-red: #bd2c1c;
+  --scene-gold: #f0bd4f;
 }
-:root[data-theme='light'] {
+:root[data-theme='light'],
+[data-theme='light'] {
   color-scheme: light;
-  --page: #f5f4f9;
+  --page: #f1f3f9;
   --surface: #ffffff;
-  --raised: #f0eef7;
-  --deep: #e9e7f2;
-  --line: rgba(29, 27, 38, 0.09);
-  --edge: rgba(29, 27, 38, 0.24);
-  --fill-quiet: rgba(29, 27, 38, 0.05);
-  --ink: #1d1b26;
-  --ink-soft: rgba(29, 27, 38, 0.78);
-  --ink-muted: rgba(29, 27, 38, 0.68);
-  --action-hover: #8a70ee;
-  --action-edge: #6b55c4;
-  --focus: #6b4fd6;
-  --active-row: rgba(157, 133, 245, 0.2);
-  --well: rgba(29, 27, 38, 0.07);
-  --accent-text: #5b41c7;
-  --accent-text-hover: #43309a;
-  --accent-mid: #6b4fd6;
-  --win-text: #2c7a33;
+  --raised: #edf0f8;
+  --deep: #e2e6f1;
+  --line: rgba(17, 19, 26, 0.11);
+  --edge: rgba(17, 19, 26, 0.28);
+  --fill-quiet: rgba(17, 19, 26, 0.055);
+  --ink: #11131a;
+  --ink-soft: rgba(17, 19, 26, 0.8);
+  --ink-muted: rgba(17, 19, 26, 0.68);
+  --action-hover: #2749c4;
+  --action-edge: #1e3a9c;
+  --focus: #2749c4;
+  --active-row: rgba(58, 99, 232, 0.12);
+  --well: rgba(17, 19, 26, 0.07);
+  --accent-text: #2a4fcb;
+  --accent-text-hover: #1e3a9c;
+  --accent-mid: #3a63e8;
+  --win-text: #1f7a3f;
   --loss-text: #b83224;
   --info-text: #2f5d8a;
   --brilliant-soft-text: #0c6e5c;
-  --result-win-text: #2a742a;
-  --result-draw-text: #66645f;
+  --result-win-text: #1f7a3f;
+  --result-draw-text: #5f626d;
   --result-loss-text: #b83224;
   --q-brilliant-text: #0c6e5c;
   --q-great-text: #3d6184;
@@ -148,15 +186,28 @@
   --q-mistake-text: #9a4a00;
   --q-miss-text: #b3362a;
   --q-blunder-text: #b9220f;
-  --shadow-quiet: 0 4px 0 rgba(29, 27, 38, 0.14);
-  --shadow-board: 0 16px 40px rgba(40, 30, 90, 0.14);
-  --shadow-pop: 0 24px 60px rgba(40, 30, 90, 0.22);
-  --fill-h: color-mix(in srgb, var(--ink) 9%, transparent);
-  --gold: #c7a95c;
-  --gold-text: #7a5b0c;
-  --g-edge: rgba(29, 27, 38, 0.14);
+  --shadow-quiet: 0 4px 0 var(--btn-edge);
+  --shadow-board: 0 16px 40px rgba(24, 34, 72, 0.16);
+  --shadow-pop: 0 24px 60px rgba(24, 34, 72, 0.24);
+  --fill-h: rgba(17, 19, 26, 0.1);
+  --gold: #d99a1e;
+  --gold-text: #7a5300;
+  --g-edge: rgba(17, 19, 26, 0.16);
+  --action: #3a63e8;
+  --on-action: #ffffff;
+
+  --bp: #1d212d;
+  --bp-h: #2d3344;
+  --bp-e: #000000;
+  --bp-i: #ffffff;
+  --btn-edge: rgba(17, 19, 26, 0.16);
+  --sg: #ffffff;
+  --sg-i: #11131a;
+  --mk-a: #11131a;
+  --mk-b: #f6f3ea;
+  --draw-text: #5f626d;
 }
-:root[data-theme='light'] :is(.sidesq.w, .rv-letter.w, .evalbar, .ob-eval, .rv-prob, .eg, .rv-lines b) {
+:root[data-theme='light'] :is(.sidesq.w, .rv-letter.w, .evalbar, .ob-eval, .rv-prob, .rv-lines b) {
   outline: 1px solid var(--edge);
 }
 
@@ -192,13 +243,6 @@ a:hover {
 .num {
   font-variant-numeric: tabular-nums;
 }
-.eyebrow {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
 .seg {
   display: flex;
   gap: 4px;
@@ -224,8 +268,9 @@ a:hover {
   background: var(--fill-quiet);
 }
 .seg button.on {
-  background: var(--action);
-  color: var(--on-action);
+  background: var(--sg);
+  color: var(--sg-i);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
 }
 .card {
   background: var(--surface);
@@ -368,9 +413,6 @@ a:hover {
   background: var(--raised);
   color: var(--accent-text);
   font: 800 15px var(--font-heading);
-}
-.ini[style] {
-  color: #fff;
 }
 
 html.theme-spread::view-transition-old(root),

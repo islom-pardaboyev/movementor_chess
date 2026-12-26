@@ -14,8 +14,9 @@ const XHTML_NS = 'http://www.w3.org/1999/xhtml'
 const OFFSCREEN = 'position:fixed;left:-20000px;top:0;pointer-events:none;'
 const PROBE = 60
 const DARK = 100
+const LINE_SLACK = 2
 const SKIPPED = /^(animation|transition|will-change|perspective-origin|-webkit-locale|d$|--)/
-const ALWAYS = new Set(['font-family'])
+const ALWAYS = new Set(['font-family', 'text-wrap-mode'])
 
 const plain = new Map<string, Map<string, string>>()
 
@@ -32,6 +33,17 @@ function defaultsOf(el: Element, pen: ShadowRoot) {
   return values
 }
 
+function fitsOneLine(el: Element) {
+  const range = document.createRange()
+  const tops: number[] = []
+  for (const node of el.childNodes) {
+    if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue
+    range.selectNodeContents(node)
+    for (const rect of range.getClientRects()) tops.push(rect.top)
+  }
+  return tops.length > 0 && Math.max(...tops) - Math.min(...tops) < LINE_SLACK
+}
+
 function freeze(from: Element, to: Element, pen: ShadowRoot) {
   const style = getComputedStyle(from)
   const usual = defaultsOf(from, pen)
@@ -41,6 +53,7 @@ function freeze(from: Element, to: Element, pen: ShadowRoot) {
     const value = style.getPropertyValue(p)
     if (ALWAYS.has(p) || value !== usual.get(p)) css += `${p}:${value};`
   }
+  if (fitsOneLine(from)) css += 'white-space:nowrap;'
   to.setAttribute('style', css)
   to.removeAttribute('class')
   for (let i = 0; i < from.children.length; i++) freeze(from.children[i]!, to.children[i]!, pen)
@@ -91,16 +104,16 @@ export async function pictureOf(id: CardId, d: WrappedData, lang: Lang, format: 
   const [width, height] = SIZES[format]
   const host = document.createElement('div')
   const pen = document.createElement('div')
-  host.className = 'wr'
   host.setAttribute('aria-hidden', 'true')
-  host.style.cssText = `${OFFSCREEN}width:${width}px;height:${height}px;--u:3px;background:none`
+  host.style.cssText = `${OFFSCREEN}width:${width}px;height:${height}px`
   pen.style.cssText = `all:initial;${OFFSCREEN}`
   document.body.append(host, pen)
   const root = createRoot(host)
   try {
-    flushSync(() => root.render(<Card id={id} d={d} lang={lang} share post={format === 'post'} />))
+    flushSync(() => root.render(<Card id={id} d={d} lang={lang} still />))
     const card = host.firstElementChild!
     const fonts = await loadFonts(card.textContent ?? '')
+    await Promise.all([...card.querySelectorAll('img')].map((img) => img.decode().catch(() => {})))
     const copy = card.cloneNode(true) as Element
     freeze(card, copy, pen.attachShadow({ mode: 'open' }))
     copy.setAttribute('xmlns', XHTML_NS)

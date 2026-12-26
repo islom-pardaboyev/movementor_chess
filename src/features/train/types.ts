@@ -1,4 +1,5 @@
-import type { Color } from '../../analysis/types.ts'
+import type { Phase } from '../../analysis/phases.ts'
+import type { Color, Quality } from '../../analysis/types.ts'
 
 export interface Puzzle {
   id: string
@@ -11,6 +12,8 @@ export interface Puzzle {
   played: string
   topWin: number
   loss: number
+  quality: Quality
+  phase: Phase
   opponent: string
   last: [string, string] | null
 }

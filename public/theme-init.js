@@ -9,5 +9,5 @@
   var mode = (parts[0] === 'light' || parts[0] === 'dark') && parts[1] === device ? parts[0] : device
   document.documentElement.dataset.theme = mode
   var meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', mode === 'light' ? '#ffffff' : '#222129')
+  if (meta) meta.setAttribute('content', mode === 'light' ? '#e2e6f1' : '#0a0b10')
 })()

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useLayoutEffect, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { calm } from '../../motion/motion.ts'
 import { APPEARANCE_KEY, PAGE_COLOR, parseAppearance, resolveAppearance, storeAppearance } from './rules.ts'
@@ -20,13 +20,19 @@ function read(): AppearanceChoice {
 const resolve = (c: AppearanceChoice) => resolveAppearance(c, device.matches)
 let choice = read()
 let state = resolve(choice)
+let pinned: Appearance | null = null
 const listeners = new Set<() => void>()
+
+function paint() {
+  const appearance = pinned ?? state
+  document.documentElement.dataset.theme = appearance
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', PAGE_COLOR[appearance])
+}
 
 function apply(next: AppearanceChoice) {
   choice = next
   state = resolve(next)
-  document.documentElement.dataset.theme = state
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', PAGE_COLOR[state])
+  paint()
   listeners.forEach((l) => l())
 }
 
@@ -47,6 +53,7 @@ function spread(next: AppearanceChoice, { x, y }: { x: number; y: number }) {
 }
 
 export function setAppearance(next: AppearanceChoice, from?: { x: number; y: number }) {
+  if (pinned) return
   try {
     localStorage.setItem(APPEARANCE_KEY, storeAppearance(next, device.matches))
   } catch {}
@@ -64,3 +71,14 @@ device.addEventListener('change', () => apply(read()))
 window.addEventListener('storage', (e) => {
   if (e.key === APPEARANCE_KEY || e.key === null) apply(read())
 })
+
+export function usePinnedAppearance(appearance: Appearance) {
+  useLayoutEffect(() => {
+    pinned = appearance
+    paint()
+    return () => {
+      pinned = null
+      paint()
+    }
+  }, [appearance])
+}

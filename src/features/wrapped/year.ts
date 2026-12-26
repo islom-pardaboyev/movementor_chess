@@ -1,5 +1,19 @@
 import { Chess } from 'chess.js'
 import { gameId, type RawGame } from '../../lib/chesscom.ts'
+import {
+  NIGHT_ENDS,
+  hoursPlayed,
+  isLate,
+  matesOf,
+  monthsOf,
+  movesOf,
+  percent,
+  streakOf,
+  styleOf,
+  thinkOf,
+  favouriteLineOf,
+  versusOf,
+} from './insights.ts'
 import { legendOf } from './legend.ts'
 import { familyOf } from './openings.ts'
 import type { BestWin, Mode, Nemesis, Opening, Outcome, PlayTime, Rating, YearData, YearGame } from './types.ts'
@@ -7,7 +21,6 @@ import type { BestWin, Mode, Nemesis, Opening, Outcome, PlayTime, Rating, YearDa
 export const MODES: Mode[] = ['blitz', 'rapid', 'bullet', 'daily']
 const DRAWS = new Set(['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient'])
 const OPENING_PLIES = 8
-const NIGHT_ENDS = 6
 const HOUR = 3600
 const MIN_NEMESIS_GAMES = 3
 
@@ -58,7 +71,7 @@ export function readGame(raw: RawGame, user: string, month: number): YearGame | 
 }
 
 const count = <T>(list: T[], test: (item: T) => boolean) => list.reduce((n, item) => n + (test(item) ? 1 : 0), 0)
-export const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0)
+export { percent }
 
 function groupBy<T>(list: T[], key: (item: T) => string): Map<string, T[]> {
   const groups = new Map<string, T[]>()
@@ -112,11 +125,26 @@ export function timeOf(games: YearGame[]): PlayTime | null {
     hours[d.getHours()]!++
     days[d.getDay()]!++
   }
+  const starts = live.map((g) => ({ hour: new Date(g.start * 1000).getHours(), won: g.outcome === 'win' }))
+  const winRate = (list: typeof starts) =>
+    list.length
+      ? percent(
+          count(list, (g) => g.won),
+          list.length,
+        )
+      : null
   return {
     hours,
     day: days.indexOf(Math.max(...days)),
     night: hours.slice(0, NIGHT_ENDS).reduce((a, b) => a + b, 0),
     bullet: live.some((g) => g.mode === 'bullet'),
+    peak: hours.indexOf(Math.max(...hours)),
+    late: percent(
+      count(starts, (g) => isLate(g.hour)),
+      starts.length,
+    ),
+    winBefore: winRate(starts.filter((g) => g.hour >= NIGHT_ENDS)),
+    winAfter: winRate(starts.filter((g) => g.hour < NIGHT_ENDS)),
   }
 }
 
@@ -195,6 +223,7 @@ export function buildYear(games: YearGame[], user: string, year: number, now = D
   const win = by('win')
   const mates = count(list, (g) => g.mated)
   const elapsed = (Math.min(now, Date.UTC(year + 1, 0, 1) / 1000) - Date.UTC(year, 0, 1) / 1000) / HOUR
+  const nemesis = nemesisOf(list)
   return {
     user: list[0]?.me ?? user,
     year,
@@ -210,9 +239,18 @@ export function buildYear(games: YearGame[], user: string, year: number, now = D
     time: timeOf(list),
     white: openingOf(list, 'w'),
     black: openingOf(list, 'b'),
-    nemesis: nemesisOf(list),
+    nemesis,
     bestWin: bestWinOf(list),
     quiet: mates ? { kind: 'mates', n: mates } : win ? { kind: 'wins', n: win } : { kind: 'games', n: list.length },
     legend: legendOf(list),
+    months: monthsOf(list),
+    hours: hoursPlayed(list),
+    moves: movesOf(list),
+    line: favouriteLineOf(list),
+    think: thinkOf(list),
+    mates: matesOf(list),
+    streak: streakOf(list),
+    versus: nemesis ? versusOf(list, nemesis.name) : [],
+    style: styleOf(list),
   }
 }

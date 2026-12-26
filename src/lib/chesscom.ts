@@ -46,8 +46,23 @@ export interface RawGame {
   accuracies?: { white?: number; black?: number }
 }
 
-export async function fetchRawMonth(archiveUrl: string): Promise<RawGame[]> {
-  return (await getJson<{ games?: RawGame[] }>(archiveUrl)).games ?? []
+const SETTLE_MS = 24 * 3600 * 1000
+const finished = new Map<string, Promise<RawGame[]>>()
+
+export function isFinishedMonth(archiveUrl: string, now = Date.now()) {
+  const found = /\/(\d{4})\/(\d{2})$/.exec(archiveUrl)
+  return !!found && now > Date.UTC(Number(found[1]), Number(found[2]), 1) + SETTLE_MS
+}
+
+export function fetchRawMonth(archiveUrl: string): Promise<RawGame[]> {
+  const kept = finished.get(archiveUrl)
+  if (kept) return kept
+  const games = getJson<{ games?: RawGame[] }>(archiveUrl).then((data) => data.games ?? [])
+  if (isFinishedMonth(archiveUrl)) {
+    finished.set(archiveUrl, games)
+    games.catch(() => finished.delete(archiveUrl))
+  }
+  return games
 }
 
 export const gameId = (g: RawGame) => {

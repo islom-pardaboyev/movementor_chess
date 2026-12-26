@@ -1,26 +1,31 @@
 .gm-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .gm-kpi {
-  padding: 16px 18px;
-}
-.gm-kpi-split > div {
+  padding: 20px 24px;
   min-width: 0;
+}
+.gm-kpi + .gm-kpi {
+  border-left: 1px solid var(--line);
 }
 .gm-kpi-split {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-.gm-kpi-split:last-child {
-  align-items: center;
+.gm-show {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--p-text);
+  font-size: 15px;
+  cursor: pointer;
 }
 .gm-kpi-label {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 15px;
   color: var(--ink-muted);
 }
 .gm-kpi-val {
@@ -29,14 +34,21 @@
   white-space: nowrap;
 }
 .gm-big {
-  font-size: 28px;
+  font-size: 34px;
+  font-weight: 900;
 }
 .gm-kpi-val small {
   font-size: 15px;
   color: var(--ink-muted);
 }
-.gm-wdl-text small {
-  font-size: 15px;
+.gm-wdl-text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-size: 24px;
+}
+.gm-wdl-text .draw {
+  color: var(--result-draw-text);
 }
 .gm-wdl-text .win,
 .gm-delta.up {
@@ -69,7 +81,7 @@
   margin-top: 10px;
   display: flex;
   gap: 2px;
-  height: 6px;
+  height: 8px;
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
@@ -83,30 +95,22 @@
   background: var(--result-loss);
 }
 
-.gm-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
 @media (max-width: 900px) {
   .gm-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .gm-kpi:nth-child(odd) {
+    border-left: 0;
+  }
+  .gm-kpi:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
 }
-
 @media (max-width: 480px) {
-  .gm-kpi-split {
-    flex-wrap: wrap;
-    align-content: flex-start;
+  .gm-kpi {
+    padding: 16px;
   }
   .gm-wdl-text {
-    flex-wrap: wrap;
-    white-space: normal;
-    font-size: 19px;
-  }
-  .gm-kpi-split > svg {
-    display: none;
+    font-size: 20px;
   }
 }

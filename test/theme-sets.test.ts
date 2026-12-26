@@ -63,12 +63,12 @@ test('names exist in all three languages', () => {
 
 test('coordinates stay readable on the boards with a drawing', () => {
   const drawn = Object.entries(BOARDS).filter(([, b]) => b.art)
-  assert.equal(drawn.length, 7)
+  assert.equal(drawn.length, 6)
   for (const [id, b] of drawn) {
     assert.ok(contrast(b.onLight ?? b.dark, b.light) >= 3, `${id} light`)
     assert.ok(contrast(b.onDark ?? b.light, b.dark) >= 2, `${id} dark ${contrast(b.onDark ?? b.light, b.dark)}`)
     assert.ok(!/["\s]/.test(b.art!.slice(5, -2)), `${id}: the drawing must be a safe CSS address`)
     assert.ok(darkSquare(b).startsWith(b.dark))
   }
-  assert.equal(darkSquare(BOARDS.etyud!), '#7D6BB0')
+  assert.equal(darkSquare(BOARDS.lojuvard!), '#5D74AD')
 })

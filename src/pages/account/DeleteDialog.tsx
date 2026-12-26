@@ -103,7 +103,7 @@ export function DeleteDialog({
           </button>
           <button type="submit" className="ed-btn ac-delete" disabled={busy || typed.trim() !== t.deleteWord}>
             {busy && <Icon name="spin" size={18} width={3} className="spinning" />}
-            {withPassword ? t.confirm : t.confirmGoogle}
+            <span>{withPassword ? t.confirm : t.confirmGoogle}</span>
           </button>
         </div>
       </form>

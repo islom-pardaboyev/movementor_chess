@@ -3,15 +3,17 @@ import { isFeasible } from '../../../shared/drills/rules.ts'
 import { Engine } from '../../analysis/engine.ts'
 import { lineWin } from '../../analysis/winpct.ts'
 import { MODELS } from '../../lib/settings.ts'
+import type { ModelId } from '../../lib/types.ts'
 import { replay, sanMove, STRENGTHS, toMove, undoMoves } from './game.ts'
 import type { DrillGame, Setup, Strength } from './types.ts'
 
 type Search = (skill: number, depth: number, fen: string) => Promise<string | null>
 
-export function useDrillGame(setup: Setup, strength: Strength): DrillGame {
+export function useDrillGame(setup: Setup, strength: Strength, model: ModelId): DrillGame {
   const [moves, setMoves] = useState<string[]>([])
   const [hint, setHint] = useState<[string, string] | null>(null)
-  const [engineError, setEngineError] = useState(false)
+  const [failed, setFailed] = useState<ModelId | null>(null)
+  const engineError = failed === model
   const search = useRef<Search | null>(null)
   const judge = useRef<((fen: string) => Promise<number>) | null>(null)
   const [judged, setJudged] = useState<{ fen: string; passed: boolean } | null>(null)
@@ -21,9 +23,12 @@ export function useDrillGame(setup: Setup, strength: Strength): DrillGame {
 
   useEffect(() => {
     if (scripted) return
-    const e = new Engine(MODELS.lite.url)
+    const e = new Engine(MODELS[model].url)
     let queue: Promise<unknown> = e.init(1)
-    queue.catch(() => setEngineError(true))
+    queue.then(
+      () => setFailed(null),
+      () => setFailed(model),
+    )
     search.current = (skill, depth, fen) => {
       const next = queue.then(() => e.bestMove(fen, skill, depth))
       queue = next
@@ -39,10 +44,11 @@ export function useDrillGame(setup: Setup, strength: Strength): DrillGame {
       judge.current = null
       e.terminate()
     }
-  }, [scripted])
+  }, [scripted, model])
 
   const { game, user, status: reached } = useMemo(() => replay(setup, moves), [setup, moves])
   const fen = game.fen()
+  const history = useMemo(() => game.history({ verbose: true }), [game])
   const verdictAtLimit = judged?.fen === fen ? (judged.passed ? 'passed' : 'failed') : 'limit'
   const status = reached === 'limit' ? verdictAtLimit : reached
   const thinking = status === 'playing' && game.turn() !== user
@@ -64,13 +70,13 @@ export function useDrillGame(setup: Setup, strength: Strength): DrillGame {
         .then((m) => {
           if (live && m) answer(m)
         })
-        .catch(() => live && setEngineError(true))
+        .catch(() => live && setFailed(model))
     }
     return () => {
       live = false
       clearTimeout(timer)
     }
-  }, [thinking, fen, strength, line, moves.length])
+  }, [thinking, fen, strength, line, moves.length, model])
 
   useEffect(() => {
     if (reached !== 'limit') return
@@ -81,11 +87,11 @@ export function useDrillGame(setup: Setup, strength: Strength): DrillGame {
         const userWin = user === 'w' ? white : 100 - white
         if (live) setJudged({ fen, passed: isFeasible('draw', userWin) })
       })
-      .catch(() => live && setEngineError(true))
+      .catch(() => live && setFailed(model))
     return () => {
       live = false
     }
-  }, [reached, fen, user])
+  }, [reached, fen, user, model])
 
   const play = useCallback<DrillGame['play']>(
     (from, to, promotion) => {
@@ -120,7 +126,7 @@ export function useDrillGame(setup: Setup, strength: Strength): DrillGame {
       .then((m) => {
         if (m && current.current === fen) setHint([toMove(m).from, toMove(m).to])
       })
-      .catch(() => setEngineError(true))
+      .catch(() => setFailed(model))
   }
 
   const lastMove = moves.at(-1)
@@ -128,7 +134,8 @@ export function useDrillGame(setup: Setup, strength: Strength): DrillGame {
     fen,
     user,
     last: lastMove ? [toMove(lastMove).from, toMove(lastMove).to] : null,
-    sans: game.history(),
+    sans: history.map((m) => m.san),
+    moves: history,
     status,
     thinking: thinking || status === 'limit',
     engineError,

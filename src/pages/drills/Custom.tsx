@@ -11,12 +11,14 @@ import {
   type PositionProblem,
 } from '../../features/drills/editor.ts'
 import type { Strength } from '../../features/drills/types.ts'
+import { EngineField } from '../../features/engine-choice/EngineField.tsx'
+import { useEngineChoice } from '../../features/engine-choice/useEngineChoice.ts'
 import { useT } from '../../i18n/index.tsx'
 import { useTheme } from '../../lib/theme.ts'
 import { BOARDS, type PieceType, type Theme } from '../../pieces/catalog.ts'
 import { Piece } from '../../pieces/Piece.tsx'
 import { GameView } from './GameView.tsx'
-import { Back, Segment, Shell } from './parts.tsx'
+import { Back, LabTabs, Segment, Shell } from './parts.tsx'
 
 const FILES = 'abcdefgh'
 const TOOLS = ['K', 'Q', 'R', 'B', 'N', 'P', 'x', 'k', 'q', 'r', 'b', 'n', 'p']
@@ -45,6 +47,7 @@ export function Custom() {
   const [draft, setDraft] = useState<string | null>(null)
   const [tool, setTool] = useState('Q')
   const [strength, setStrength] = useState<Strength>('medium')
+  const engine = useEngineChoice()
   const [problems, setProblems] = useState<PositionProblem[]>([])
   const [game, setGame] = useState<{ fen: string; goal: null; moves: null } | null>(null)
   const board = readBoard(fen)!
@@ -81,7 +84,9 @@ export function Custom() {
     if (!current) return
     const found = positionProblems(current)
     setProblems(found)
-    if (!found.length) setGame({ fen: current, goal: null, moves: null })
+    if (found.length) return
+    if (engine.model) setGame({ fen: current, goal: null, moves: null })
+    else navigate(`/train/board?fen=${encodeURIComponent(current)}`)
   }
   const analyse = () => {
     const current = commit()
@@ -98,12 +103,22 @@ export function Custom() {
 
   if (game)
     return (
-      <Shell>
-        <Back to="/train" label={t.hubTitle} />
+      <Shell board>
+        <div className="dr-labtop">
+          <Back to="/train" label={t.hubTitle} />
+          <LabTabs active="custom" />
+        </div>
         <GameView
           setup={game}
           autoStart
           initialStrength={strength}
+          engine={{
+            ...engine,
+            choose: (model) => {
+              engine.choose(model)
+              if (!model) setGame(null)
+            },
+          }}
           head={
             <>
               <h1 className="h dr-title">{t.customTitle}</h1>
@@ -127,8 +142,11 @@ export function Custom() {
     )
 
   return (
-    <Shell>
-      <Back to="/train" label={t.hubTitle} />
+    <Shell board>
+      <div className="dr-labtop">
+        <Back to="/train" label={t.hubTitle} />
+        <LabTabs active="custom" />
+      </div>
       <div>
         <h1 className="h">{t.customTitle}</h1>
         <p className="muted">{t.customLead}</p>
@@ -195,15 +213,18 @@ export function Custom() {
               options={(['w', 'b'] as const).map((s) => [s, t.sides[s]])}
             />
           </div>
-          <div className="dr-field">
-            <span>{t.strength}</span>
-            <Segment
-              label={t.strength}
-              value={strength}
-              onChange={setStrength}
-              options={(['easy', 'medium', 'max'] as const).map((s) => [s, t.strengths[s]])}
-            />
-          </div>
+          <EngineField {...engine} offHint={t.board.lead} />
+          {engine.model && (
+            <div className="dr-field">
+              <span>{t.strength}</span>
+              <Segment
+                label={t.strength}
+                value={strength}
+                onChange={setStrength}
+                options={(['easy', 'medium', 'max'] as const).map((s) => [s, t.strengths[s]])}
+              />
+            </div>
+          )}
           <div className="dr-field">
             <label htmlFor="fen">FEN</label>
             <form

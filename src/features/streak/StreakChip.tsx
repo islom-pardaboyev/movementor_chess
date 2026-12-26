@@ -6,24 +6,28 @@ import { Flame } from './Flame.tsx'
 import { Odometer } from '../../motion/Odometer.tsx'
 import './streak.css'
 
+const GOAL = 7
+
 export function StreakChip() {
   const { t: T } = useT()
-  const { streak, best } = useStreak()
+  const { streak } = useStreak()
   if (streak < MIN_VISIBLE) return null
-  const label = T.ui.streak.title(streak)
+  const label = T.ui.streak.card(streak)
+  const done = Math.min(streak, GOAL)
   return (
     <Link to="/train/mistakes" className="streak-chip" title={label} aria-label={label}>
-      <Flame size={22} />
-      <span>
-        <span className="num">
+      <span className="streak-chip-top">
+        <Flame size={20} live />
+        <span className="streak-chip-t">{label}</span>
+        <span className="streak-chip-n num">
           <Odometer id="streak" value={streak} />
-          <span className="streak-chip-u"> {T.ui.streak.unit(streak)}</span>
         </span>
-        {best > 0 && (
-          <span className="streak-chip-sub">
-            {T.ui.streak.best}: {best}
-          </span>
-        )}
+        {done < GOAL && <span className="streak-chip-left">{T.ui.streak.toGo(GOAL - done)}</span>}
+      </span>
+      <span className="streak-segs" aria-hidden="true">
+        {Array.from({ length: GOAL }, (_, i) => (
+          <i key={i} className={`${i < done ? 'on' : ''}${i === done - 1 ? ' now' : ''}`} />
+        ))}
       </span>
     </Link>
   )

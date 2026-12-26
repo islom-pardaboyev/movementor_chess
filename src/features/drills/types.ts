@@ -1,3 +1,4 @@
+import type { Move } from 'chess.js'
 import type { Color } from '../../analysis/types.ts'
 import type { Drill, Goal, Verdict } from '../../../shared/drills/types.ts'
 
@@ -15,6 +16,7 @@ export interface DrillGame {
   user: Color
   last: [string, string] | null
   sans: string[]
+  moves: Move[]
   status: Verdict | 'over'
   thinking: boolean
   engineError: boolean

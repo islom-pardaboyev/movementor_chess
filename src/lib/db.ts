@@ -1,6 +1,14 @@
 import type { GameInfo, PositionEval } from '../analysis/types.ts'
 import { inCloud, session } from './cloud.ts'
-import { listAnalyzedGames, readAnalysis, readGame, removeAllGames, writeAnalysis, writeGame } from './cloud-docs.ts'
+import {
+  listAnalyzedGames,
+  readAnalyses,
+  readGame,
+  removeAllGames,
+  writeAnalysis,
+  writeGame,
+  writeLibrary,
+} from './cloud-docs.ts'
 import { loadMeta, saveMeta } from './settings.ts'
 import { OWNER } from './sync.ts'
 import type { Prefs } from './types.ts'
@@ -31,6 +39,23 @@ async function get<T>(store: string, key: string): Promise<T | undefined> {
     })
   } catch {
     return undefined
+  }
+}
+async function getMany<T>(store: string, keys: string[]): Promise<(T | undefined)[]> {
+  try {
+    const tx = (await open()).transaction(store)
+    return await Promise.all(
+      keys.map(
+        (key) =>
+          new Promise<T | undefined>((res, rej) => {
+            const r = tx.objectStore(store).get(key)
+            r.onsuccess = () => res(r.result as T | undefined)
+            r.onerror = () => rej(r.error)
+          }),
+      ),
+    )
+  } catch {
+    return keys.map(() => undefined)
   }
 }
 async function put(store: string, key: string, value: unknown): Promise<void> {
@@ -72,21 +97,29 @@ export async function saveAnalysis(id: string, evals: PositionEval[], prefs: Pre
 
 const missing = new Set<string>()
 
-export async function loadAnalysis(id: string): Promise<PositionEval[] | null | undefined> {
-  const local = await get<PositionEval[] | null>('analyses', id)
-  if (local || !synced(id)) return local
+export async function loadAnalyses(ids: string[]): Promise<Map<string, PositionEval[] | null | undefined>> {
+  const local = await getMany<PositionEval[] | null>('analyses', ids)
+  const out = new Map(ids.map((id, i) => [id, local[i]]))
+  const absent = ids.filter((id) => !out.get(id) && synced(id))
+  if (!absent.length) return out
   const remote = await inCloud(async (s) => {
-    const key = `${s.uid}/${id}`
-    if (missing.has(key)) return undefined
-    const found = await readAnalysis(s, id)
-    if (!found) missing.add(key)
+    const ask = absent.filter((id) => !missing.has(`${s.uid}/${id}`))
+    if (!ask.length) return undefined
+    const found = await readAnalyses(s, ask)
+    for (const id of ask) if (!found.has(id)) missing.add(`${s.uid}/${id}`)
     return found
   })
-  if (!remote) return local
-  await put('analyses', id, remote.evals)
-  if (remote.prefs) saveMeta(id, remote.prefs)
-  return remote.evals
+  await Promise.all(
+    [...(remote ?? [])].map(async ([id, { evals, prefs }]) => {
+      out.set(id, evals)
+      await put('analyses', id, evals)
+      if (prefs) saveMeta(id, prefs)
+    }),
+  )
+  return out
 }
+
+export const loadAnalysis = async (id: string) => (await loadAnalyses([id])).get(id)
 
 export async function analyzedGames(max: number): Promise<GameInfo[]> {
   const found = new Map<string, GameInfo>()
@@ -100,10 +133,9 @@ export async function analyzedGames(max: number): Promise<GameInfo[]> {
       r.onsuccess = () => res(r.result as string[])
       r.onerror = () => rej(r.error)
     })
-    for (const id of keys.filter(synced)) {
-      const game = await get<GameInfo>('games', id)
-      if (game) found.set(id, game)
-    }
+    const ids = keys.filter(synced)
+    const games = await getMany<GameInfo>('games', ids)
+    games.forEach((game, i) => game && found.set(ids[i]!, game))
   } catch {}
   for (const game of (await inCloud((s) => listAnalyzedGames(s, max))) ?? []) found.set(game.id, game)
   return [...found.values()].sort((a, b) => b.date - a.date).slice(0, max)
@@ -118,13 +150,15 @@ export async function uploadLocal(): Promise<void> {
   })
   const s = await session()
   if (!s) return
-  for (const id of keys.filter(synced)) {
-    const game = await get<GameInfo>('games', id)
-    if (!game) continue
-    const evals = await get<PositionEval[] | null>('analyses', id)
-    if (evals) await writeAnalysis(s, id, evals, { game, prefs: loadMeta(id), imported: true })
-    else await writeGame(s, game)
-  }
+  const ids = keys.filter(synced)
+  const [games, evals] = await Promise.all([
+    getMany<GameInfo>('games', ids),
+    getMany<PositionEval[] | null>('analyses', ids),
+  ])
+  await writeLibrary(
+    s,
+    games.flatMap((game, i) => (game ? [{ game, evals: evals[i], prefs: loadMeta(ids[i]!) }] : [])),
+  )
 }
 
 export async function clearAllGames() {

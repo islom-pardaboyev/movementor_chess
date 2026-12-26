@@ -1,12 +1,13 @@
+import { useState } from 'react'
+import { MoveIcon } from '../../components/MoveIcon.tsx'
+import { Ribbon } from '../../components/Ribbon.tsx'
 import { useT } from '../../i18n/index.tsx'
-import { Badge } from './Badge.tsx'
 import { Board } from './Board.tsx'
 import { evalAt, evalText, moveQuality, piecesAt, xy } from './board.ts'
-import { GAME } from './game.ts'
-import { Graph } from './Graph.tsx'
+import { BEST_SQUARES, GAME } from './game.ts'
+import { terrain } from './terrain.ts'
 
-const PLY = 18
-const PLAYED = GAME[PLY - 1]!
+const TURNING = 18
 
 function Arrow({ from, to, color }: { from: string; to: string; color: string }) {
   const [x1, y1] = xy(from).map((v) => v + 0.5) as [number, number]
@@ -25,50 +26,62 @@ function Arrow({ from, to, color }: { from: string; to: string; color: string })
 export function ReviewStory() {
   const { t: T } = useT()
   const t = T.landing
-  const before = evalText(evalAt(PLY - 1))
-  const after = evalText(evalAt(PLY))
-  const quality = moveQuality(PLY)!
+  const [ply, setPly] = useState(TURNING)
+  const [san, from, to, , , bestSan] = GAME[ply - 1]!
+  const quality = moveQuality(ply)!
+  const best = BEST_SQUARES[ply - 1]!
+  const no = `${Math.ceil(ply / 2)}${ply % 2 ? '. ' : '… '}`
+  const before = evalText(evalAt(ply - 1))
+  const same = bestSan === san
+  const turning = ply === TURNING
+  const played = ply % 2 ? t.playedW : t.played
   return (
-    <section className="lp-w lp-sec lp-story">
-      <div className="lp-bh rv">
-        <h2>{t.revH}</h2>
-        <p className="lp-lead">{t.revD}</p>
-      </div>
-      <div className="lp-graphcard rv">
-        <Graph cursor={PLY} marks />
+    <section className="lp-w lp-sec">
+      <h2 className="lp-ani">{t.revH}</h2>
+      <p className="lp-lead lp-ani">{t.revD}</p>
+      <div className="lp-graphcard lp-ani">
+        <Ribbon
+          wins={terrain.wins}
+          rows={terrain.rows}
+          ply={ply}
+          label={t.revH}
+          height={190}
+          onSelect={(p) => setPly(Math.max(1, p))}
+        />
       </div>
       <div className="lp-pair">
-        <figure className="rv">
+        <figure className="lp-ani">
           <figcaption>
-            <Badge quality={quality} />
+            <MoveIcon q={quality} size={44} />
             <span>
-              <h3>{t.played}</h3>
-              <span className="num">{t.playedLine(before, after)}</span>
+              <b>{played}</b>
+              <span className="num">{t.playedLine(no + san, before, evalText(evalAt(ply)))}</span>
             </span>
           </figcaption>
           <Board
-            label={t.played}
-            pieces={piecesAt(PLY)}
-            last={[PLAYED[1], PLAYED[2]]}
-            badge={{ square: PLAYED[2], quality }}
-            tick={0}
+            coords
+            label={played}
+            pieces={piecesAt(ply)}
+            last={[from, to]}
+            badge={{ square: to, quality }}
+            tick={ply}
           >
-            <Arrow from="c3" to="b5" color="var(--q-blunder)" />
+            {turning && <Arrow from="c3" to="b5" color="var(--q-blunder)" />}
           </Board>
-          <p>{t.playedD}</p>
+          <p>{turning ? t.playedD : T.home.legend[quality]}</p>
         </figure>
-        <figure className="rv">
+        <figure className="lp-ani">
           <figcaption>
-            <Badge quality="best" />
+            <MoveIcon q="best" size={44} />
             <span>
-              <h3>{t.better}</h3>
-              <span className="num">{t.betterLine(before)}</span>
+              <b>{t.better}</b>
+              <span className="num">{same ? t.sameLine(no + san) : t.betterLine(no + bestSan, before)}</span>
             </span>
           </figcaption>
-          <Board label={t.better} pieces={piecesAt(PLY - 1)} last={[]} badge={null} tick={0}>
-            <Arrow from="e8" to="d8" color="var(--q-best)" />
+          <Board coords label={t.better} pieces={piecesAt(ply - 1)} last={[]} badge={null} tick={0}>
+            <Arrow from={best.slice(0, 2)} to={best.slice(2)} color="var(--q-best)" />
           </Board>
-          <p>{t.betterD}</p>
+          <p>{turning ? t.betterD : same ? t.sameD : t.otherD}</p>
         </figure>
       </div>
     </section>

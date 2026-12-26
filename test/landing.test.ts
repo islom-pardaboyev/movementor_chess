@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Chess } from 'chess.js'
-import { GAME } from '../src/features/landing/game.ts'
+import { BEST_SQUARES, GAME } from '../src/features/landing/game.ts'
 import { ANSWER, DRILL_PLY, LEGAL } from '../src/features/landing/puzzle.ts'
 
 const after = (plies: number) => {
@@ -25,5 +25,14 @@ test('mashqdagi yurishlar chess.js bilan bir xil', () => {
     const ours = Object.entries(LEGAL[step]!).map(([from, to]) => [from, new Set(to)])
     assert.deepEqual(Object.fromEntries(ours), real)
     assert.ok(c.moves({ verbose: true }).some((m) => m.from === ANSWER[step]![0] && m.to === ANSWER[step]![1]))
+  })
+})
+
+test('eng yaxşi yuriş kataklari SAN bilan mos', () => {
+  const c = new Chess()
+  GAME.forEach(([san, , , , , best], i) => {
+    const m = new Chess(c.fen()).move(best)
+    assert.equal(BEST_SQUARES[i], m.from + m.to, best)
+    c.move(san)
   })
 })

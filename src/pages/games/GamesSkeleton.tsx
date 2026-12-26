@@ -13,15 +13,10 @@ export function GamesSkeleton({ label, rows = 6 }: { label: string; rows?: numbe
               <div className="skel" style={{ width: '60%', height: 16 }} />
               <div className="skel" style={{ width: '40%', height: 12 }} />
             </div>
-            <div className="gm-outcome">
-              <div className="skel" style={{ width: '60%', height: 14 }} />
+            <div className="gm-rb">
+              <div className="skel" style={{ width: '100%', height: 60, borderRadius: 10 }} />
             </div>
-            <div className="gm-when">
-              <div className="skel" style={{ width: 96, height: 12 }} />
-            </div>
-            <div className="gm-act">
-              <div className="skel" style={{ width: '100%', height: 44, borderRadius: 10 }} />
-            </div>
+            <div className="skel gm-go" style={{ height: 44, borderRadius: 11 }} />
           </div>
         ))}
       </div>

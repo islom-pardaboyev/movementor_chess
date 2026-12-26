@@ -47,7 +47,7 @@ export function pageHtml(html: string, page: PublicPage, site: string | null): s
     )
     .replaceAll(baseTitle, () => esc(title))
     .replaceAll(baseText, () => esc(text))
-    .replace('<html lang="uz">', `<html lang="${page.lang}">`)
+    .replace('<html lang="uz"', `<html lang="${page.lang}"`)
     .replace('content="uz_UZ"', `content="${LOCALE[page.lang]}"`)
   if (!site) return out
   const url = site + page.path
@@ -68,7 +68,7 @@ export function pageHtml(html: string, page: PublicPage, site: string | null): s
     .replaceAll('content="/social/', `content="${site}/social/`)
     .replace(
       '"operatingSystem": "Web",',
-      `"operatingSystem": "Web", "url": "${url}", "image": "${site}/social/og-image.jpg?v=2", "isAccessibleForFree": true,`,
+      `"operatingSystem": "Web", "url": "${url}", "image": "${site}/social/og-image.jpg?v=3", "isAccessibleForFree": true,`,
     )
     .replace('</head>', () => `  ${head.join('\n    ')}\n  </head>`)
   return out

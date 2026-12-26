@@ -27,16 +27,16 @@ export function WrappedBand() {
   return (
     <section id="wrapped" className="lp-wrapped">
       <div className="lp-w">
-        <div className="rv">
+        <div className="lp-ani">
           <h2>{t.wrH}</h2>
           <p className="lp-lead">{t.wrD}</p>
-          <Link className="btn btn-lg lp-wrapped-go" to={`/auth?next=${WRAPPED_PATH}`}>
+          <Link className="btn btn-p lp-go lp-wrapped-go" to={`/auth?next=${WRAPPED_PATH}`}>
             {T.ui.home.wrappedOpen}
             <Arrow />
           </Link>
           <p className="lp-wrapped-note">{t.wrNote}</p>
         </div>
-        <div className="lp-wrapped-cards rv">
+        <div className="lp-wrapped-cards lp-ani">
           <Suspense fallback={null}>
             <Peek lang={lang} />
           </Suspense>

@@ -8,7 +8,7 @@ import { useDrills } from '../../features/drills/useDrills.ts'
 import { useSolvedDrills } from '../../features/drills/useSolvedDrills.ts'
 import { useT } from '../../i18n/index.tsx'
 import { GameView } from './GameView.tsx'
-import { Back, Shell } from './parts.tsx'
+import { Back, GoalTag, Shell } from './parts.tsx'
 
 export function DrillPlay() {
   const { id } = useParams()
@@ -17,7 +17,7 @@ export function DrillPlay() {
   const state = useDrills()
   const drill = state.status === 'ready' ? state.drills.find((d) => d.id === id) : undefined
   return (
-    <Shell>
+    <Shell board>
       {state.status === 'loading' && (
         <div className="dr-play" role="status" aria-label={T.games.loading}>
           <div className="dr-boardcol" aria-hidden="true">
@@ -67,8 +67,11 @@ function Play({ drill, all }: { drill: Drill; all: Drill[] }) {
         }}
         head={
           <div>
-            <div className="dr-kicker">
-              {t.categories[drill.category]} · {t.levels[drill.level]} · {t.goals[drill.goal]}
+            <div className="dr-meta">
+              <GoalTag goal={drill.goal} />
+              <span className="muted">
+                {t.levels[drill.level]} · {t.categories[drill.category]}
+              </span>
             </div>
             <h1 className="h dr-title">{drill.title[lang]}</h1>
             <p className="dr-goal">

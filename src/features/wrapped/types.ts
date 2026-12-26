@@ -39,6 +39,73 @@ export interface PlayTime {
   day: number
   night: number
   bullet: boolean
+  peak: number
+  late: number
+  winBefore: number | null
+  winAfter: number | null
+}
+
+export interface MonthResult {
+  win: number
+  draw: number
+  loss: number
+}
+
+export interface Moves {
+  pieces: Record<'k' | 'q' | 'r' | 'b' | 'n', number>
+  visits: number[]
+  top: { square: string; count: number; piece: PieceSymbol }
+  least: { square: string; count: number }
+}
+
+export interface FavouriteLine {
+  side: Color
+  total: number
+  moves: string[]
+  n: number
+  name: string
+  win: number
+}
+
+export interface Think {
+  seconds: number
+  median: number
+  move: number
+  gameId: string
+  end: number
+  outcome: Outcome
+}
+
+export interface Mates {
+  n: number
+  piece: PieceSymbol
+  count: number
+  fastest: number
+}
+
+export interface Streak {
+  n: number
+  from: number
+  to: number
+}
+
+export interface Style {
+  attack: number | null
+  speed: number | null
+  night: number | null
+}
+
+export interface Comeback {
+  count: number
+  best: {
+    gameId: string
+    foe: string
+    end: number
+    ply: number
+    deficit: number
+    balance: number[]
+    mated: boolean
+  }
 }
 
 export interface Opening {
@@ -87,6 +154,15 @@ export interface YearData {
   bestWin: BestWin | null
   quiet: { kind: QuietKind; n: number }
   legend: Legend | null
+  months: MonthResult[]
+  hours: number
+  moves: Moves | null
+  line: FavouriteLine | null
+  think: Think | null
+  mates: Mates | null
+  streak: Streak | null
+  versus: Outcome[]
+  style: Style
 }
 
 export interface BrilliantMove {
@@ -113,10 +189,24 @@ export type Brilliant =
 
 export interface WrappedData extends YearData {
   brilliant: Brilliant
+  comeback: Comeback | null
 }
 
 export type CardId =
-  'intro' | 'games' | 'rating' | 'time' | 'openings' | 'nemesis' | 'best' | 'brilliant' | 'legend' | 'summary'
+  | 'intro'
+  | 'total'
+  | 'time'
+  | 'piece'
+  | 'square'
+  | 'opening'
+  | 'think'
+  | 'comeback'
+  | 'rivals'
+  | 'mates'
+  | 'brilliant'
+  | 'rating'
+  | 'style'
+  | 'summary'
 
 export interface Candidate {
   gameId: string

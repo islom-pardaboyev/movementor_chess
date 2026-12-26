@@ -15,6 +15,18 @@ export function useLiveEval(fens: string[], prefs: Prefs) {
   const [done, setDone] = useState<ReadonlySet<string>>(new Set())
   const next = [...fens].reverse().find((f) => !done.has(f))
 
+  useEffect(
+    () => () => {
+      engine.current?.e.terminate()
+      engine.current = null
+      busy.current = null
+      setDone(new Set())
+      setEvals({})
+      setFailed(false)
+    },
+    [prefs.model],
+  )
+
   useEffect(() => {
     if (!next || failed) return
     if (busy.current) {
@@ -48,15 +60,6 @@ export function useLiveEval(fens: string[], prefs: Prefs) {
       })
       .catch(() => setFailed(true))
   }, [next, turn, failed, prefs.model, prefs.depth])
-
-  useEffect(
-    () => () => {
-      engine.current?.e.terminate()
-      engine.current = null
-      busy.current = null
-    },
-    [],
-  )
 
   return { evals, failed }
 }

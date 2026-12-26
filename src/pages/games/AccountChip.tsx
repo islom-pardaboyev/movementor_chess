@@ -68,20 +68,20 @@ export function AccountChip({ name, me, loading, updated, editing, onName, onEdi
         >
           {shown}
         </button>
-        <span className="muted" role="status">
-          {loading ? u.updating : u.connected}
+        <span className="muted num" role="status">
+          {loading ? u.updating : updated || u.connected}
         </span>
       </div>
       <button
         type="button"
-        className="ed-btn ed-btn--secondary"
+        className="ed-btn ed-btn--secondary gm-refresh"
+        aria-label={u.refresh}
         title={updated ? u.updated(updated) : u.refreshGames}
         aria-busy={loading}
         disabled={loading || !shown.trim()}
         onClick={() => onLoad(shown)}
       >
         <Icon name="refresh" size={18} className={loading ? 'gm-spin' : undefined} />
-        {u.refresh}
       </button>
     </>
   )

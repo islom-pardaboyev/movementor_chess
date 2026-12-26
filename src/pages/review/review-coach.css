@@ -1,8 +1,24 @@
 .rv-coach {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  height: clamp(236px, 42dvh, 340px);
+  overflow: hidden;
+}
+.rv-coach-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
-  padding: 14px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 14px;
+  mask-image: linear-gradient(to bottom, black calc(100% - 22px), transparent);
+}
+.rv-coach-body > * {
+  flex: none;
 }
 .rv-coach-top {
   display: flex;
@@ -21,15 +37,28 @@
   gap: 8px;
 }
 .rv-coach-acts .ed-btn {
+  position: relative;
   flex: 1 1 auto;
-  padding-inline: 12px;
+  padding-inline: 14px;
 }
 .rv-coach-acts:empty {
   display: none;
 }
 .rv-coach-acts [aria-pressed='true'] {
-  background: var(--active-row);
-  color: var(--accent-text);
+  background: var(--p-soft);
+  color: var(--p-text);
+}
+.rv-kh {
+  display: none;
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  background: var(--p);
+  border-color: var(--p);
+  color: var(--on-p);
+}
+:root[data-keys] .rv-kh {
+  display: inline-grid;
 }
 .rv-ideas {
   display: flex;
@@ -93,39 +122,43 @@
   background: var(--arrow-reply);
 }
 .rv-coach-start {
-  width: 38px;
-  height: 38px;
-  background: var(--action);
-  color: var(--on-action);
+  width: 40px;
+  height: 40px;
+  background: var(--p);
+  color: var(--on-p);
   font-size: 20px;
 }
 .rv-coach-head {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
+  flex-direction: column;
+  gap: 2px;
 }
 .rv-coach-head b {
-  font-size: 22px;
+  font-size: 21px;
+  line-height: 1.2;
 }
 .rv-coach-head span {
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14px;
 }
 .rv-ev {
   flex: none;
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--piece-black);
+  display: inline-grid;
+  place-items: center;
+  min-width: 58px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--board-light);
+  color: #1c1b19;
   font-weight: 800;
-  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border: 1px solid var(--edge);
 }
 .rv-ev.dark {
-  background: var(--piece-black);
-  color: rgba(255, 255, 255, 0.92);
+  background: var(--night);
+  color: #fff;
 }
 body:has(.rv) .fb-fab {
   display: none;

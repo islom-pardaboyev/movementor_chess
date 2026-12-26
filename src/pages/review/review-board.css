@@ -1,27 +1,46 @@
 .rv {
   width: 100%;
-  max-width: 1360px;
+  max-width: calc(100dvh + 704px);
   margin: 0 auto;
-  padding: 24px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-  align-items: flex-start;
-  justify-content: center;
+  padding: 8px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, calc(100dvh - 64px)) minmax(360px, 1fr);
+  align-items: start;
+  gap: 16px;
 }
 .rv-board {
-  flex: 999 1 560px;
-  min-width: 0;
-  max-width: 794px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
 }
-@media (min-width: 1024px) {
-  .rv-board {
-    max-width: clamp(480px, calc(100vh - 160px), 794px);
-    flex-basis: 480px;
-  }
+.rv-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rv-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+.rv-deck .rv-nav {
+  justify-content: center;
+}
+.rv-graph {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+.rv-tools {
+  display: flex;
+  gap: 8px;
+}
+.rv-flag {
+  width: 44px;
+  padding: 0;
 }
 .rv-board-row {
   display: flex;
@@ -35,29 +54,30 @@
 }
 .evalbar {
   position: relative;
-  width: 22px;
+  width: 24px;
   flex: none;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   overflow: hidden;
-  background: var(--piece-black);
-  box-shadow: var(--shadow-board);
+  background: var(--night);
+  border: 1px solid var(--edge);
 }
 .evalfill {
   position: absolute;
   left: 0;
   right: 0;
-  background: #f4f4f2;
-  transition: height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: var(--board-light);
+  transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .evalnum {
   position: absolute;
   left: 0;
   right: 0;
   text-align: center;
-  font: 800 9px var(--font-heading);
+  font: 800 10px var(--font-heading);
+  letter-spacing: -0.04em;
 }
 .evalnum.on-white {
-  color: var(--piece-black);
+  color: #1c1b19;
 }
 .evalnum.on-black {
   color: #fff;
@@ -80,15 +100,15 @@
 .rv-letter {
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 15px;
 }
 .rv-letter.w {
-  background: #f4f4f2;
-  color: var(--piece-black);
+  background: var(--board-light);
+  color: #1c1b19;
 }
 .rv-letter.b {
   background: var(--piece-black);
@@ -116,22 +136,22 @@
 }
 .rv-pacc {
   margin-left: auto;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--fill-quiet);
-  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--soft);
+  font: 800 13px/18px var(--font-heading);
 }
-.rv-pacc.best {
-  background: var(--active-row);
-  color: var(--accent-text);
+.rv-pacc.mine {
+  background: var(--p-soft);
+  color: var(--p-text);
 }
 .rv-side {
-  flex: 1 1 400px;
-  min-width: 0;
-  max-width: 480px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  min-height: 0;
 }
 .rv-top {
   display: flex;

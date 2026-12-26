@@ -15,20 +15,32 @@
   font-size: 16px;
 }
 .pr-code span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 56px;
-  border: 1.5px solid var(--edge);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  font: 800 24px var(--font-mono);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 0.86;
+  border: 2px solid var(--edge);
+  border-radius: 12px;
+  background: var(--raised);
+  font: 800 26px/1 var(--fh);
   pointer-events: none;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
-.pr-code input:focus-visible ~ span.at,
+.pr-code span.on {
+  background: var(--bp);
+  border-color: var(--bp);
+  color: var(--bp-i);
+  animation: pr-pop 0.24s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes pr-pop {
+  from {
+    scale: 0.2;
+    opacity: 0;
+  }
+}
 .pr-code input:focus ~ span.at {
-  border-color: var(--action);
-  box-shadow: 0 0 0 2px var(--focus);
+  border-color: var(--gold);
 }
 .pr-resend {
   align-self: flex-start;
@@ -36,49 +48,26 @@
 .au-link.pr-back {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  margin: 24px auto 0;
+  margin-top: 14px;
   min-height: 44px;
-  font-family: var(--font-heading);
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-}
-.pr-done h1 {
-  margin-top: 24px;
-}
-.pr-mail {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: var(--p-soft);
-  color: var(--accent-text);
-}
-.pr-mail + h1 {
-  margin-top: 24px;
 }
 .au-box .pr-code input[aria-invalid='true'] ~ span {
   border-color: var(--result-loss);
 }
-.pr-done {
-  text-align: center;
+.pr-done h1 {
+  margin-top: 22px;
 }
 .pr-done .au-submit {
-  width: 100%;
   margin-top: 24px;
 }
 .pr-ok {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 68px;
-  height: 68px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--result-win) 22%, transparent);
-  color: var(--win-text);
-  font-size: 34px;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  background: var(--result-win);
+  color: #08210f;
+  animation: pr-pop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1);
 }

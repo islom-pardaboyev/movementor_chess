@@ -97,7 +97,7 @@ export function ProfileCard({ user, onSaved }: { user: User; onSaved: () => void
           />
           <button type="submit" className="ed-btn ed-btn--secondary" disabled={busy || !changed}>
             {busy && <Icon name="spin" size={18} width={3} className="spinning" />}
-            {note === 'saved' ? t.saved : t.save}
+            <span>{note === 'saved' ? t.saved : t.save}</span>
           </button>
         </div>
         <div

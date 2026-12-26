@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icons.tsx'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useT } from '../../i18n/index.tsx'
@@ -35,7 +36,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       {children}
       {canSend && !hidden && (
         <button type="button" className="fb-fab" onClick={open}>
-          {T.feedback.open}
+          <Icon name="edit" size={20} />
+          <span>{T.feedback.open}</span>
         </button>
       )}
       {(shown || reporting) && canSend && (
