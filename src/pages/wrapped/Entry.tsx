@@ -8,6 +8,7 @@ import { Mark } from './Brand.tsx'
 
 import { PIECE } from './cards/pieces.ts'
 import { vars } from './cards/format.ts'
+import { NameInput } from '../../features/name-search/NameInput.tsx'
 
 const SQUARES = yearSquares(WRAPPED_YEAR)
 const TONE = { light: undefined, shade: 'ws-k', gold: 'ws-g' } as const
@@ -35,7 +36,7 @@ export function NameForm({ t, initial, problem, focus, onSubmit }: FormProps) {
       <label className="ws-label" htmlFor="ws-user">
         {t.entry.label}
       </label>
-      <input
+      <NameInput
         id="ws-user"
         className="ws-inp"
         value={name}
@@ -47,8 +48,8 @@ export function NameForm({ t, initial, problem, focus, onSubmit }: FormProps) {
         placeholder={SAMPLE.user}
         aria-describedby="ws-hint"
         aria-invalid={error ? true : undefined}
-        onChange={(e) => {
-          setName(e.target.value)
+        onValue={(v) => {
+          setName(v)
           setBad(false)
         }}
       />

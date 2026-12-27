@@ -8,6 +8,7 @@ import { chanceAt, moveQuality, piecesAt, PLIES } from './board.ts'
 import { GAME } from './game.ts'
 import { Line, Solid, Tick } from './icons.tsx'
 import { CHESS_NAME } from './pending.ts'
+import { NameInput } from '../name-search/NameInput.tsx'
 import { terrain, terrainTop } from './terrain.ts'
 import { useMoveText } from './useMoveText.ts'
 
@@ -71,11 +72,11 @@ export function Hero({ onOpenGames }: { onOpenGames: (name: string) => void }) {
               {t.nameLabel}
             </label>
             <div className="lp-ask">
-              <input
+              <NameInput
                 id="lp-name"
                 value={name}
-                onChange={(e) => {
-                  setName(e.target.value)
+                onValue={(v) => {
+                  setName(v)
                   setError(null)
                 }}
                 placeholder={t.ph}

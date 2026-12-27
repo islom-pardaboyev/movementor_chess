@@ -177,3 +177,16 @@
     animation: none;
   }
 }
+
+.ob .ns {
+  flex: none;
+  flex-direction: column;
+}
+.ob .ns > input {
+  flex: none;
+}
+.ob .ns .ns-pop {
+  position: static;
+  width: auto;
+  margin-top: 6px;
+}

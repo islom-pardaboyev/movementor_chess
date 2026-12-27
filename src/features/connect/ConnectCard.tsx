@@ -6,6 +6,7 @@ import { MAIN_THEME } from '../../pieces/catalog.ts'
 import { Piece } from '../../pieces/Piece.tsx'
 import { FieldError } from '../auth-form/FieldError.tsx'
 import { CHESS_NAME } from '../landing/pending.ts'
+import { NameInput } from '../name-search/NameInput.tsx'
 import type { ConnectCardProps } from './types.ts'
 import './connect.css'
 
@@ -41,7 +42,7 @@ export function ConnectCard({ name, status, onName, onSubmit, onPgn }: ConnectCa
           <label className="ed-field__label" htmlFor="cn-name">
             {t.label}
           </label>
-          <input
+          <NameInput
             id="cn-name"
             className="ed-input"
             value={name}
@@ -51,8 +52,8 @@ export function ConnectCard({ name, status, onName, onSubmit, onPgn }: ConnectCa
             spellCheck={false}
             aria-invalid={!!error}
             aria-describedby={error ? 'cn-err' : 'cn-hint'}
-            onChange={(e) => {
-              onName(e.target.value)
+            onValue={(v) => {
+              onName(v)
               setLocal('')
               setEdited(true)
             }}

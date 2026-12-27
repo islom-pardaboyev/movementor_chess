@@ -661,6 +661,11 @@ export const ru: Dict = {
       you: 'вы',
       depthN: (d: number): string => `глубина ${d}`,
     },
+    nameSearch: {
+      list: 'Похожие имена на Chess.com',
+      searching: 'Ищем имя…',
+      none: 'Похожие имена не найдены',
+    },
     connect: {
       label: 'Ваше имя на Chess.com',
       placeholder: 'Например: your_name_1',

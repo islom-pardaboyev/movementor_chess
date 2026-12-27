@@ -639,6 +639,11 @@ export const uz = {
       you: 'siz',
       depthN: (d: number): string => `çuqurlik ${d}`,
     },
+    nameSearch: {
+      list: 'Öxşaş Chess.com nomlari',
+      searching: 'Nom qidirilyapti…',
+      none: 'Öxşaş nom topilmadi',
+    },
     connect: {
       label: 'Chess.com nomingiz',
       placeholder: 'Masalan: your_name_1',

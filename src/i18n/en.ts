@@ -647,6 +647,11 @@ export const en: Dict = {
       you: 'you',
       depthN: (d: number): string => `depth ${d}`,
     },
+    nameSearch: {
+      list: 'Similar Chess.com names',
+      searching: 'Searching username…',
+      none: 'No similar names found',
+    },
     connect: {
       label: 'Your Chess.com name',
       placeholder: 'Example: your_name_1',

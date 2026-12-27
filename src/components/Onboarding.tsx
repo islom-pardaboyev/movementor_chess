@@ -8,6 +8,7 @@ import { useTheme } from '../lib/theme.ts'
 import { Board } from './Board.tsx'
 import { MoveIcon } from './MoveIcon.tsx'
 import { Ribbon } from './Ribbon.tsx'
+import { NameInput } from '../features/name-search/NameInput.tsx'
 import './Onboarding.css'
 
 const PUZZLE = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4'
@@ -87,7 +88,7 @@ export function Onboarding({ onName, onClose, onTour }: Props) {
             {t.nameTitle}
           </h2>
           <p>{t.nameText}</p>
-          <input
+          <NameInput
             className="ed-input"
             aria-label={T.games.userLabel}
             placeholder={T.games.userPlaceholder}
@@ -96,7 +97,7 @@ export function Onboarding({ onName, onClose, onTour }: Props) {
             spellCheck={false}
             autoFocus
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onValue={setName}
           />
           <button type="submit" className="ed-btn ed-btn--primary" disabled={!name.trim()}>
             {t.next}

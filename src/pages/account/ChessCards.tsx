@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icons.tsx'
 import { SegSelect } from '../../components/SegSelect.tsx'
 import { Switch } from '../../components/Switch.tsx'
 import { FIRST_FILTERS } from '../../features/preferences/rules.ts'
+import { NameInput } from '../../features/name-search/NameInput.tsx'
 import { setAccountPrefs, useAccountPrefs } from '../../features/preferences/store.ts'
 import { useT } from '../../i18n/index.tsx'
 import { ChessComError, fetchArchives } from '../../lib/chesscom.ts'
@@ -60,7 +61,7 @@ export function ChessCard({ onNote }: { onNote: (note: ChessNote | null) => void
           {t.chessName}
         </label>
         <div className="ac-field">
-          <input
+          <NameInput
             id="ac-user"
             className="ed-input"
             value={value}
@@ -69,8 +70,8 @@ export function ChessCard({ onNote }: { onNote: (note: ChessNote | null) => void
             spellCheck={false}
             aria-describedby="ac-user-hint"
             aria-invalid={!!error}
-            onChange={(e) => {
-              setDraft(e.target.value)
+            onValue={(v) => {
+              setDraft(v)
               setError('')
               setFound(false)
             }}

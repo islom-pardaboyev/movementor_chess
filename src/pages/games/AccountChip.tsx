@@ -1,5 +1,6 @@
 import { useEffect, useRef, type FormEvent } from 'react'
 import { Icon } from '../../components/Icons.tsx'
+import { NameInput } from '../../features/name-search/NameInput.tsx'
 import { useT } from '../../i18n/index.tsx'
 
 interface Props {
@@ -34,7 +35,7 @@ export function AccountChip({ name, me, loading, updated, editing, onName, onEdi
         <label className="sr-only" htmlFor="gm-user">
           {t.userLabel}
         </label>
-        <input
+        <NameInput
           id="gm-user"
           ref={input}
           value={name}
@@ -42,7 +43,7 @@ export function AccountChip({ name, me, loading, updated, editing, onName, onEdi
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          onChange={(e) => onName(e.target.value)}
+          onValue={onName}
           onKeyDown={(e) => {
             if (e.key !== 'Escape') return
             onName(me)

@@ -15,6 +15,7 @@ import { Hero } from './Hero.tsx'
 import { HeroSkeleton } from './HomeSkeleton.tsx'
 import { Recent } from './Recent.tsx'
 import { YearCard } from './YearCard.tsx'
+import { NameInput } from '../../features/name-search/NameInput.tsx'
 import './HomeUser.css'
 
 const noop = () => {}
@@ -57,14 +58,14 @@ export function HomeUser() {
             </label>
             <div className="hu-input">
               <Icon name="user" size={18} width={2} />
-              <input
+              <NameInput
                 id="hu-user"
                 value={name}
                 placeholder={t.placeholder}
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                onChange={(e) => setName(e.target.value)}
+                onValue={setName}
               />
             </div>
             <button type="submit" className="ed-btn ed-btn--secondary">
