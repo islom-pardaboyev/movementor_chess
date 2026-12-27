@@ -10,3 +10,8 @@ export async function startReview(game: GameInfo, user: User | null, navigate: N
   const target = reviewed ? `/review/${game.id}` : `/review/${game.id}/setup`
   navigate(user || reviewed ? target : `/auth?next=${encodeURIComponent(target)}`)
 }
+
+export async function rerunReview(game: GameInfo, navigate: NavigateFunction, me?: string) {
+  await saveGame({ ...game, me })
+  navigate(`/review/${game.id}/setup`)
+}

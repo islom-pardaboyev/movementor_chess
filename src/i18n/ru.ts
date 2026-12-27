@@ -1063,6 +1063,7 @@ export const ru: Dict = {
       phases: { opening: 'Дебют', middlegame: 'Миттельшпиль', endgame: 'Эндшпиль' },
       noMoments: 'Зевков и упущенных возможностей нет.',
       rerun: 'Проанализировать заново',
+      rerunFull: 'Проанализировать с Full',
       disagree: 'Не согласен с оценкой',
       play: 'Воспроизвести',
       graph: 'График оценки',

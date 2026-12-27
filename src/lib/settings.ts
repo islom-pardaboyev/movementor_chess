@@ -12,6 +12,7 @@ export const MODELS: Record<ModelId, { url: string; wasm: string; workers: numbe
   full: { url: '/engine/stockfish-19-single.js', wasm: '/engine/stockfish-19-single.wasm', workers: 2, mb: 99 },
 }
 export const DEPTHS = [8, 10, 12, 14, 16, 18, 20]
+export const DEEP: Prefs = { model: 'full', depth: 18 }
 export function estimateSeconds(model: ModelId, depth: number, positions: number): number {
   const perPos = 0.04 * 1.6 ** (depth - 8) * (model === 'full' ? 1.7 : 1)
   const workers = Math.max(1, Math.min(MODELS[model].workers, (navigator.hardwareConcurrency || 2) - 1))

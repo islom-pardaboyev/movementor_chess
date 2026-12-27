@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { classify, summarize } from '../../analysis/classify.ts'
 import { SetupBoard } from './SetupBoard.tsx'
 import { Header } from '../../components/Header.tsx'
@@ -10,7 +10,7 @@ import { useT } from '../../i18n/index.tsx'
 import { useAuth } from '../../lib/auth-context.tsx'
 import { loadComplete, loadGameById } from '../../lib/game.ts'
 import { moveList } from '../../lib/pgn.ts'
-import { estimateSeconds, loadMeta, loadPrefs, MODELS, savePrefs } from '../../lib/settings.ts'
+import { DEEP, estimateSeconds, loadMeta, loadPrefs, MODELS, savePrefs } from '../../lib/settings.ts'
 import type { ModelId, Prefs } from '../../lib/types.ts'
 import { RunView } from './RunView.tsx'
 import { PRESETS, SetupForm } from './SetupForm.tsx'
@@ -20,6 +20,7 @@ import './Setup.css'
 
 export function Setup() {
   const { id = '' } = useParams()
+  const wantsFull = useSearchParams()[0].get('model') === 'full'
   const { t: T } = useT()
   const t = T.ui.setup
   const nav = useNavigate()
@@ -27,9 +28,9 @@ export function Setup() {
   const [load, setLoad] = useState<Load>({ s: 'loading' })
   const { phase, evals, count, ready, start: runAnalysis, cancel } = useAnalysisRun(id)
   useSeo('setup', { noindex: true })
-  const [prefs, setPrefs] = useState<Prefs>(loadPrefs)
+  const [prefs, setPrefs] = useState<Prefs>(() => (wantsFull ? DEEP : loadPrefs()))
   const [fullOk, setFullOk] = useState<boolean | null>(null)
-  const [remember, setRemember] = useState(true)
+  const [remember, setRemember] = useState(!wantsFull)
   useEffect(() => {
     let live = true
     setLoad({ s: 'loading' })

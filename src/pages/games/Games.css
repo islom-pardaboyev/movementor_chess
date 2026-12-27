@@ -394,6 +394,11 @@ aside.gm-pv {
   min-height: 48px;
   margin-top: 18px;
 }
+.gm-pv .gm-rerun {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+}
 .gm-sheet {
   width: 100%;
   max-width: 520px;

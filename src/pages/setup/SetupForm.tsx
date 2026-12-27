@@ -2,14 +2,14 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '../../components/Icons.tsx'
 import { Switch } from '../../components/Switch.tsx'
 import { useT } from '../../i18n/index.tsx'
-import { DEPTHS, MODELS } from '../../lib/settings.ts'
+import { DEEP, DEPTHS, MODELS } from '../../lib/settings.ts'
 import type { ModelId, Prefs } from '../../lib/types.ts'
 import { formatEta } from './format.ts'
 
 export const PRESETS: { key: 'quick' | 'balanced' | 'deep'; prefs: Prefs }[] = [
   { key: 'quick', prefs: { model: 'lite', depth: 10 } },
   { key: 'balanced', prefs: { model: 'lite', depth: 14 } },
-  { key: 'deep', prefs: { model: 'full', depth: 18 } },
+  { key: 'deep', prefs: DEEP },
 ]
 const FIND_FROM = [8, 12, 16, 19]
 const BARS = [2, 3, 5]

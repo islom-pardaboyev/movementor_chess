@@ -13,7 +13,7 @@ import { finishIntro, needsIntro } from '../../lib/intro.ts'
 import { useSeo } from '../../features/seo/useSeo.ts'
 import { useT } from '../../i18n/index.tsx'
 import { useAuth } from '../../lib/auth-context.tsx'
-import { startReview } from '../../lib/start-review.ts'
+import { rerunReview, startReview } from '../../lib/start-review.ts'
 import { AccountChip } from './AccountChip.tsx'
 import { GamePanel, GameSheet } from './GamePanel.tsx'
 import { useNarrow } from './useNarrow.ts'
@@ -86,6 +86,7 @@ export function Games() {
     (intro === 'tour' ? listed.find((g) => isNotReviewed(g, statuses)) : undefined) ??
     listed[0]
   const review = () => current && void startReview(current, user, nav, me)
+  const rerun = () => current && void rerunReview(current, nav, me)
   const closeSheet = () => {
     setSheet(false)
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-game="${current?.id}"]`)?.focus())
@@ -271,7 +272,7 @@ export function Games() {
                   )}
                 </div>
                 {current && !narrow && (
-                  <GamePanel game={current} me={me} status={statuses[current.id]} onReview={review} />
+                  <GamePanel game={current} me={me} status={statuses[current.id]} onReview={review} onRerun={rerun} />
                 )}
               </div>
               {current && narrow && (sheet || intro === 'tour') && (
@@ -280,6 +281,7 @@ export function Games() {
                   me={me}
                   status={statuses[current.id]}
                   onReview={review}
+                  onRerun={rerun}
                   onClose={closeSheet}
                 />
               )}

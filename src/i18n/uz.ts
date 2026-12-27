@@ -1039,6 +1039,7 @@ export const uz = {
       phases: { opening: 'Oçiliş', middlegame: 'Örta öyin', endgame: 'Endşpil' },
       noMoments: 'Qöpol xato yoki boy berilgan imkoniyat yöq.',
       rerun: 'Qayta tahlil qiliş',
+      rerunFull: 'Full bilan tahlil qiliş',
       disagree: 'Bu bahoga qoşilmayman',
       play: 'Ijro etiş',
       graph: 'Baholaş grafigi',

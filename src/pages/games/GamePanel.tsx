@@ -13,9 +13,10 @@ interface Props {
   me: string
   status: RowStatus | undefined
   onReview: () => void
+  onRerun: () => void
 }
 
-function Details({ game, me, status, onReview }: Props) {
+function Details({ game, me, status, onReview, onRerun }: Props) {
   const { t: T } = useT()
   const u = T.ui.games
   const f = useGameFacts(game, me)
@@ -63,6 +64,12 @@ function Details({ game, me, status, onReview }: Props) {
       <button type="button" className="ed-btn ed-btn--primary gm-go" data-todo={todo || undefined} onClick={onReview}>
         {status?.reviewed ? u.open : T.games.analyze}
       </button>
+      {status?.reviewed && (
+        <button type="button" className="ed-btn ed-btn--secondary gm-rerun" onClick={onRerun}>
+          <Icon name="refresh" size={18} />
+          {T.ui.review.rerun}
+        </button>
+      )}
     </>
   )
 }

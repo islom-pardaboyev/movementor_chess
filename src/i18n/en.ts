@@ -1048,6 +1048,7 @@ export const en: Dict = {
       phases: { opening: 'Opening', middlegame: 'Middlegame', endgame: 'Endgame' },
       noMoments: 'No blunders or missed chances.',
       rerun: 'Re-run analysis',
+      rerunFull: 'Analyse with Full',
       disagree: 'I disagree with this rating',
       play: 'Play',
       graph: 'Evaluation graph',

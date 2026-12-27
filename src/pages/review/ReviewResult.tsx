@@ -61,6 +61,7 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
   const phases = useMemo(() => phaseAccuracy(rows, parsed.fens), [rows, parsed])
   const total = parsed.fens.length
   const used = useMemo(() => loadMeta(id) ?? loadPrefs(), [id])
+  const canUpgrade = useMemo(() => loadMeta(id)?.model === 'lite', [id])
   const {
     ply,
     at,
@@ -427,6 +428,13 @@ export function ReviewResult({ id, game, evals }: { id: string; game: GameInfo; 
               )}
             </span>
           </div>
+
+          {canUpgrade && (
+            <Link to={`/review/${id}/setup?model=full`} className="ed-btn ed-btn--secondary ed-btn--sm rv-upgrade">
+              <Icon name="refresh" size={16} />
+              {u.rerunFull}
+            </Link>
+          )}
 
           <CoachCard
             moments={moments}
