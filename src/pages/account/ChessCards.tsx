@@ -7,6 +7,7 @@ import { setAccountPrefs, useAccountPrefs } from '../../features/preferences/sto
 import { useT } from '../../i18n/index.tsx'
 import { ChessComError, fetchArchives } from '../../lib/chesscom.ts'
 import { setChesscomUser } from '../../lib/sync.ts'
+import { Section } from './Section.tsx'
 import type { ChessNote } from './types.ts'
 
 const USER_KEY = 'etyud:chesscom-user'
@@ -53,38 +54,39 @@ export function ChessCard({ onNote }: { onNote: (note: ChessNote | null) => void
   }
 
   return (
-    <section id="ac-chess" tabIndex={-1} className="card ac-card" aria-labelledby="ac-chess-title">
-      <h2 id="ac-chess-title">{t.chessTitle}</h2>
-      <form className="ac-block" onSubmit={(e) => void save(e)} noValidate>
+    <Section id="ac-chess-title" cardId="ac-chess" title={t.chessTitle} about={t.chessSub}>
+      <form onSubmit={(e) => void save(e)} noValidate>
         <label className="ac-label" htmlFor="ac-user">
           {t.chessName}
         </label>
-        <input
-          id="ac-user"
-          className="ed-input"
-          value={value}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-describedby="ac-user-hint"
-          aria-invalid={!!error}
-          onChange={(e) => {
-            setDraft(e.target.value)
-            setError('')
-            setFound(false)
-          }}
-        />
+        <div className="ac-field">
+          <input
+            id="ac-user"
+            className="ed-input"
+            value={value}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-describedby="ac-user-hint"
+            aria-invalid={!!error}
+            onChange={(e) => {
+              setDraft(e.target.value)
+              setError('')
+              setFound(false)
+            }}
+          />
+          <button type="submit" className="ed-btn ed-btn--primary" disabled={checking || !changed}>
+            {checking && <Icon name="spin" size={18} width={3} className="spinning" />}
+            <span>{checking ? t.checking : t.save}</span>
+          </button>
+        </div>
         <div id="ac-user-hint" className={`ac-hint${error ? ' bad' : found ? ' ok' : ''}`}>
           {(error || found) && <Icon name={error ? 'warn' : 'check'} size={15} width={2.4} />}
-          {error || (found ? t.found : t.chessSub)}
+          {error || (found ? t.found : user && t.loadingFrom(user))}
         </div>
         {user && changed && <div className="ac-hint">{t.switchWarn}</div>}
-        <button type="submit" className="ed-btn ed-btn--primary ac-save" disabled={checking || !changed}>
-          {checking && <Icon name="spin" size={18} width={3} className="spinning" />}
-          <span>{checking ? t.checking : t.save}</span>
-        </button>
       </form>
-    </section>
+    </Section>
   )
 }
 
@@ -93,10 +95,7 @@ export function LoadingCard({ onSaved }: { onSaved: () => void }) {
   const t = T.ui.account
   const prefs = useAccountPrefs()
   return (
-    <section className="card ac-card" aria-labelledby="ac-loading">
-      <h2 id="ac-loading" className="ac-gap">
-        {t.loading}
-      </h2>
+    <Section id="ac-loading" title={t.loading} about={t.loadingAbout}>
       <div className="ac-row nowrap">
         <div className="ac-row-t">
           <b>{t.autoGames}</b>
@@ -126,6 +125,6 @@ export function LoadingCard({ onSaved }: { onSaved: () => void }) {
           }}
         />
       </div>
-    </section>
+    </Section>
   )
 }

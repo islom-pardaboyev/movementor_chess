@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Footer } from '../../components/Footer.tsx'
 import { Header } from '../../components/Header.tsx'
 import { Icon } from '../../components/Icons.tsx'
 import { StateCard } from '../../components/StateCard.tsx'
 import { loadSolved, saveSolved } from '../../features/train/progress.ts'
-import { pickPuzzles } from '../../features/train/puzzles.ts'
+import { pickPuzzles, startFrom } from '../../features/train/puzzles.ts'
 import { record, retryIds, tally, type Results } from '../../features/train/session.ts'
 import type { Outcome } from '../../features/train/types.ts'
 import { useMoveCheck } from '../../features/train/useMoveCheck.ts'
@@ -22,6 +22,7 @@ export function Train() {
   const t = T.ui.train
   useSeo('train', { noindex: true })
   const state = usePuzzles()
+  const start = (useLocation().state as { start?: string } | null)?.start
   const [base, setBase] = useState<ReadonlySet<string>>(loadSolved)
   const [solved, setSolved] = useState<ReadonlySet<string>>(base)
   const [results, setResults] = useState<Results>(new Map())
@@ -30,8 +31,8 @@ export function Train() {
   const queue = useMemo(() => {
     if (state.status !== 'ready') return []
     if (redo) return state.puzzles.filter((p) => redo.has(p.id)).sort((a, b) => b.loss - a.loss)
-    return pickPuzzles(state.puzzles, base)
-  }, [state, base, redo])
+    return startFrom(pickPuzzles(state.puzzles, base), start)
+  }, [state, base, redo, start])
 
   const note = (id: string, outcome: Outcome) => setResults((r) => record(r, id, outcome))
   const markSolved = (id: string) => {

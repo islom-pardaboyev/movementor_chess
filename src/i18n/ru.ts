@@ -232,9 +232,12 @@ export const ru: Dict = {
         ]
           .filter(Boolean)
           .join(' '),
-      say: (q: Quality, o: { san: string; best: string; before: string; after: string; loss: number }) => {
+      say: (
+        q: Quality,
+        o: { san: string; best: string; before: string; after: string; loss: number; brief?: boolean },
+      ) => {
         const alt = o.best ? ` Лучше было ${o.best}.` : ''
-        const ev = ` Оценка: ${o.before} → ${o.after}.`
+        const ev = o.brief ? '' : ` Оценка: ${o.before} → ${o.after}.`
         if (q === 'great') return `${o.san} — отличный ход: альтернативы заметно хуже.${ev}`
         if (q === 'tricky') return `${o.san} — коварный ход: сопернику нужно найти точный ответ.${ev}`
         if (q === 'book') return `${o.san} — обычный дебютный ход.${ev}`
@@ -404,7 +407,6 @@ export const ru: Dict = {
   ui: {
     keyboard: {
       title: 'Клавиатура',
-      about: 'Удерживайте Alt: рядом с каждым разделом появится его клавиша. На Mac это Option.',
       close: 'Закрыть',
       choose: 'выбор',
       change: 'Изменить',
@@ -428,6 +430,14 @@ export const ru: Dict = {
       reset: 'Сбросить',
       edit: (name: string, key: string) => `${name}, изменить клавишу: ${key}`,
       announce: 'Режим клавиатуры включён. Выбирайте стрелками вверх и вниз, Enter открывает, Esc выходит.',
+      shortcuts: 'Сочетания клавиш',
+      shortcutsAbout: 'Удерживайте Alt и нажмите подсвеченную клавишу. На Mac это Option.',
+      behavior: 'Поведение',
+      behaviorAbout: 'Как работают сочетания и где их видно.',
+      selectedAbout: 'Нажмите «Изменить» или клавишу выше.',
+      keySidebar: 'Панель',
+      keyTheme: 'Тема',
+      keyMode: 'Клавиши',
     },
     holiday: {
       soon: 'Скоро Новый год',
@@ -476,7 +486,7 @@ export const ru: Dict = {
     account: {
       tabs: {
         preferences: 'Вид',
-        chess: 'Chess.com и анализ',
+        chess: 'Ник на Chess.com',
         keyboard: 'Клавиатура',
         profile: 'Профиль',
         security: 'Безопасность',
@@ -487,6 +497,19 @@ export const ru: Dict = {
       avatar: 'Аватар',
       avatarOwn: 'Фото аккаунта',
       avatars: {
+        'night-rider': 'Ночной всадник',
+        'queen-beats': 'Ферзь в наушниках',
+        'robo-rook': 'Робо-ладья',
+        'astro-pawn': 'Пешка-астронавт',
+        'ninja-bishop': 'Слон-ниндзя',
+        'storm-king': 'Грозовой король',
+        'dragon-knight': 'Конь-дракон',
+        'ghost-pawn': 'Пешка-призрак',
+        'viking-rook': 'Ладья-викинг',
+        'wizard-bishop': 'Слон-волшебник',
+        'pirate-king': 'Король пиратов',
+        'frost-queen': 'Снежная королева',
+        'samurai-rook': 'Ладья-самурай',
         wn: 'Белый конь',
         wq: 'Белый ферзь',
         wr: 'Белая ладья',
@@ -495,14 +518,12 @@ export const ru: Dict = {
         bp: 'Чёрная пешка',
       },
       name: 'Отображаемое имя',
-      nameHint: 'До 30 символов.',
       save: 'Сохранить',
       saved: 'Сохранено',
       failed: 'Не получилось. Попробуйте ещё раз.',
       savedTick: '✓ Сохранено',
       prefLang: 'Язык',
       prefLangAbout: 'Меню, названия ходов и подсказки.',
-      themeAbout: '«Системная» повторяет устройство.',
       themes: { light: 'Светлая', dark: 'Тёмная', system: 'Системная' },
       board: 'Доска',
       boardNames: { etyud: 'Фиолетовая', lojuvard: 'Лазурит', green: 'Зелёная', walnut: 'Орех', blue: 'Синяя' },
@@ -515,7 +536,10 @@ export const ru: Dict = {
       analysis: 'Анализ',
       analysisSub: 'Уже выбрано на странице «Настройки разбора». Для отдельной партии можно изменить.',
       engine: 'Движок',
-      engineHint: { lite: 'Lite весит 2 МБ и грузится быстро.', full: 'Full весит 99 МБ и скачивается один раз.' },
+      engineHint: {
+        lite: 'Движок поменьше, запускается быстрее. 2 МБ.',
+        full: 'Самый сильный. 99 МБ, скачивается один раз.',
+      },
       depth: 'Глубина',
       depthAbout: 'Для обычного разбора хватает 12.',
       prefTour: 'Знакомство с сайтом',
@@ -568,6 +592,16 @@ export const ru: Dict = {
       goneTitle: 'Ваш аккаунт удалён',
       goneText: 'Если захотите вернуться, создайте новый аккаунт в любое время.',
       goneHome: 'Главная',
+      yourLook: 'Ваш образ',
+      interfaceTitle: 'Интерфейс',
+      signinAbout: 'Как вы входите в аккаунт.',
+      device: 'Это устройство',
+      deviceAbout: 'Выход здесь не затрагивает другие устройства.',
+      deleteAbout: 'Это нельзя отменить.',
+      loadingAbout: 'Что происходит, когда вы открываете «Мои партии».',
+      streakTitle: 'Серия',
+      nameCount: (n: number): string => `${n} из 30 символов`,
+      loadingFrom: (name: string): string => `Партии загружаются из профиля ${name}`,
     },
     setup: {
       title: 'Как будем разбирать?',
@@ -596,8 +630,10 @@ export const ru: Dict = {
       note: 'Каждый следующий уровень примерно в 1,5 раза дольше. Для обычного разбора хватает 12; 16 и выше для серьёзной учёбы. Время оценено для этого устройства.',
       remember: 'Запомнить для следующих партий',
       start: 'Начать разбор',
+      reviewedTitle: 'Эту партию вы уже разбирали',
+      openResult: 'Открыть результат',
       analyzed: (model: string, depth: number): string =>
-        `Эта партия уже разобрана: Stockfish ${model}, глубина ${depth}. Выберите большую глубину, чтобы посмотреть глубже. Новый результат заменит старый.`,
+        `Stockfish ${model}, глубина ${depth}. Новый анализ заменит прежний.`,
       left: (time: string): string => `осталось ${time}`,
       loadingSize: (model: string, mb: number): string => `Загружаем Stockfish ${model} (~${mb} МБ). Это один раз.`,
       cancel: 'Отмена',
@@ -611,9 +647,9 @@ export const ru: Dict = {
       progress: 'Ход разбора',
       finalPos: 'Конечная позиция',
       presetText: {
-        quick: 'Находит грубые ошибки. Самый быстрый.',
-        balanced: 'Ошибки и хорошие ходы. Рекомендуем.',
-        deep: 'Видит и тонкие ходы. Ждать дольше.',
+        quick: 'Находит серьёзные ошибки.',
+        balanced: 'Ошибки и хорошие ходы.',
+        deep: 'Видит и тонкие ходы.',
       },
       advanced: 'Подробные настройки',
       runTitle: 'Разбираем партию',
@@ -650,7 +686,6 @@ export const ru: Dict = {
       helpMark: 'Нужно именно это имя',
     },
     games: {
-      noGraph: 'График появится после разбора',
       filters: 'Фильтры',
       kind: 'Тип партии',
       anyKind: 'Все типы',
@@ -699,6 +734,12 @@ export const ru: Dict = {
       show: 'Показать',
       rapidRating: 'Рейтинг Rapid',
       since: (date: string): string => `с ${date}`,
+      accuracy: 'Точность',
+      blunders: 'Зевки',
+      mistakes: 'Ошибки',
+      panelHint: 'Разбор добавит график, вашу точность и оценку каждого хода.',
+      selected: 'Выбранная партия',
+      closePanel: 'Закрыть',
       sideW: 'Вы белыми',
       sideB: 'Вы чёрными',
       accWord: 'точность',
@@ -739,10 +780,17 @@ export const ru: Dict = {
       reset: 'Сбросить фильтры',
     },
     drills: {
+      practice: 'Практика',
       hubTitle: 'Тренировка',
       hubLead: 'Достаточно одного упражнения в день. Полезнее всего начать со своих ошибок.',
       mine: {
         title: 'Мои ошибки',
+        cost: (name: string, loss: number): [string, string, string] => [
+          'Этот ход против ',
+          name,
+          ` стоил вам ${loss}% шансов на победу.`,
+        ],
+        biggest: 'Самые крупные ошибки',
         heroTitle: (n: number) => `Ваших ошибок ждёт: ${n}`,
         desc: 'Из разобранных партий. В каждой вы заново делаете ход, где ошиблись.',
         cta: 'Начать тренировку',
@@ -946,12 +994,28 @@ export const ru: Dict = {
     },
     review: {
       insight: {
-        next: 'Следующая ошибка',
-        find: 'Найду сам',
+        next: 'Следующий момент',
+        find: 'Попробую сам',
         why: 'Почему?',
         line: 'Далее',
-        best: 'Лучший',
+        best: 'Лучший ход',
         ideas: 'Подсказки',
+        moment: (i: number, n: number): string => `Момент ${i} из ${n}`,
+        moments: (n: number): string => `Моментов: ${n}`,
+        first: 'Показать первый',
+        toSummary: 'Открыть итоги',
+        again: 'Ещё раз',
+        hint: 'Подсказка',
+        betterWas: 'Лучше было',
+        arrows: 'Стрелки',
+        findTitle: 'Найдите ход получше',
+        insteadOf: (san: string): string => `Вместо ${san}`,
+        yourTurn: 'Снова ваш ход. Перетащите фигуру или нажмите на неё, а затем на поле.',
+        hintText: 'Начните с отмеченной фигуры.',
+        notThat: 'Не этот. Поищите что-то посильнее.',
+        solved: (san: string): string => `Верно! ${san} здесь сильный ход.`,
+        stronger: (san: string, ev: string): string => `${san} был сильнее. Оценка осталась бы ${ev}.`,
+        worthALook: (n: number): string => `Ходов, достойных внимания: ${n}`,
         tones: {
           best: 'Ход лучше или подсказка',
           main: 'Главная идея',
@@ -1007,7 +1071,6 @@ export const ru: Dict = {
       sub: 'Продолжите с того места, где остановились, или проверьте новую партию.',
       openGames: 'Открыть партии',
       lastGame: 'Ваша последняя партия',
-      result: { win: 'Победа', draw: 'Ничья', loss: 'Поражение' },
       lastTitle: (opp: string, o: 'win' | 'draw' | 'loss'): [string, string, string] =>
         o === 'win'
           ? ['Вы ', 'обыграли', ` ${opp}`]
@@ -1023,7 +1086,6 @@ export const ru: Dict = {
       play: 'Показать ключевые моменты',
       pause: 'Пауза',
       lastN: (n: number) => `Последние ${n} партий`,
-      avgTitle: (n: number) => `Средняя точность, разборов: ${n}`,
       recent: 'Последние партии',
       unreviewed: (n: number) => `Не разобрано: ${n}`,
       openReview: 'Открыть разбор',
@@ -1042,6 +1104,16 @@ export const ru: Dict = {
       placeholder: 'Ваше имя на Chess.com',
       accuracy: 'точность',
       qTitle: 'Каждый ход получает свою отметку',
+      youPlayed: 'Вы играли',
+      opponent: 'Соперник',
+      movesCount: 'Ходов',
+      endedBy: 'Исход',
+      sides: { w: 'Белыми', b: 'Чёрными' },
+      since: (date: string) => `с ${date}`,
+      newest: (n: number) => `Последние партии: ${n}, новые справа`,
+      avgAccuracy: 'Средняя точность',
+      acrossAll: 'по всем разборам',
+      notReviewed: 'Не разобрана',
     },
     auth: {
       lead: 'Ваши партии и задачи ждут вас.',
@@ -1143,9 +1215,10 @@ export const ru: Dict = {
     },
   },
   messages: {
+    pageLead: 'Пишите команде, читайте ответы и следите за новинками.',
+    writeTitle: 'Написать команде',
+    answerTime: 'Обычно отвечаем в течение дня.',
     title: 'Сообщения',
-    lead: 'Ваши сообщения и ответы команды. Обычно отвечаем в течение дня.',
-    newOne: 'Новое сообщение',
     list: 'Диалоги',
     team: 'Команда MoveMentor',
     you: 'Вы',
@@ -1177,8 +1250,9 @@ export const ru: Dict = {
     toastClose: 'Закрыть',
     toastOpen: 'Открыть сообщения',
     news: {
+      all: 'Все новости',
+      whats: 'Что нового',
       important: 'Важно',
-      tabs: 'Раздел сообщений',
       tab: 'Новости',
       lead: 'Что нового на MoveMentor и что скоро появится.',
       empty: 'Пока новостей нет.',

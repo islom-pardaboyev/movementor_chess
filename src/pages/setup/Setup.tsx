@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
-import { classify } from '../../analysis/classify.ts'
+import { classify, summarize } from '../../analysis/classify.ts'
 import { SetupBoard } from './SetupBoard.tsx'
 import { Header } from '../../components/Header.tsx'
 import { StateCard } from '../../components/StateCard.tsx'
@@ -34,7 +34,7 @@ export function Setup() {
     let live = true
     setLoad({ s: 'loading' })
     void loadGameById(id).then(async (game) => {
-      const saved = game ? !!(await loadComplete(game)) : false
+      const saved = game ? await loadComplete(game) : null
       if (!live) return
       if (!game) return setLoad({ s: 'missing' })
       setLoad({ s: 'ok', game, saved, used: saved ? loadMeta(id) : null })
@@ -53,6 +53,12 @@ export function Setup() {
   const game = load.s === 'ok' ? load.game : null
   const parsed = useMemo(() => (game ? moveList(game.pgn) : null), [game])
   const rows = useMemo(() => (parsed ? classify(parsed.moves, parsed.fens, evals) : []), [parsed, evals])
+
+  const savedEvals = load.s === 'ok' ? load.saved : null
+  const savedAccuracy = useMemo(
+    () => (parsed && savedEvals ? summarize(classify(parsed.moves, parsed.fens, savedEvals)).accuracy : null),
+    [parsed, savedEvals],
+  )
 
   if (load.s === 'missing') {
     return (
@@ -73,14 +79,19 @@ export function Setup() {
       <div className="page" aria-busy="true">
         <Header />
         <main className="su" role="status" aria-label={T.games.loading}>
-          <div className="skel" style={{ height: 60 }} />
-          <div className="skel" style={{ height: 140 }} />
-          <div className="skel" style={{ height: 280 }} />
+          <div className="su-grid">
+            <div className="skel" style={{ aspectRatio: '1', borderRadius: 14 }} />
+            <div>
+              {[60, 176, 160, 56].map((h) => (
+                <div key={h} className="skel" style={{ height: h, borderRadius: 14 }} />
+              ))}
+            </div>
+          </div>
         </main>
       </div>
     )
   }
-  const saved = load.s === 'ok' && load.saved
+  const saved = !!savedEvals
   if (!user && id !== 'sample' && !saved)
     return <Navigate to={`/auth?next=${encodeURIComponent(`/review/${id}/setup`)}`} replace />
 
@@ -102,6 +113,11 @@ export function Setup() {
   const side = me === game.white.toLowerCase() ? 'w' : me === game.black.toLowerCase() ? 'b' : null
   const used = load.s === 'ok' ? load.used : null
 
+  const accuracy = savedAccuracy
+    ? (side ? [savedAccuracy[side]] : [savedAccuracy.w, savedAccuracy.b])
+        .flatMap((a) => (a === null ? [] : [`${a.toFixed(1)}%`]))
+        .join(' · ')
+    : ''
   const running = phase === 'running' || phase === 'done'
   return (
     <div className="page">
@@ -147,28 +163,30 @@ export function Setup() {
                 </button>
               </StateCard>
             ) : (
-              <>
-                <SetupForm
-                  chosen={chosen}
-                  fullOk={fullOk}
-                  eta={eta}
-                  times={times}
-                  remember={remember}
-                  onChange={change}
-                  onRemember={setRemember}
-                  onStart={start}
-                />
-                {(used || saved) && (
-                  <div className="su-used" role="note">
-                    {used && <p>{t.analyzed(used.model === 'full' ? 'Full' : 'Lite', used.depth)}</p>}
-                    {saved && (
+              <SetupForm
+                chosen={chosen}
+                fullOk={fullOk}
+                eta={eta}
+                times={times}
+                remember={remember}
+                onChange={change}
+                onRemember={setRemember}
+                onStart={start}
+                saved={
+                  saved ? (
+                    <div className="su-used" role="note">
+                      {accuracy && <span className="su-acc num">{accuracy}</span>}
+                      <div>
+                        <b>{t.reviewedTitle}</b>
+                        {used && <p>{t.analyzed(used.model === 'full' ? 'Full' : 'Lite', used.depth)}</p>}
+                      </div>
                       <button type="button" className="ed-btn ed-btn--secondary" onClick={() => nav(`/review/${id}`)}>
-                        {T.ui.review.previous}
+                        {t.openResult}
                       </button>
-                    )}
-                  </div>
-                )}
-              </>
+                    </div>
+                  ) : null
+                }
+              />
             )}
           </section>
         </div>

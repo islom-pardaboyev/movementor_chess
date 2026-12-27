@@ -15,6 +15,8 @@ import { useT } from '../../i18n/index.tsx'
 import { useAuth } from '../../lib/auth-context.tsx'
 import { startReview } from '../../lib/start-review.ts'
 import { AccountChip } from './AccountChip.tsx'
+import { GamePanel, GameSheet } from './GamePanel.tsx'
+import { useNarrow } from './useNarrow.ts'
 import { GamesFilters } from './GamesFilters.tsx'
 import { GamesSkeleton } from './GamesSkeleton.tsx'
 import { GamesStatsSkeleton } from './GamesStatsSkeleton.tsx'
@@ -57,6 +59,10 @@ export function Games() {
   }
   const { favs, toggle: toggleFav, offline } = useFavorites(user)
 
+  const narrow = useNarrow()
+  const [selected, setSelected] = useState<string | null>(null)
+  const [sheet, setSheet] = useState(false)
+
   async function loadMore() {
     setLimit((n) => n + ROWS)
     if (shown.length <= limit) await fetchMore()
@@ -74,6 +80,16 @@ export function Games() {
       (result === 'any' || outcomeOf(g, me) === result) &&
       (!q || [opponentOf(g, me), g.opening].some((s) => s?.toLowerCase().includes(q))),
   )
+  const listed = shown.slice(0, limit)
+  const current =
+    listed.find((g) => g.id === selected) ??
+    (intro === 'tour' ? listed.find((g) => isNotReviewed(g, statuses)) : undefined) ??
+    listed[0]
+  const review = () => current && void startReview(current, user, nav, me)
+  const closeSheet = () => {
+    setSheet(false)
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-game="${current?.id}"]`)?.focus())
+  }
   const clearFilters = () => {
     setFilter('all')
     setResult('any')
@@ -210,42 +226,62 @@ export function Games() {
               )}
 
               {skeleton && <GamesSkeleton label={u.fetching} />}
-              <div className="gm-days" ref={list}>
-                {groupByDay(shown.slice(0, limit), now).map((grp) => (
-                  <section key={grp.key} className="gm-day" data-flip={grp.key}>
-                    <h2 className="gm-day-head">
-                      <span className="h">
-                        {grp.today
-                          ? u.today
-                          : grp.date.getFullYear() === now.getFullYear()
-                            ? t.date(grp.date.getDate(), grp.date.getMonth())
-                            : t.dateY(grp.date.getDate(), grp.date.getMonth(), grp.date.getFullYear())}
-                      </span>
-                      <span className="num muted">{u.groupCount(grp.games.length)}</span>
-                    </h2>
-                    <ul className="card gm-list">
-                      {grp.games.map((g) => (
-                        <GameRow
-                          key={g.id}
-                          g={g}
-                          me={me}
-                          status={statuses[g.id]}
-                          onReview={() => void startReview(g, user, nav, me)}
-                          fav={favs.includes(g.id)}
-                          onFav={() => toggleFav(g.id)}
-                          handoff={handoff}
-                        />
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-              </div>
+              <div className="gm-md">
+                <div className="gm-list-col">
+                  <div className="gm-days" ref={list}>
+                    {groupByDay(listed, now).map((grp) => (
+                      <section key={grp.key} className="card gm-day" data-flip={grp.key}>
+                        <h2 className="gm-day-head">
+                          <span className="h">
+                            {grp.today
+                              ? u.today
+                              : grp.date.getFullYear() === now.getFullYear()
+                                ? t.date(grp.date.getDate(), grp.date.getMonth())
+                                : t.dateY(grp.date.getDate(), grp.date.getMonth(), grp.date.getFullYear())}
+                          </span>
+                          <span className="num muted">{u.groupCount(grp.games.length)}</span>
+                        </h2>
+                        <ul className="gm-list">
+                          {grp.games.map((g) => (
+                            <GameRow
+                              key={g.id}
+                              g={g}
+                              me={me}
+                              status={statuses[g.id]}
+                              selected={g.id === current?.id}
+                              onSelect={() => {
+                                setSelected(g.id)
+                                if (narrow) setSheet(true)
+                              }}
+                              fav={favs.includes(g.id)}
+                              onFav={() => toggleFav(g.id)}
+                              handoff={handoff}
+                            />
+                          ))}
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
 
-              {loading && games.length > 0 && <GamesSkeleton label={u.fetching} rows={3} />}
-              {(more || shown.length > limit) && !loading && (
-                <button type="button" className="ed-btn ed-btn--secondary gm-more" onClick={() => void loadMore()}>
-                  {t.loadMore}
-                </button>
+                  {loading && games.length > 0 && <GamesSkeleton label={u.fetching} rows={3} />}
+                  {(more || shown.length > limit) && !loading && (
+                    <button type="button" className="ed-btn ed-btn--secondary gm-more" onClick={() => void loadMore()}>
+                      {t.loadMore}
+                    </button>
+                  )}
+                </div>
+                {current && !narrow && (
+                  <GamePanel game={current} me={me} status={statuses[current.id]} onReview={review} />
+                )}
+              </div>
+              {current && narrow && (sheet || intro === 'tour') && (
+                <GameSheet
+                  game={current}
+                  me={me}
+                  status={statuses[current.id]}
+                  onReview={review}
+                  onClose={closeSheet}
+                />
               )}
             </>
           )}

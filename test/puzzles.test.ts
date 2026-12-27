@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Chess } from 'chess.js'
 import type { GameInfo, PositionEval } from '../src/analysis/types.ts'
-import { buildPuzzles, isAcceptable, isCorrect, pickPuzzles } from '../src/features/train/puzzles.ts'
+import { buildPuzzles, isAcceptable, isCorrect, pickPuzzles, startFrom } from '../src/features/train/puzzles.ts'
 
 const c = new Chess()
 for (const san of ['e4', 'e5', 'Ba6', 'Nxa6']) c.move(san)
@@ -79,4 +79,14 @@ test('Stockfish tekshiruvi: eng yaxshidan 2% dan kam yomon yurish to`g`ri', () =
   assert.equal(isAcceptable(black, { lines: [{ cp: -150, pv: [] }] }), true)
   assert.equal(isAcceptable(black, { lines: [{ cp: 150, pv: [] }] }), false)
   assert.equal(isAcceptable(black, { lines: [{ mate: -1, pv: [] }] }), true)
+})
+
+test('tanlangan pozitsiyadan boshlash', () => {
+  const list = [{ id: 'a' }, { id: 'b' }, { id: 'c' }] as Parameters<typeof startFrom>[0]
+  assert.deepEqual(
+    startFrom(list, 'c').map((p) => p.id),
+    ['c', 'a', 'b'],
+  )
+  assert.equal(startFrom(list, 'x'), list)
+  assert.equal(startFrom(list, undefined), list)
 })

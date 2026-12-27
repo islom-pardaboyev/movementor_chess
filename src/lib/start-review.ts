@@ -6,6 +6,7 @@ import { loadComplete } from './game.ts'
 
 export async function startReview(game: GameInfo, user: User | null, navigate: NavigateFunction, me?: string) {
   await saveGame({ ...game, me })
-  const target = `/review/${game.id}/setup`
-  navigate(user || (await loadComplete(game)) ? target : `/auth?next=${encodeURIComponent(target)}`)
+  const reviewed = !!(await loadComplete(game))
+  const target = reviewed ? `/review/${game.id}` : `/review/${game.id}/setup`
+  navigate(user || reviewed ? target : `/auth?next=${encodeURIComponent(target)}`)
 }

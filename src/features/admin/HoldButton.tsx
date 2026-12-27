@@ -11,14 +11,17 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'type'> &
 export function HoldButton({ onConfirm, question, className = '', children, ...rest }: Props) {
   const [holding, setHolding] = useState(false)
   const timer = useRef(0)
+  const held = useRef(false)
   const stop = () => {
     window.clearTimeout(timer.current)
     setHolding(false)
   }
   const start = (button: HTMLButtonElement) => {
     window.clearTimeout(timer.current)
+    held.current = false
     setHolding(true)
     timer.current = window.setTimeout(() => {
+      held.current = true
       setHolding(false)
       onConfirm(button)
     }, HOLD_MS)
@@ -31,7 +34,7 @@ export function HoldButton({ onConfirm, question, className = '', children, ...r
       type="button"
       className={`hold ${className}`}
       data-holding={holding || undefined}
-      title="Hold to delete"
+      title="Delete (click, or hold)"
       onPointerDown={(e) => {
         if (e.button === 0) start(e.currentTarget)
       }}
@@ -51,7 +54,8 @@ export function HoldButton({ onConfirm, question, className = '', children, ...r
         stop()
       }}
       onClick={(e) => {
-        if (e.detail === 0 && window.confirm(question)) onConfirm(e.currentTarget)
+        if (held.current) held.current = false
+        else if (window.confirm(question)) onConfirm(e.currentTarget)
       }}
     >
       {children}

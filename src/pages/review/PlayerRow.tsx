@@ -3,8 +3,10 @@ import { flagEmoji } from '../../lib/profile.ts'
 import { Piece } from '../../pieces/Piece.tsx'
 import type { PieceType } from '../../pieces/catalog.ts'
 import type { PlayerProps } from './types.ts'
+import { useT } from '../../i18n/index.tsx'
 
 export function PlayerRow({ name, c, mat, theme, profile, rating, accuracy, best, mine }: PlayerProps) {
+  const { t: T } = useT()
   const caps: PieceType[] = c === 'w' ? mat.byWhite : mat.byBlack
   const lead = c === 'w' ? mat.diff : -mat.diff
   return (
@@ -16,7 +18,6 @@ export function PlayerRow({ name, c, mat, theme, profile, rating, accuracy, best
           {name[0]?.toUpperCase()}
         </span>
       )}
-      <span className={`sidesq ${c}`} aria-hidden="true" />
       <b>{name}</b>
       {rating !== undefined && <span className="num muted">{rating}</span>}
       {profile?.country && <span title={profile.country}>{flagEmoji(profile.country)}</span>}
@@ -28,7 +29,11 @@ export function PlayerRow({ name, c, mat, theme, profile, rating, accuracy, best
         ))}
       </span>
       {lead > 0 && <span className="rv-lead num">+{lead}</span>}
-      {accuracy !== null && <span className={`rv-pacc num${mine ? ' mine' : ''}`}>{accuracy.toFixed(1)}%</span>}
+      {accuracy !== null && (
+        <span className={`rv-pacc num${mine ? ' mine' : ''}`}>
+          <small>{T.review.accuracy}</small> {accuracy.toFixed(1)}%
+        </span>
+      )}
     </div>
   )
 }

@@ -15,7 +15,7 @@ MoveMentor shows the move where the game turned, explains it in plain words and 
 1. Open [movementor.uz](https://movementor.uz/en) and create a free account (ages 13 and up).
 2. Type your Chess.com username, or paste a PGN. Your Chess.com password is never needed.
 3. Pick a game and choose **Quick**, **Balanced** or **Deep** analysis.
-4. Go through the review, move by move.
+4. Go through the review, move by move or straight from one mistake to the next.
 5. Open **Train** and replay your own mistakes.
 
 ## How it works
@@ -24,7 +24,7 @@ MoveMentor shows the move where the game turned, explains it in plain words and 
 
 ![Choosing the analysis depth](docs/screenshots/setup.png)
 
-**2. See where the game turned.** Each move gets a mark, each player gets an accuracy score, and the graph shows where the balance shifted. A mistake comes with a short explanation, the better move and the opponent's best reply. You can also drag a piece to try a different move.
+**2. See where the game turned.** Each move gets a mark, each player gets an accuracy score, and the graph shows where the balance shifted. **Next moment** takes you from one of your mistakes to the next. For each one you can try the move yourself, see the best move or ask why, and you can drag any piece to try a different line.
 
 ![Game review with a mistake explained](docs/screenshots/review.png)
 

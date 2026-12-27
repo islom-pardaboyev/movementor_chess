@@ -58,7 +58,7 @@ export function RunView(p: Props) {
 
   return (
     <div className="su-run">
-      <div className="su-status">
+      <div className="card su-status">
         {!p.done && (
           <div className="su-loader">
             <KnightTour />
@@ -74,16 +74,29 @@ export function RunView(p: Props) {
                 : `${t.seen(at, total)}${p.count > 0 ? ` · ${t.left(formatEta(p.eta * (1 - done)))}` : ''}`}
           </p>
         </div>
+        <div className="su-actions">
+          {p.done && (
+            <button type="button" className="ed-btn ed-btn--primary" onClick={p.onView} autoFocus>
+              {t.view}
+            </button>
+          )}
+          <button type="button" className="ed-btn ed-btn--secondary" onClick={p.onCancel}>
+            {p.done ? t.change : t.cancel}
+          </button>
+        </div>
+        <div
+          className="su-bar"
+          role="progressbar"
+          aria-label={t.progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round((p.done ? 1 : done) * 100)}
+        >
+          <span style={{ width: `${(p.done ? 1 : done) * 100}%` }} />
+        </div>
       </div>
 
-      <div
-        className="su-wave"
-        role="progressbar"
-        aria-label={t.progress}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round((p.done ? 1 : done) * 100)}
-      >
+      <div className="su-wave">
         <div style={{ clipPath: `inset(0 ${(1 - (p.done ? 1 : total ? at / total : 0)) * 100}% 0 0 round 14px)` }}>
           <Ribbon wins={winsOf(p.evals, total)} total={total} height={96} label={T.ui.review.graph} />
         </div>
@@ -117,16 +130,6 @@ export function RunView(p: Props) {
           </b>
         </div>
       )}
-      <div className="su-actions">
-        {p.done && (
-          <button type="button" className="ed-btn ed-btn--primary" onClick={p.onView} autoFocus>
-            {t.view}
-          </button>
-        )}
-        <button type="button" className="ed-btn ed-btn--secondary" onClick={p.onCancel}>
-          {p.done ? t.change : t.cancel}
-        </button>
-      </div>
     </div>
   )
 }

@@ -1,29 +1,75 @@
 .rv-coach {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px;
-  height: clamp(236px, 42dvh, 340px);
+  gap: 10px;
+  flex: none;
+  height: 360px;
+  padding: 16px 18px 18px;
   overflow: hidden;
+  transition: border-color 0.18s;
+}
+.rv-moments {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 20px;
+}
+.rv-moments p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rv-pg {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.rv-pg button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.rv-pg i {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill-h);
+  transition: scale 0.18s;
+}
+.rv-pg .was i {
+  background: var(--p);
+  opacity: 0.5;
+}
+.rv-pg .now i {
+  background: var(--p);
+  scale: 1 1.6;
+}
+.rv-coach-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .rv-coach-body {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-bottom: 14px;
-  mask-image: linear-gradient(to bottom, black calc(100% - 22px), transparent);
 }
 .rv-coach-body > * {
   flex: none;
-}
-.rv-coach-top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 .rv-coach-say {
   white-space: pre-line;
@@ -31,22 +77,43 @@
   color: var(--ink-soft);
   line-height: 1.5;
 }
+.rv-counts {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rv-counts li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rv-coach-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 .rv-coach-acts {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
 }
 .rv-coach-acts .ed-btn {
   position: relative;
-  flex: 1 1 auto;
-  padding-inline: 14px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 8px;
+  line-height: 1.15;
 }
-.rv-coach-acts:empty {
-  display: none;
-}
-.rv-coach-acts [aria-pressed='true'] {
+.rv-coach-acts [aria-pressed='true'],
+.rv-tools [aria-pressed='true'] {
   background: var(--p-soft);
   color: var(--p-text);
+}
+.rv-main {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
 }
 .rv-kh {
   display: none;
@@ -121,13 +188,6 @@
 .rv-legend .reply::before {
   background: var(--arrow-reply);
 }
-.rv-coach-start {
-  width: 40px;
-  height: 40px;
-  background: var(--p);
-  color: var(--on-p);
-  font-size: 20px;
-}
 .rv-coach-head {
   flex: 1;
   min-width: 0;
@@ -145,20 +205,14 @@
 }
 .rv-ev {
   flex: none;
-  display: inline-grid;
-  place-items: center;
-  min-width: 58px;
-  height: 36px;
-  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px;
   border-radius: 9px;
-  background: var(--board-light);
-  color: #1c1b19;
-  font-weight: 800;
-  border: 1px solid var(--edge);
-}
-.rv-ev.dark {
-  background: var(--night);
-  color: #fff;
+  background: var(--fill-quiet);
+  font-size: 14px;
+  white-space: nowrap;
 }
 body:has(.rv) .fb-fab {
   display: none;

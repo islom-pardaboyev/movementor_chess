@@ -86,10 +86,10 @@
   pointer-events: none;
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--ink) 16%, transparent), transparent) left / 120px 100% no-repeat,
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 18px 50% / 84px 84px no-repeat,
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 120px 24% / 34% 13px no-repeat,
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 120px 50% / 28% 13px no-repeat,
-    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 120px 76% / 46% 13px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 54px 50% / 60px 60px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 128px 24% / 34% 13px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 128px 50% / 28% 13px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0 0) 128px 76% / 46% 13px no-repeat,
     var(--surface);
   background-origin: border-box;
   animation: handoff 0.8s 0.1s cubic-bezier(0.5, 0, 0.3, 1) both;
@@ -99,20 +99,20 @@
     clip-path: inset(0);
     background-position:
       -120px 0,
-      18px 50%,
-      120px 24%,
-      120px 50%,
-      120px 76%,
+      54px 50%,
+      128px 24%,
+      128px 50%,
+      128px 76%,
       0 0;
   }
   to {
     clip-path: inset(0 0 0 100%);
     background-position:
       100% 0,
-      18px 50%,
-      120px 24%,
-      120px 50%,
-      120px 76%,
+      54px 50%,
+      128px 24%,
+      128px 50%,
+      128px 76%,
       0 0;
   }
 }

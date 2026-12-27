@@ -4,15 +4,20 @@ import { Footer } from '../../components/Footer.tsx'
 import { Header } from '../../components/Header.tsx'
 import { Icon } from '../../components/Icons.tsx'
 import { StateCard } from '../../components/StateCard.tsx'
+import { UserAvatar } from '../../components/UserAvatar.tsx'
+import { MIN_VISIBLE } from '../../../shared/streak/rules.ts'
 import { KeyboardCard } from '../../features/keyboard/KeyboardCard.tsx'
 import { useSeo } from '../../features/seo/useSeo.ts'
+import { useStreak } from '../../features/streak/context.ts'
+import { Flame } from '../../features/streak/Flame.tsx'
 import { StreakCard } from '../../features/streak/StreakCard.tsx'
 import { useT } from '../../i18n/index.tsx'
-import { useAuth } from '../../lib/auth-context.tsx'
+import { useAuth, userLabel } from '../../lib/auth-context.tsx'
 import { ChessCard, LoadingCard } from './ChessCards.tsx'
 import { AnalysisCard, LookCard } from './PreferenceCards.tsx'
 import { ProfileCard } from './ProfileCard.tsx'
-import { SecurityCard, SignInCard } from './SecurityCards.tsx'
+import { SecurityCards } from './SecurityCards.tsx'
+import { Section } from './Section.tsx'
 import type { AccountTab, ChessNote, Leaving } from './types.ts'
 import './Account.css'
 
@@ -35,6 +40,7 @@ export function Account() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const current: AccountTab = TABS.find(([id]) => id === tab)?.[0] ?? 'preferences'
   useSeo('account', { noindex: true })
+  const { streak } = useStreak()
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -49,11 +55,9 @@ export function Account() {
       <div className="page" aria-busy="true">
         <Header />
         <main className="ac" role="status" aria-label={T.games.loading}>
-          <div className="skel" style={{ height: 56, maxWidth: 240 }} />
-          <div className="ac-layout">
-            <div className="skel" style={{ height: 260 }} />
-            <div className="skel" style={{ height: 520 }} />
-          </div>
+          <div className="skel" style={{ height: 84, maxWidth: 320 }} />
+          <div className="skel" style={{ height: 58 }} />
+          <div className="skel" style={{ height: 520 }} />
         </main>
       </div>
     )
@@ -77,14 +81,52 @@ export function Account() {
     return <Navigate to={leaving ? '/' : `/auth?next=${encodeURIComponent(back)}`} replace />
   }
 
+  const chessName = localStorage.getItem('etyud:chesscom-user')?.trim()
+
   return (
     <div className="page">
       <Header />
       <main className="ac">
-        <div>
-          <h1 className="ac-title">{t.title}</h1>
-          <p className="ac-email">{user.email}</p>
-        </div>
+        <header className="ac-head">
+          <span className="ac-ring">
+            <UserAvatar user={user} className="ac-face" />
+          </span>
+          <div className="ac-who">
+            <h1 className="ac-title">
+              <span className="sr-only">{t.title}: </span>
+              {userLabel(user)}
+            </h1>
+            <p className="ac-email">{user.email}</p>
+          </div>
+          <div className="ac-chips">
+            {chessName && (
+              <Link to="/account/chess" replace className="ac-chip">
+                <Icon name="navGames" size={17} width={2} />
+                {chessName}
+              </Link>
+            )}
+            {streak > 0 && (
+              <Link to="/account/profile" replace className="ac-chip">
+                <Flame size={18} live={false} />
+                {T.ui.streak.card(streak)}
+              </Link>
+            )}
+          </div>
+        </header>
+        <nav className="ac-nav" aria-label={t.title}>
+          {TABS.map(([id, icon]) => (
+            <Link
+              key={id}
+              to={`/account/${id}`}
+              replace
+              data-tab={id}
+              aria-current={id === current ? 'page' : undefined}
+            >
+              <Icon name={icon} size={18} width={2} />
+              <span>{t.tabs[id]}</span>
+            </Link>
+          ))}
+        </nav>
         {note && (
           <div className={`ac-note ${note.kind}`} role={note.kind === 'failed' ? 'alert' : 'status'}>
             <Icon name={note.kind === 'failed' ? 'warn' : 'check'} size={20} width={2.4} />
@@ -94,38 +136,31 @@ export function Account() {
             </div>
           </div>
         )}
-        <div className="ac-layout">
-          <nav className="ac-nav" aria-label={t.title}>
-            {TABS.map(([id, icon]) => (
-              <Link key={id} to={`/account/${id}`} replace aria-current={id === current ? 'page' : undefined}>
-                <Icon name={icon} size={20} width={2} />
-                {t.tabs[id]}
-              </Link>
-            ))}
-          </nav>
-          <div className="ac-panel" key={current}>
-            {current === 'preferences' && <LookCard onSaved={flash} />}
-            {current === 'chess' && (
-              <>
-                <ChessCard onNote={setNote} />
-                <AnalysisCard onSaved={flash} />
-                <LoadingCard onSaved={flash} />
-              </>
-            )}
-            {current === 'keyboard' && <KeyboardCard onSaved={flash} />}
-            {current === 'profile' && (
-              <>
-                <ProfileCard user={user} onSaved={flash} />
-                <StreakCard />
-              </>
-            )}
-            {current === 'security' && (
-              <>
-                <SecurityCard user={user} onLeave={setLeaving} />
-                <SignInCard user={user} />
-              </>
-            )}
-          </div>
+        <div className="ac-panel" key={current}>
+          {current === 'preferences' && <LookCard onSaved={flash} />}
+          {current === 'chess' && (
+            <>
+              <ChessCard onNote={setNote} />
+              <AnalysisCard onSaved={flash} />
+              <LoadingCard onSaved={flash} />
+            </>
+          )}
+          {current === 'keyboard' && <KeyboardCard onSaved={flash} />}
+          {current === 'profile' && (
+            <>
+              <ProfileCard user={user} onSaved={flash} />
+              {streak > 0 && (
+                <Section
+                  id="ac-streak-title"
+                  title={t.streakTitle}
+                  about={streak >= MIN_VISIBLE ? T.ui.streak.text : T.ui.streak.start}
+                >
+                  <StreakCard bare />
+                </Section>
+              )}
+            </>
+          )}
+          {current === 'security' && <SecurityCards user={user} onLeave={setLeaving} />}
         </div>
         <div className="ac-toast" role="status">
           {saved && <span>{t.savedTick}</span>}

@@ -27,3 +27,8 @@
 .ava.ava-bp {
   background: color-mix(in srgb, var(--q-mistake) 70%, var(--piece-white));
 }
+.ava-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

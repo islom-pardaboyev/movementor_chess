@@ -8,6 +8,11 @@ export type Load =
   { s: 'loading' } | { s: 'missing' } | { s: 'ok'; id: string; game: GameInfo; evals: PositionEval[] | null }
 export type Tab = 'moves' | 'engine' | 'summary'
 
+export interface Moment {
+  mode: 'try' | 'best' | 'why'
+  at: number
+}
+
 export interface Branch {
   from: number
   moves: Move[]

@@ -23,14 +23,8 @@ export function SetupBoard({ game, moves, fens, rows, running, done, side }: Pro
   const sample = game.id === 'sample'
   const at = running && !done ? rows.length : moves.length
   const move = at > 0 ? moves[at - 1] : undefined
-  const mine = side ?? 'w'
-  const theirs = mine === 'w' ? 'b' : 'w'
-  const player = (c: 'w' | 'b') => (
-    <>
-      <b>{sample ? (c === 'w' ? T.review.white : T.review.black) : c === 'w' ? game.white : game.black}</b>
-      <span className="num muted">{c === 'w' ? game.whiteRating : game.blackRating}</span>
-    </>
-  )
+  const name = (c: 'w' | 'b') =>
+    sample ? (c === 'w' ? T.review.white : T.review.black) : c === 'w' ? game.white : game.black
   const outcome =
     game.result === '1/2-1/2'
       ? 'draw'
@@ -39,15 +33,20 @@ export function SetupBoard({ game, moves, fens, rows, running, done, side }: Pro
           ? 'win'
           : 'loss'
         : null
+  const title =
+    side && outcome
+      ? T.ui.home.lastTitle(name(side === 'w' ? 'b' : 'w'), outcome).join('')
+      : `${name('w')} – ${name('b')}`
   const d = new Date(game.date * 1000)
   const meta = [
-    sample ? T.review.sampleOpening : game.opening,
+    side === 'w' ? u.sideW : side === 'b' ? u.sideB : '',
     isChessCom(game) ? [capital(game.timeClass), timeControl(game.pgn)].filter(Boolean).join(' ') : '',
-    t.halfMoves(moves.length),
+    T.games.moves(Math.ceil(moves.length / 2)),
     sample ? '' : T.games.dateY(d.getDate(), d.getMonth(), d.getFullYear()),
   ]
     .filter(Boolean)
     .join(', ')
+  const opening = sample ? T.review.sampleOpening : game.opening
 
   return (
     <section className="su-left">
@@ -57,22 +56,21 @@ export function SetupBoard({ game, moves, fens, rows, running, done, side }: Pro
         quality={rows[at - 1]?.quality ?? null}
         flipped={side === 'b'}
         theme={theme}
+        coords={false}
         label={running && !done ? t.boardNow : t.finalPos}
       />
-      <p className="su-players">
-        {player(mine)}
-        <span className="muted">–</span>
-        {player(theirs)}
-      </p>
-      <p className="su-meta muted num">
-        {meta}
-        {outcome && (
-          <>
-            {'. '}
-            <b className={`su-res ${outcome}`}>{{ win: u.youWin, draw: u.youDraw, loss: u.youLoss }[outcome]}</b>
-          </>
-        )}
-      </p>
+      <div className="su-game">
+        <div className="su-title">
+          {outcome && (
+            <span className={`su-res ${outcome}`} title={{ win: u.youWin, draw: u.youDraw, loss: u.youLoss }[outcome]}>
+              {T.games.letters[outcome === 'win' ? 0 : outcome === 'draw' ? 1 : 2]}
+            </span>
+          )}
+          <h2>{title}</h2>
+        </div>
+        {opening && <p>{opening}</p>}
+        <p className="muted num">{meta}</p>
+      </div>
     </section>
   )
 }

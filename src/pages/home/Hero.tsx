@@ -8,11 +8,12 @@ import { Ribbon } from '../../components/Ribbon.tsx'
 import { useT } from '../../i18n/index.tsx'
 import { useAuth } from '../../lib/auth-context.tsx'
 import { termination } from '../../lib/chesscom.ts'
-import { capital } from '../../lib/game.ts'
+import { clockTime, shortDate } from '../../lib/dates.ts'
 import { moveList } from '../../lib/pgn.ts'
 import { startReview } from '../../lib/start-review.ts'
 import { calm } from '../../motion/motion.ts'
-import { mySide, opponentOf, outcomeOf, type RowStatus } from '../games/stats.ts'
+import { mySide, opponentOf, opponentRating, outcomeOf, type RowStatus } from '../games/stats.ts'
+import { Marks } from './Marks.tsx'
 import { lastReview, type LastReview } from './review.ts'
 
 const STEP = 950
@@ -24,8 +25,15 @@ const reelOf = (slips: LastReview['slips'], total: number) => {
   return [...new Set(all.filter((p) => p >= 0 && p < total))].sort((a, b) => a - b)
 }
 
-export function Hero({ game, me, status }: { game: GameInfo; me: string; status: RowStatus | undefined }) {
-  const { t: T } = useT()
+interface Props {
+  game: GameInfo
+  me: string
+  status: RowStatus | undefined
+  latest: boolean
+}
+
+export function Hero({ game, me, status, latest }: Props) {
+  const { t: T, lang } = useT()
   const t = T.ui.home
   const nav = useNavigate()
   const { user } = useAuth()
@@ -51,6 +59,7 @@ export function Hero({ game, me, status }: { game: GameInfo; me: string; status:
   const total = parsed?.fens.length ?? 1
   const reel = useMemo(() => (data ? reelOf(data.slips, total) : []), [data, total])
   const [at, setAt] = useState<number | null>(null)
+  const [day] = useState(() => new Date().toDateString())
   const [playing, setPlaying] = useState(() => !calm())
   const ply = at ?? data?.slips.at(-1)?.row.ply ?? total - 1
   const slip = data?.slips.find((s) => s.row.ply === ply)
@@ -83,13 +92,50 @@ export function Hero({ game, me, status }: { game: GameInfo; me: string; status:
   const color = mySide(game, me)
   const moved = ply > 0 ? parsed?.moves[ply - 1] : undefined
   const win = data?.wins[ply] ?? 50
-  const date = new Date(game.date * 1000)
+  const stamp = game.date * 1000
+  const today = new Date(stamp).toDateString() === day
+  const when = today ? clockTime(stamp, lang) : shortDate(stamp, lang)
+  const term = termination(game)
+  const facts = [
+    [t.youPlayed, t.sides[color]],
+    [t.opponent, opponentRating(game, me) ?? '?'],
+    [t.movesCount, parsed ? Math.ceil(parsed.moves.length / 2) : '—'],
+    [t.endedBy, term ? T.games.term[term] : '—'],
+  ]
   const [pre, mark, post] = t.lastTitle(opponentOf(game, me), outcome ?? 'draw')
   const acc = status?.acc ?? null
   const fen = parsed?.fens[data ? ply : total - 1]
 
+  const foot = (
+    <>
+      <Marks />
+      <div className="hu-actions">
+        <button type="button" className="ed-btn ed-btn--primary" onClick={() => void startReview(game, user, nav, me)}>
+          {reviewed ? t.openReview : t.startReview}
+        </button>
+        {data && (
+          <button
+            type="button"
+            className="ed-btn ed-btn--secondary hu-play"
+            onClick={() => setPlaying((v) => !v)}
+            aria-label={playing ? t.pause : t.play}
+            title={playing ? t.pause : t.play}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d={playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z'} />
+            </svg>
+          </button>
+        )}
+        <Link to="/games" className="hu-link h">
+          {t.allGames}
+          <Icon name="arrowRight" size={18} />
+        </Link>
+      </div>
+    </>
+  )
+
   return (
-    <section className="card hu-hero rise d1" ref={root} aria-labelledby="hu-last">
+    <section className="card hu-hero" ref={root} aria-labelledby="hu-last">
       <div className={`hu-hero-top${data ? '' : ' plain'}`}>
         <div className="hu-hero-board">
           {data && (
@@ -114,15 +160,13 @@ export function Hero({ game, me, status }: { game: GameInfo; me: string; status:
         <div className="hu-hero-side">
           <div className="hu-hero-head">
             <div>
-              <p className="muted">{t.lastWhen(T.games.date(date.getDate(), date.getMonth()))}</p>
+              <p className="muted">{latest ? t.lastWhen(when) : when}</p>
               <h2 id="hu-last" className="h">
                 {pre}
                 <span className={`hu-res ${outcome ?? ''}`}>{mark}</span>
                 {post}
               </h2>
-              <p className="muted">
-                {[game.opening, capital(game.timeClass), termination(game)].filter(Boolean).join(', ')}
-              </p>
+              {game.opening && <p className="muted">{game.opening}</p>}
             </div>
             {acc !== null && (
               <div className="hu-acc-big">
@@ -131,6 +175,14 @@ export function Hero({ game, me, status }: { game: GameInfo; me: string; status:
               </div>
             )}
           </div>
+          <dl className="hu-facts">
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt className="muted">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
           {data && data.slips.length > 0 && (
             <>
               <h3 className="h">{t.turned}</h3>
@@ -162,33 +214,9 @@ export function Hero({ game, me, status }: { game: GameInfo; me: string; status:
             </>
           )}
           {data && data.slips.length === 0 && <p className="hu-note">{t.noSlips}</p>}
-          <div className="hu-actions">
-            <button
-              type="button"
-              className="ed-btn ed-btn--primary"
-              onClick={() => void startReview(game, user, nav, me)}
-            >
-              {reviewed ? t.openReview : t.startReview}
-            </button>
-            {data && (
-              <button
-                type="button"
-                className="ed-btn ed-btn--secondary hu-play"
-                onClick={() => setPlaying((v) => !v)}
-                aria-label={playing ? t.pause : t.play}
-                title={playing ? t.pause : t.play}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d={playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z'} />
-                </svg>
-              </button>
-            )}
-            <Link to="/games" className="hu-link h">
-              {t.allGames}
-              <Icon name="arrowRight" size={18} />
-            </Link>
-          </div>
+          {!data && foot}
         </div>
+        {data && <div className="hu-hero-foot">{foot}</div>}
       </div>
       {data && (
         <Ribbon wins={data.wins} rows={data.rows} ply={ply} onSelect={seek} label={T.ui.review.graph} height={132} />

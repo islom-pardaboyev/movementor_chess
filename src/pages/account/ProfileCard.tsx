@@ -2,11 +2,12 @@ import { useState, type FormEvent } from 'react'
 import type { User } from 'firebase/auth'
 import { Icon } from '../../components/Icons.tsx'
 import { PieceAvatar } from '../../components/UserAvatar.tsx'
-import { AVATARS } from '../../features/preferences/rules.ts'
+import { AVATARS, isCharacter } from '../../features/preferences/rules.ts'
 import { setAccountPrefs, useAccountPrefs } from '../../features/preferences/store.ts'
 import { useT } from '../../i18n/index.tsx'
 import { initials, useAuth, userLabel } from '../../lib/auth-context.tsx'
 import { renameUser } from '../../lib/firebase.ts'
+import { Section } from './Section.tsx'
 
 export function ProfileCard({ user, onSaved }: { user: User; onSaved: () => void }) {
   const { t: T } = useT()
@@ -19,6 +20,8 @@ export function ProfileCard({ user, onSaved }: { user: User; onSaved: () => void
   const value = name ?? user.displayName ?? ''
   const changed = value.trim() !== '' && value.trim() !== (user.displayName ?? '')
   const photo = user.photoURL ?? user.providerData.find((p) => p.photoURL)?.photoURL
+
+  const choices = avatar && !isCharacter(avatar) ? [...AVATARS, avatar] : AVATARS
 
   async function save(e: FormEvent) {
     e.preventDefault()
@@ -37,48 +40,47 @@ export function ProfileCard({ user, onSaved }: { user: User; onSaved: () => void
   }
 
   return (
-    <section id="ac-profile-card" tabIndex={-1} className="card ac-card" aria-labelledby="ac-profile">
-      <h2 id="ac-profile">{t.profile}</h2>
-      <p className="ac-sub">{t.profileSub}</p>
-      <div className="ac-block">
-        <div className="ac-label" id="ac-avatar">
+    <Section id="ac-profile" cardId="ac-profile-card" title={t.yourLook} about={t.profileSub}>
+      <div className="ac-avhead">
+        <b className="ac-label" id="ac-avatar">
           {t.avatar}
-        </div>
-        <div className="ac-avatars" role="group" aria-labelledby="ac-avatar">
+        </b>
+        <span aria-live="polite">{avatar ? t.avatars[avatar] : t.avatarOwn}</span>
+      </div>
+      <div className="ac-avatars" role="group" aria-labelledby="ac-avatar">
+        <button
+          type="button"
+          className="ac-pick"
+          aria-label={t.avatarOwn}
+          title={t.avatarOwn}
+          aria-pressed={avatar === ''}
+          onClick={() => {
+            setAccountPrefs({ avatar: '' })
+            onSaved()
+          }}
+        >
+          <span className="ac-own h">
+            {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" /> : initials(userLabel(user))}
+          </span>
+        </button>
+        {choices.map((a) => (
           <button
+            key={a}
             type="button"
             className="ac-pick"
-            aria-label={t.avatarOwn}
-            title={t.avatarOwn}
-            aria-pressed={avatar === ''}
+            aria-label={t.avatars[a]}
+            title={t.avatars[a]}
+            aria-pressed={avatar === a}
             onClick={() => {
-              setAccountPrefs({ avatar: '' })
+              setAccountPrefs({ avatar: a })
               onSaved()
             }}
           >
-            <span className="ac-own h">
-              {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" /> : initials(userLabel(user))}
-            </span>
+            <PieceAvatar avatar={a} />
           </button>
-          {AVATARS.map((a) => (
-            <button
-              key={a}
-              type="button"
-              className="ac-pick"
-              aria-label={t.avatars[a]}
-              title={t.avatars[a]}
-              aria-pressed={avatar === a}
-              onClick={() => {
-                setAccountPrefs({ avatar: a })
-                onSaved()
-              }}
-            >
-              <PieceAvatar avatar={a} />
-            </button>
-          ))}
-        </div>
+        ))}
       </div>
-      <form className="ac-block" onSubmit={(e) => void save(e)}>
+      <form onSubmit={(e) => void save(e)}>
         <label className="ac-label" htmlFor="ac-name">
           {t.name}
         </label>
@@ -95,7 +97,7 @@ export function ProfileCard({ user, onSaved }: { user: User; onSaved: () => void
               setNote(null)
             }}
           />
-          <button type="submit" className="ed-btn ed-btn--secondary" disabled={busy || !changed}>
+          <button type="submit" className="ed-btn ed-btn--primary" disabled={busy || !changed}>
             {busy && <Icon name="spin" size={18} width={3} className="spinning" />}
             <span>{note === 'saved' ? t.saved : t.save}</span>
           </button>
@@ -103,12 +105,12 @@ export function ProfileCard({ user, onSaved }: { user: User; onSaved: () => void
         <div
           id="ac-name-hint"
           className={`ac-hint${note === 'failed' ? ' bad' : ''}`}
-          role={note === 'failed' ? 'alert' : 'status'}
+          role={note === 'failed' ? 'alert' : undefined}
         >
           {note === 'failed' && <Icon name="warn" size={15} width={2.4} />}
-          {note === 'failed' ? t.failed : t.nameHint}
+          {note === 'failed' ? t.failed : t.nameCount(value.length)}
         </div>
       </form>
-    </section>
+    </Section>
   )
 }

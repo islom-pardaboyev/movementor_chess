@@ -73,6 +73,11 @@ export function pickPuzzles(all: Puzzle[], solved: ReadonlySet<string>, max = 30
     .slice(0, max)
 }
 
+export function startFrom(queue: Puzzle[], id: string | undefined): Puzzle[] {
+  const first = queue.find((p) => p.id === id)
+  return first ? [first, ...queue.filter((p) => p !== first)] : queue
+}
+
 export const isCorrect = (p: Puzzle, uci: string) => p.accept.includes(uci)
 
 const ACCEPT_LOSS = 2

@@ -243,7 +243,7 @@ function Conversation({ item, onBack, onStatus, onRemove, reply }: ConversationP
         </button>
         <HoldButton
           className="adm-icon adm-fb-del"
-          aria-label="Delete feedback (hold)"
+          aria-label="Delete feedback"
           question="Delete this feedback and its conversation? This cannot be undone."
           onConfirm={onRemove}
         >

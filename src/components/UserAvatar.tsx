@@ -1,6 +1,7 @@
 import './Avatar.css'
 import { useState } from 'react'
 import type { User } from 'firebase/auth'
+import { isCharacter } from '../features/preferences/rules.ts'
 import { useAccountPrefs } from '../features/preferences/store.ts'
 import { initials, userLabel } from '../lib/auth-context.tsx'
 
@@ -21,6 +22,12 @@ export function UserAvatar({ user, className }: { user: User; className: string 
 }
 
 export function PieceAvatar({ avatar, className = '' }: { avatar: string; className?: string }) {
+  if (isCharacter(avatar))
+    return (
+      <span className={`ava ava-art ${className}`} aria-hidden="true">
+        <img src={`/avatars/${avatar}.svg`} alt="" />
+      </span>
+    )
   return (
     <span className={`ava ava-${avatar} ${className}`} aria-hidden="true">
       <span className={`pc pc-${avatar}`} />

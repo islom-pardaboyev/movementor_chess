@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Footer } from '../../components/Footer.tsx'
 import { Header } from '../../components/Header.tsx'
 import { Icon } from '../../components/Icons.tsx'
@@ -7,13 +7,14 @@ import { useSeo } from '../../features/seo/useSeo.ts'
 import { wrappedShown } from '../../features/wrapped/config.ts'
 import { useT } from '../../i18n/index.tsx'
 import { useAuth, userLabel } from '../../lib/auth-context.tsx'
+import { calm } from '../../motion/motion.ts'
 import { useGamesList } from '../games/useGamesList.ts'
 import { useStatuses } from '../games/useStatuses.ts'
 import { Cards } from './Cards.tsx'
 import { Hero } from './Hero.tsx'
 import { HeroSkeleton } from './HomeSkeleton.tsx'
-import { Marks } from './Marks.tsx'
 import { Recent } from './Recent.tsx'
+import { YearCard } from './YearCard.tsx'
 import './HomeUser.css'
 
 const noop = () => {}
@@ -34,7 +35,12 @@ export function HomeUser() {
     if (n && n.toLowerCase() === me.toLowerCase()) return void nav('/games')
     nav('/games', { state: n ? { user: n } : undefined })
   }
-  const last = games[0]
+  const [picked, setPicked] = useState<string | null>(null)
+  const shown = games.find((g) => g.id === picked) ?? games[0]
+  const select = (id: string) => {
+    setPicked(id)
+    document.querySelector('.hu-hero')?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' })
+  }
 
   return (
     <div className="page">
@@ -67,19 +73,8 @@ export function HomeUser() {
           </form>
         </div>
 
-        {wrappedShown() && (
-          <Link to="/wrapped" className="hu-wrapped rise">
-            <b className="h">{t.wrappedTitle}</b>
-            <span>{t.wrappedText}</span>
-            <span className="h">
-              {t.wrappedOpen}
-              <Icon name="arrowRight" size={18} />
-            </span>
-          </Link>
-        )}
-
-        {last ? (
-          <Hero key={last.id} game={last} me={me} status={statuses[last.id]} />
+        {shown ? (
+          <Hero key={shown.id} game={shown} me={me} status={statuses[shown.id]} latest={shown.id === games[0]!.id} />
         ) : status === 'loading' ? (
           <HeroSkeleton label={T.games.loading} />
         ) : (
@@ -87,8 +82,12 @@ export function HomeUser() {
         )}
 
         <Cards games={games} me={me} statuses={statuses} />
-        <Recent games={games} me={me} statuses={statuses} />
-        <Marks />
+        {(shown || wrappedShown()) && (
+          <div className="hu-row">
+            {shown && <Recent games={games} me={me} statuses={statuses} selected={shown.id} onSelect={select} />}
+            {wrappedShown() && <YearCard />}
+          </div>
+        )}
       </main>
       <Footer />
     </div>

@@ -61,8 +61,8 @@ export function useVariant(parsed: ReturnType<typeof moveList>, evals: PositionE
   }
 
   const select = (n: number) => branch && setBranch({ ...branch, at: n })
-  const show = (from: number, ucis: string[]) => {
-    const c = new Chess(path.fens[from]!)
+  const show = (from: number, ucis: string[], fromGame = false) => {
+    const c = new Chess(fromGame ? parsed.fens[from]! : path.fens[from]!)
     const moves: Move[] = []
     for (const uci of ucis) {
       try {
@@ -72,7 +72,7 @@ export function useVariant(parsed: ReturnType<typeof moveList>, evals: PositionE
       }
     }
     if (!moves.length) return 0
-    if (branch && from >= branch.from) {
+    if (!fromGame && branch && from >= branch.from) {
       const keep = branch.moves.slice(0, from - branch.from)
       setBranch({ from: branch.from, moves: [...keep, ...moves], at: keep.length + 1 })
     } else {

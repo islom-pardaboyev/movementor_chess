@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULT_KEYS } from '../src/features/keyboard/rules.ts'
-import { parsePrefs } from '../src/features/preferences/rules.ts'
+import { AVATARS, LEGACY_AVATARS, parsePrefs } from '../src/features/preferences/rules.ts'
 
 test('akkaunt sozlamalari: standart va buzilgan qiymatlar', () => {
   const keyboard = { keys: DEFAULT_KEYS, shortcuts: true, holdHints: true, keysButton: true, pageKeys: true }
@@ -13,4 +13,11 @@ test('akkaunt sozlamalari: standart va buzilgan qiymatlar', () => {
     first: 'blitz',
     ...keyboard,
   })
+})
+
+test('avatarlar: yangilari ham, eskilari ham saqlanadi', () => {
+  assert.equal(AVATARS.length, 13)
+  assert.equal(LEGACY_AVATARS.length, 6)
+  for (const avatar of [...AVATARS, ...LEGACY_AVATARS])
+    assert.equal(parsePrefs(JSON.stringify({ avatar })).avatar, avatar)
 })

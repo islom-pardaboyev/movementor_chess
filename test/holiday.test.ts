@@ -9,10 +9,10 @@ test('the tree counts down through December', () => {
 
 test('the first week of January greets the new year', () => {
   assert.deepEqual(holidayFor(new Date(2027, 0, 1)), { kind: 'here', id: '2027:here' })
-  assert.deepEqual(holidayFor(new Date(2027, 0, 7)), { kind: 'here', id: '2027:here' })
+  assert.deepEqual(holidayFor(new Date(2027, 0, 15)), { kind: 'here', id: '2027:here' })
 })
 
 test('the rest of the year has no tree', () => {
-  assert.equal(holidayFor(new Date(2027, 0, 8)), null)
+  assert.equal(holidayFor(new Date(2027, 0, 16)), null)
   assert.equal(holidayFor(new Date(2026, 10, 30)), null)
 })

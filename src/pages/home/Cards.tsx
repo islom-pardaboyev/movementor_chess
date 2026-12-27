@@ -5,12 +5,14 @@ import { usePuzzles } from '../../features/train/usePuzzles.ts'
 import { useUnsolved } from '../../features/train/useUnsolved.ts'
 import { loadSolved } from '../../features/train/progress.ts'
 import { useT } from '../../i18n/index.tsx'
+import { shortDate } from '../../lib/dates.ts'
 import { Odometer } from '../../motion/Odometer.tsx'
-import { accuracySeries, averageAccuracy, rapidRating, tally, type RowStatus } from '../games/stats.ts'
+import { accuracySeries, averageAccuracy, outcomeOf, rapidRating, tally, type RowStatus } from '../games/stats.ts'
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 const RECENT = 7
 const SERIES = 6
+const FAN = 3
 
 interface Props {
   games: GameInfo[]
@@ -19,12 +21,12 @@ interface Props {
 }
 
 export function Cards({ games, me, statuses }: Props) {
-  const { t: T } = useT()
+  const { t: T, lang } = useT()
   const t = T.ui.home
   const todo = useUnsolved(true)
   const puzzles = usePuzzles()
   const solved = loadSolved()
-  const next = puzzles.status === 'ready' ? puzzles.puzzles.find((p) => !solved.has(p.id)) : undefined
+  const next = puzzles.status === 'ready' ? puzzles.puzzles.filter((p) => !solved.has(p.id)).slice(0, FAN) : []
   const rating = rapidRating(games, me)
   const recent = games.slice(0, RECENT)
   const counts = tally(recent, me)
@@ -32,20 +34,23 @@ export function Cards({ games, me, statuses }: Props) {
   const series = accuracySeries(games, statuses, SERIES)
   const lo = Math.min(...series)
   const hi = Math.max(...series)
-  const spark = series
-    .map((v, i) => {
-      const x = (i / (series.length - 1)) * 236 + 2
-      const y = hi === lo ? 30 : 55 - ((v - lo) / (hi - lo)) * 50
-      return `${x.toFixed(1)},${y.toFixed(1)}`
-    })
-    .join('L')
+  const points = series.map((v, i) => ({
+    x: 2 + (i / (series.length - 1)) * 96,
+    y: hi === lo ? 50 : 88 - ((v - lo) / (hi - lo)) * 76,
+  }))
+  const line = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L')
+  const tip = points.at(-1)
   return (
     <div className="hu-cards rise d2">
       <section className="card hu-daily" aria-labelledby="hu-daily">
-        <div className="hu-daily-board" aria-hidden="true">
-          <Board fen={next?.fen ?? START} flipped={next?.color === 'b'} mini coords={false} label="" />
+        <div className="hu-fan" aria-hidden="true">
+          {Array.from({ length: FAN }, (_, i) => (
+            <div key={i}>
+              <Board fen={next[i]?.fen ?? START} flipped={next[i]?.color === 'b'} mini coords={false} label="" />
+            </div>
+          ))}
         </div>
-        <div>
+        <div className="hu-daily-text">
           <h2 id="hu-daily" className="h" aria-busy={todo === null}>
             {todo === null ? (
               <span className="skel hu-skel-title" role="img" aria-label={T.games.loading} />
@@ -62,9 +67,7 @@ export function Cards({ games, me, statuses }: Props) {
         </div>
       </section>
       <section className="card hu-stat" aria-labelledby="hu-rating">
-        <h2 id="hu-rating" className="muted">
-          {T.ui.games.rapidRating}
-        </h2>
+        <h2 id="hu-rating">{T.ui.games.rapidRating}</h2>
         <p className="hu-big">
           <b className="h num">{rating ? <Odometer id="rating" value={rating.now} /> : '—'}</b>
           {!!rating?.delta && (
@@ -74,39 +77,41 @@ export function Cards({ games, me, statuses }: Props) {
             </span>
           )}
         </p>
-        <div className="hu-stat-foot">
-          <p className="num">
-            <span className="muted">{t.lastN(recent.length)}</span>
-            <span className="h">
-              <span className="win">
-                {counts.win} {T.games.letters[0]}
-              </span>{' '}
-              <span className="draw">
-                {counts.draw} {T.games.letters[1]}
-              </span>{' '}
-              <span className="loss">
-                {counts.loss} {T.games.letters[2]}
-              </span>
-            </span>
-          </p>
-          <div className="hu-wdl" aria-hidden="true">
-            {(['win', 'draw', 'loss'] as const).map(
-              (o) => counts[o] > 0 && <span key={o} className={o} style={{ flex: counts[o] }} />,
-            )}
+        {!!rating?.since && <p className="muted">{t.since(shortDate(rating.since * 1000, lang))}</p>}
+        {recent.length > 0 && (
+          <div className="hu-stat-foot">
+            <div
+              className="hu-form-row"
+              role="img"
+              aria-label={`${t.lastN(recent.length)}: ${counts.win} ${T.games.letters[0]}, ${counts.draw} ${T.games.letters[1]}, ${counts.loss} ${T.games.letters[2]}`}
+            >
+              {[...recent].reverse().map((g) => {
+                const o = outcomeOf(g, me) ?? 'draw'
+                return (
+                  <span key={g.id} className={`hu-r ${o}`}>
+                    {T.games.letters[o === 'win' ? 0 : o === 'draw' ? 1 : 2]}
+                  </span>
+                )
+              })}
+            </div>
+            <p className="muted">{t.newest(recent.length)}</p>
           </div>
-        </div>
+        )}
       </section>
       <section className="card hu-stat" aria-labelledby="hu-avg">
-        <h2 id="hu-avg" className="muted">
-          {t.avgTitle(series.length)}
-        </h2>
+        <h2 id="hu-avg">{t.avgAccuracy}</h2>
         <p className="hu-big">
           <b className="h num accent">{avg !== null ? <Odometer id="avg" value={`${avg.toFixed(1)}%`} /> : '—'}</b>
         </p>
-        {series.length > 1 && (
-          <svg className="hu-spark" viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true">
-            <path d={`M${spark}`} vectorEffect="non-scaling-stroke" />
-          </svg>
+        <p className="muted">{t.acrossAll}</p>
+        {series.length > 1 && tip && (
+          <div className="hu-spark" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path className="area" d={`M${line}L98,100L2,100Z`} />
+              <path className="line" d={`M${line}`} vectorEffect="non-scaling-stroke" />
+            </svg>
+            <span style={{ left: `${tip.x}%`, top: `${tip.y}%` }} />
+          </div>
         )}
       </section>
     </div>

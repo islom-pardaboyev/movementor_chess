@@ -2,7 +2,7 @@ import type { Holiday } from './types.ts'
 
 const DECEMBER = 11
 const JANUARY = 0
-const LAST_DAY = 7
+const LAST_DAY = 15
 
 export function holidayFor(now = new Date()): Holiday | null {
   const year = now.getFullYear()

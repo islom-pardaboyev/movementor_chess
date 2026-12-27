@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { PHASES } from '../../analysis/phases.ts'
+import { Icon } from '../../components/Icons.tsx'
 import { MoveIcon } from '../../components/MoveIcon.tsx'
 import { phaseCost, worstPhase } from '../../features/train/phaseCost.ts'
 import { groupOf } from '../../../shared/drills/rules.ts'
@@ -36,6 +38,10 @@ export function Hub() {
   const drills = state.status === 'ready' ? state.drills : []
   const last = loadLastDrill()
   const lastDrill = drills.find((d) => d.id === last?.id)
+  const [chosen, setChosen] = useState<string | null>(null)
+  const shelf = open.slice(0, 8)
+  const current = shelf.find((p) => p.id === chosen) ?? shelf[0]
+  const cost1 = current ? t.mine.cost(current.opponent, Math.round(current.loss)) : null
 
   const groupCard = (group: Group, to: string, desc: string) => {
     const list = drills.filter((d) => groupOf(d.category) === group)
@@ -46,10 +52,10 @@ export function Hub() {
         {state.status === 'error' && <p className="dr-bad">{t.loadError}</p>}
         {state.status === 'ready' && (
           <>
+            <b className="num">{t.solvedCount(done, list.length)}</b>
             <div className="dr-bar" aria-hidden="true">
               <i style={{ width: `${list.length ? (done / list.length) * 100 : 0}%` }} />
             </div>
-            <b className="num">{t.solvedCount(done, list.length)}</b>
           </>
         )}
       </Card>
@@ -66,30 +72,41 @@ export function Hub() {
       </div>
 
       {waiting === null && <div className="skel dr-hero-skel" aria-hidden="true" />}
-      {waiting !== null && waiting > 0 && (
+      {waiting !== null && waiting > 0 && current && cost1 && (
         <section className="card dr-mine" aria-labelledby="dr-mine">
-          <div className="dr-mine-top">
-            <div>
-              <h2 id="dr-mine" className="h num">
-                {t.mine.heroTitle(waiting)}
-              </h2>
-              <p>{t.mine.desc}</p>
+          <MiniBoard fen={current.fen} className="dr-big" />
+          <div className="dr-mine-side">
+            <h2 id="dr-mine" className="h num">
+              {t.mine.heroTitle(waiting)}
+            </h2>
+            <p className="dr-mine-desc">{t.mine.desc}</p>
+            <div className="dr-shelf" role="group" aria-label={t.mine.biggest}>
+              {shelf.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={p === current}
+                  aria-label={`${p.opponent}: −${Math.round(p.loss)}%`}
+                  onClick={() => setChosen(p.id)}
+                >
+                  <MiniBoard fen={p.fen} />
+                  <span className="dr-drop">
+                    <MoveIcon q={p.quality} size={18} />
+                    <b className="h num">−{Math.round(p.loss)}%</b>
+                  </span>
+                </button>
+              ))}
             </div>
-            <Link to="/train/mistakes" className="ed-btn ed-btn--primary ed-btn--lg">
-              {t.mine.cta}
-            </Link>
-          </div>
-          <div className="dr-shelf">
-            {open.slice(0, 8).map((p) => (
-              <Link key={p.id} to="/train/mistakes" aria-label={`${p.opponent}: −${Math.round(p.loss)}%`}>
-                <MiniBoard fen={p.fen} />
-                <span className="dr-drop">
-                  <MoveIcon q={p.quality} size={22} />
-                  <b className="h num">−{Math.round(p.loss)}%</b>
-                </span>
-                <span className="dr-opp">{p.opponent}</span>
+            <div className="dr-mine-go">
+              <Link to="/train/mistakes" state={{ start: current.id }} className="ed-btn ed-btn--primary ed-btn--lg">
+                {t.mine.cta}
               </Link>
-            ))}
+              <p role="status">
+                {cost1[0]}
+                <b>{cost1[1]}</b>
+                {cost1[2]}
+              </p>
+            </div>
           </div>
         </section>
       )}
@@ -108,6 +125,23 @@ export function Hub() {
               </Link>
             </div>
           </div>
+        </section>
+      )}
+
+      {last && lastDrill && (
+        <section className="card dr-last">
+          <MiniBoard fen={lastDrill.fen} />
+          <div>
+            <div className="muted">{t.last}</div>
+            <div className="h">{lastDrill.title[lang]}</div>
+            <div className="muted">
+              {t.groups[groupOf(lastDrill.category)]} · {t.categories[lastDrill.category]} · {t.goals[lastDrill.goal]} ·{' '}
+              <b className={last.passed ? 'dr-ok' : 'dr-bad'}>{last.passed ? t.lastPassed : t.lastFailed}</b>
+            </div>
+          </div>
+          <Link to={`/train/drills/${lastDrill.id}`} className="ed-btn ed-btn--secondary">
+            {t.again}
+          </Link>
         </section>
       )}
 
@@ -137,33 +171,23 @@ export function Hub() {
         <StreakCard />
       </div>
 
+      <h2 className="h dr-practice">{t.practice}</h2>
       <div className="dr-hub">
         {groupCard('drills', '/train/drills', t.drillsCard)}
         {groupCard('endgames', '/train/drills?tab=endgames', t.endCard)}
         <Card to="/train/board" fen={START_FEN} title={t.board.title} desc={t.board.card}>
-          <b className="dr-cta">{t.customCard.cta}</b>
+          <b className="dr-cta">
+            {t.customCard.cta}
+            <Icon name="arrowRight" size={16} />
+          </b>
         </Card>
         <Card to="/train/custom" fen={FENS.custom} title={t.customTitle} desc={t.customCard.desc}>
-          <b className="dr-cta">{t.customCard.cta}</b>
+          <b className="dr-cta">
+            {t.customCard.cta}
+            <Icon name="arrowRight" size={16} />
+          </b>
         </Card>
       </div>
-
-      {last && lastDrill && (
-        <section className="card dr-last">
-          <MiniBoard fen={lastDrill.fen} />
-          <div>
-            <div className="muted">{t.last}</div>
-            <div className="h">{lastDrill.title[lang]}</div>
-            <div className="muted">
-              {t.groups[groupOf(lastDrill.category)]} · {t.categories[lastDrill.category]} · {t.goals[lastDrill.goal]} ·{' '}
-              <b className={last.passed ? 'dr-ok' : 'dr-bad'}>{last.passed ? t.lastPassed : t.lastFailed}</b>
-            </div>
-          </div>
-          <Link to={`/train/drills/${lastDrill.id}`} className="ed-btn ed-btn--secondary">
-            {t.again}
-          </Link>
-        </section>
-      )}
     </Shell>
   )
 }

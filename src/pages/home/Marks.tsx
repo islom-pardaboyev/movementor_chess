@@ -19,9 +19,9 @@ const ALL: Quality[] = [
 
 export function Marks() {
   const { t: T } = useT()
-  const [picked, setPicked] = useState<Quality>('blunder')
+  const [picked, setPicked] = useState<Quality>('brilliant')
   return (
-    <section className="hu-marks rise d4" aria-labelledby="hu-q">
+    <section className="hu-marks" aria-labelledby="hu-q">
       <div>
         <h2 id="hu-q" className="h">
           {T.ui.home.qTitle}
@@ -41,7 +41,7 @@ export function Marks() {
               onMouseEnter={() => setPicked(q)}
               onFocus={() => setPicked(q)}
             >
-              <MoveIcon q={q} size={34} />
+              <MoveIcon q={q} size={30} />
             </button>
           </li>
         ))}

@@ -1,112 +1,181 @@
 .ms {
   width: 100%;
-  max-width: 1160px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 40px 32px;
+  padding: 32px 40px 0;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  min-height: 0;
 }
-.ms-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
+.ms-head h1,
+.ms-head p {
+  margin: 0;
 }
 .ms-head h1 {
-  margin: 0;
   font-size: 36px;
   line-height: 1.2;
 }
 .ms-head p {
-  margin: 6px 0 0;
+  margin-top: 6px;
   font-size: 15px;
-  color: var(--ink-muted);
 }
-.ms-new {
+.ms-home {
+  align-self: flex-start;
+  gap: 8px;
+}
+.ms-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 16px;
+  align-items: start;
+}
+.ms-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.ms-card {
+  padding: 24px;
+}
+.ms-card h2,
+.ms-card h3,
+.ms-card p {
+  margin: 0;
+}
+.ms-card h2 {
+  font-size: 20px;
+}
+.ms-card > h2 + p {
+  margin-top: 4px;
+}
+.ms-label {
+  display: block;
+  margin: 20px 0 10px;
+  font-weight: 700;
+}
+.ms-kinds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.ms-kinds button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 8px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--soft);
+  font: 700 14px var(--font-heading);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ms-kinds button[aria-pressed='true'] {
+  border-color: var(--p);
+  background: var(--p-soft);
+  color: var(--p-text);
+}
+.ms-card textarea#ms-text {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  color: var(--ink);
+  font: 500 16px/1.5 var(--ft);
+  resize: vertical;
+}
+.ms-card textarea#ms-text:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.ms-card p.ms-error {
+  margin-top: 12px;
+  color: var(--loss-text);
+}
+.ms-card p.ms-ok {
+  margin-top: 12px;
+  color: var(--win-text);
+}
+.ms-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+.ms-send p {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ms-send svg {
+  flex: none;
+}
+.ms-send p svg {
+  margin-top: 2px;
+  color: var(--win-text);
+}
+.ms-send .ed-btn {
   gap: 8px;
 }
 .ms-skel {
-  height: 320px;
-}
-.ms-tabs {
-  align-self: flex-start;
-}
-.ms-tabs button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 140px;
-}
-.ms-tabcount {
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: var(--radius-pill);
-  background: var(--q-blunder);
-  color: #fff;
-  font-size: 11px;
-  line-height: 18px;
+  height: 90px;
+  margin-top: 16px;
 }
 .ms-empty {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 56px 24px;
-  text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  gap: 18px;
+  margin-top: 16px;
 }
-.ms-empty h2,
+.ms-empty img {
+  flex: none;
+  border-radius: 50%;
+}
+.ms-empty h3 {
+  font-size: 16px;
+}
 .ms-empty p {
-  margin: 0;
+  margin-top: 4px;
 }
-.ms-empty p {
-  color: var(--ink-soft);
-}
-.ms-body {
-  flex: 1;
-  min-height: 520px;
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-}
-.ms-side {
-  flex: 0 0 300px;
-  width: 300px;
-  min-width: 0;
-  max-height: calc(100vh - 190px);
-  min-height: 520px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+.ms-tabcount {
+  min-width: 18px;
+  margin-left: 8px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--q-blunder);
+  color: var(--on-q-blunder);
+  font-size: 11px;
+  line-height: 18px;
 }
 .ms-seg {
+  margin-top: 14px;
   padding: 3px;
 }
 .ms-seg button {
-  min-height: 34px;
+  min-height: 40px;
   padding-inline: 6px;
   font-size: 13px;
-  white-space: nowrap;
 }
 .ms-list {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  max-height: 420px;
+  margin-top: 8px;
+  padding: 3px;
+  overflow-y: auto;
 }
 .ms-none {
-  margin: 16px 8px;
+  padding: 16px 8px;
   font-size: 14px;
   color: var(--ink-muted);
 }
@@ -116,7 +185,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 12px;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink);
@@ -126,9 +195,6 @@
 }
 .ms-item:hover {
   background: var(--fill-quiet);
-}
-.ms-item[aria-current='true'] {
-  background: var(--p-soft);
 }
 .ms-item-top {
   display: flex;
@@ -194,28 +260,18 @@
   color: var(--q-inaccuracy-text);
 }
 .ms-chat {
-  animation: ms-in 0.25s ease-out;
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 190px);
-  min-height: 520px;
+  max-height: 560px;
+  margin: 14px -24px -24px;
+  border-top: 1px solid var(--line);
   overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-}
-@keyframes ms-in {
-  from {
-    opacity: 0;
-  }
 }
 .ms-chat-head {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 18px 22px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--line);
 }
 .ms-chat-head > div {
@@ -225,9 +281,8 @@
   gap: 4px;
   min-width: 0;
 }
-.ms-chat-head h2 {
-  margin: 0;
-  font-size: 20px;
+.ms-chat-head h3 {
+  font-size: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -240,74 +295,6 @@
   font-size: 13px;
   color: var(--ink-muted);
 }
-.ms-badge {
-  flex: none;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--fill-quiet);
-}
-.ms-back {
-  display: none;
-}
-
-@media (max-width: 767px) {
-  .ms {
-    padding: 16px 16px 24px;
-  }
-  .ms-head {
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .ms-head h1 {
-    font-size: 27px;
-    line-height: 1.2;
-  }
-  .ms-badge {
-    display: none;
-  }
-  .ms-body {
-    min-height: 0;
-  }
-  .ms-side {
-    flex: 1;
-    max-height: none;
-    min-height: 0;
-  }
-  .ms[data-chat='list'] .ms-chat,
-  .ms[data-chat='open'] .ms-side,
-  .ms[data-chat='open'] .ms-head,
-  .ms[data-chat='open'] .ms-tabs {
-    display: none;
-  }
-  .ms[data-chat='open'] {
-    padding: 0;
-  }
-  .ms[data-chat='open'] .ms-body {
-    gap: 0;
-  }
-  .ms-chat {
-    max-height: none;
-    min-height: calc(100vh - var(--tabbar-h) - 128px);
-    border-radius: 0;
-    border-inline: 0;
-  }
-  .ms-back {
-    display: flex;
-  }
-  .chat-send span {
-    display: none;
-  }
-  .chat-send {
-    width: 46px;
-    min-height: 46px;
-    padding: 0;
-    border-radius: var(--radius-pill);
-  }
-  .chat-composer .chat-composer-row textarea {
-    border-radius: 23px;
-  }
-}
 .ms-chat .chat-send {
   width: 52px;
   padding: 0;
@@ -318,4 +305,70 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+.ms-news {
+  overflow: hidden;
+  padding: 0;
+}
+.ms-news img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.ms-news > div {
+  padding: 22px 24px 28px;
+}
+.ms-news h2,
+.ms-news p {
+  margin: 0;
+}
+.ms-news-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ms-news-meta b {
+  color: var(--p-text);
+}
+.ms-news h2 {
+  margin-top: 8px;
+  font-size: 24px;
+}
+.ms-news .ms-news-text {
+  margin-top: 8px;
+  color: var(--soft);
+  white-space: pre-line;
+}
+.ms-news-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.ms-news-skel {
+  height: 420px;
+}
+@media (max-width: 1240px) {
+  .ms-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .ms {
+    padding: 20px 16px 24px;
+  }
+  .ms-head h1 {
+    font-size: 27px;
+  }
+  .ms-card {
+    padding: 18px;
+  }
+  .ms-kinds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ms-chat {
+    margin: 14px -18px -18px;
+  }
 }

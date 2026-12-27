@@ -217,9 +217,12 @@ export const en: Dict = {
         ]
           .filter(Boolean)
           .join(' '),
-      say: (q: Quality, o: { san: string; best: string; before: string; after: string; loss: number }) => {
+      say: (
+        q: Quality,
+        o: { san: string; best: string; before: string; after: string; loss: number; brief?: boolean },
+      ) => {
         const alt = o.best ? ` ${o.best} was better.` : ''
-        const ev = ` Evaluation: ${o.before} → ${o.after}.`
+        const ev = o.brief ? '' : ` Evaluation: ${o.before} → ${o.after}.`
         if (q === 'great') return `${o.san} — a great move: the alternatives were clearly worse.${ev}`
         if (q === 'tricky') return `${o.san} — a tricky move: your opponent has to find the exact reply.${ev}`
         if (q === 'book') return `${o.san} — a standard opening move.${ev}`
@@ -389,7 +392,6 @@ export const en: Dict = {
   ui: {
     keyboard: {
       title: 'Keyboard',
-      about: 'Hold Alt to see each section’s key next to it. On a Mac this is Option.',
       close: 'Close',
       choose: 'to choose',
       change: 'Change',
@@ -413,6 +415,14 @@ export const en: Dict = {
       reset: 'Reset to default',
       edit: (name: string, key: string) => `${name}, change the key: ${key}`,
       announce: 'Keyboard mode on. Choose with Up and Down, Enter opens, Esc leaves.',
+      shortcuts: 'Shortcuts',
+      shortcutsAbout: 'Hold Alt with a lit key. On a Mac this is Option.',
+      behavior: 'Behavior',
+      behaviorAbout: 'How shortcuts work and where you see them.',
+      selectedAbout: 'Press Change, or click a key above.',
+      keySidebar: 'Sidebar',
+      keyTheme: 'Theme',
+      keyMode: 'Keys',
     },
     holiday: {
       soon: 'New Year is coming',
@@ -461,7 +471,7 @@ export const en: Dict = {
     account: {
       tabs: {
         preferences: 'Appearance',
-        chess: 'Chess.com and analysis',
+        chess: 'Chess.com username',
         keyboard: 'Keyboard',
         profile: 'Profile',
         security: 'Security',
@@ -472,6 +482,20 @@ export const en: Dict = {
       avatar: 'Avatar',
       avatarOwn: 'Account photo',
       avatars: {
+        'night-rider': 'Night rider',
+        'queen-beats': 'Queen beats',
+        'robo-rook': 'Robo rook',
+        'astro-pawn': 'Astro pawn',
+        'ninja-bishop': 'Ninja bishop',
+        'storm-king': 'Storm king',
+        'dragon-knight': 'Dragon knight',
+        'ghost-pawn': 'Ghost pawn',
+        'viking-rook': 'Viking rook',
+        'wizard-bishop': 'Wizard bishop',
+        'pirate-king': 'Pirate king',
+        'frost-queen': 'Frost queen',
+        'samurai-rook': 'Samurai rook',
+
         wn: 'White knight',
         wq: 'White queen',
         wr: 'White rook',
@@ -480,14 +504,12 @@ export const en: Dict = {
         bp: 'Black pawn',
       },
       name: 'Display name',
-      nameHint: 'Up to 30 characters.',
       save: 'Save',
       saved: 'Saved',
       failed: 'That did not work. Please try again.',
       savedTick: '✓ Saved',
       prefLang: 'Language',
       prefLangAbout: 'Menus, move names and tips.',
-      themeAbout: 'System follows your device.',
       themes: { light: 'Light', dark: 'Dark', system: 'System' },
       board: 'Board',
       boardNames: { etyud: 'Violet', lojuvard: 'Lapis', green: 'Green', walnut: 'Walnut', blue: 'Blue' },
@@ -500,7 +522,10 @@ export const en: Dict = {
       analysis: 'Analysis',
       analysisSub: 'Already chosen when you open “Set up the analysis”. You can still change it for one game.',
       engine: 'Engine',
-      engineHint: { lite: 'Lite is 2 MB and loads quickly.', full: 'Full is 99 MB and downloads once.' },
+      engineHint: {
+        lite: 'A smaller engine that starts sooner. 2 MB.',
+        full: 'The strongest one. 99 MB, downloads once.',
+      },
       depth: 'Depth',
       depthAbout: '12 is enough for a normal review.',
       prefTour: 'Introduction tour',
@@ -553,6 +578,16 @@ export const en: Dict = {
       goneTitle: 'Your account was deleted',
       goneText: 'If you want to come back, you can create a new account any time.',
       goneHome: 'Home',
+      yourLook: 'Your look',
+      interfaceTitle: 'Interface',
+      signinAbout: 'How you get into your account.',
+      device: 'This device',
+      deviceAbout: 'Signing out here does not affect your other devices.',
+      deleteAbout: 'This cannot be undone.',
+      loadingAbout: 'What happens when you open My games.',
+      streakTitle: 'Streak',
+      nameCount: (n: number): string => `${n} of 30 characters`,
+      loadingFrom: (name: string): string => `Loading games from ${name}`,
     },
     setup: {
       title: 'How shall we analyse it?',
@@ -581,8 +616,10 @@ export const en: Dict = {
       note: 'Each extra level takes about 1.5× longer. 12 is enough for a normal review; 16 and above is for serious study. Times are estimated for this device.',
       remember: 'Remember for next games',
       start: 'Start analysis',
+      reviewedTitle: 'You already reviewed this game',
+      openResult: 'Open the result',
       analyzed: (model: string, depth: number): string =>
-        `You already reviewed this game: Stockfish ${model}, depth ${depth}. Pick a higher depth to look deeper. The new result replaces the old one.`,
+        `Stockfish ${model}, depth ${depth}. A new analysis replaces it.`,
       left: (time: string): string => `${time} left`,
       loadingSize: (model: string, mb: number): string => `Loading Stockfish ${model} (~${mb} MB). This happens once.`,
       cancel: 'Cancel',
@@ -596,9 +633,9 @@ export const en: Dict = {
       progress: 'Analysis progress',
       finalPos: 'Final position',
       presetText: {
-        quick: 'Finds serious mistakes. The fastest.',
-        balanced: 'Mistakes and good moves. Recommended.',
-        deep: 'Sees subtle moves too. You wait longer.',
+        quick: 'Finds serious mistakes.',
+        balanced: 'Mistakes and good moves.',
+        deep: 'Sees subtle moves too.',
       },
       advanced: 'Detailed settings',
       runTitle: 'Analysing the game',
@@ -635,7 +672,6 @@ export const en: Dict = {
       helpMark: 'This is the name we need',
     },
     games: {
-      noGraph: 'The graph appears after a review',
       filters: 'Filters',
       kind: 'Game type',
       anyKind: 'All types',
@@ -678,6 +714,12 @@ export const en: Dict = {
       show: 'Show',
       rapidRating: 'Rapid rating',
       since: (date: string): string => `since ${date}`,
+      accuracy: 'Accuracy',
+      blunders: 'Blunders',
+      mistakes: 'Mistakes',
+      panelHint: 'The review adds a graph, your accuracy and a mark for every move.',
+      selected: 'Selected game',
+      closePanel: 'Close',
       sideW: 'You: white',
       sideB: 'You: black',
       accWord: 'accuracy',
@@ -722,10 +764,17 @@ export const en: Dict = {
       reset: 'Clear filters',
     },
     drills: {
+      practice: 'Practice',
       hubTitle: 'Train',
       hubLead: 'One exercise a day is enough. Your own mistakes are the most useful place to start.',
       mine: {
         title: 'My mistakes',
+        cost: (name: string, loss: number): [string, string, string] => [
+          'This move against ',
+          name,
+          ` cost you ${loss}% of your win chance.`,
+        ],
+        biggest: 'Biggest mistakes',
         heroTitle: (n: number) => `${n} of your mistakes are waiting`,
         desc: 'From your analysed games. In each one you replay the move you got wrong.',
         cta: 'Start training',
@@ -929,12 +978,28 @@ export const en: Dict = {
     },
     review: {
       insight: {
-        next: 'Next mistake',
-        find: 'Find it myself',
+        next: 'Next moment',
+        find: 'Try it myself',
         why: 'Why?',
         line: 'Follow-up',
-        best: 'Best',
+        best: 'Show best',
         ideas: 'Suggestions',
+        moment: (i: number, n: number): string => `Moment ${i} of ${n}`,
+        moments: (n: number): string => `${n} ${n === 1 ? 'moment' : 'moments'}`,
+        first: 'Show the first one',
+        toSummary: 'See the summary',
+        again: 'Play again',
+        hint: 'Hint',
+        betterWas: 'Better was',
+        arrows: 'Arrows',
+        findTitle: 'Find a better move',
+        insteadOf: (san: string): string => `Instead of ${san}`,
+        yourTurn: 'Your turn again. Drag a piece, or tap it and then the square it should go to.',
+        hintText: 'Start with the marked piece.',
+        notThat: 'Not that one. Look for something stronger.',
+        solved: (san: string): string => `That’s it! ${san} is a strong move here.`,
+        stronger: (san: string, ev: string): string => `${san} was stronger. The evaluation would stay at ${ev}.`,
+        worthALook: (n: number): string => `${n} ${n === 1 ? 'move is' : 'moves are'} worth a look`,
         tones: {
           best: 'Better move or suggestion',
           main: 'Main idea',
@@ -991,7 +1056,6 @@ export const en: Dict = {
       sub: 'Pick up where you left off, or check a new game.',
       openGames: 'Open games',
       lastGame: 'Your last game',
-      result: { win: 'Win', draw: 'Draw', loss: 'Loss' },
       lastTitle: (opp: string, o: 'win' | 'draw' | 'loss'): [string, string, string] =>
         o === 'win'
           ? ['You ', 'beat', ` ${opp}`]
@@ -1007,7 +1071,6 @@ export const en: Dict = {
       play: 'Play the key moments',
       pause: 'Pause',
       lastN: (n: number) => `Last ${n} games`,
-      avgTitle: (n: number) => `Average accuracy, ${n} reviews`,
       recent: 'Recent games',
       unreviewed: (n: number) => `${n} not reviewed yet`,
       openReview: 'Open review',
@@ -1026,6 +1089,16 @@ export const en: Dict = {
       placeholder: 'Your Chess.com name',
       accuracy: 'accuracy',
       qTitle: 'Every move gets its own mark',
+      youPlayed: 'You played',
+      opponent: 'Opponent',
+      movesCount: 'Moves',
+      endedBy: 'Ended by',
+      sides: { w: 'White', b: 'Black' },
+      since: (date: string) => `since ${date}`,
+      newest: (n: number) => `Last ${n} games, newest on the right`,
+      avgAccuracy: 'Average accuracy',
+      acrossAll: 'across all reviews',
+      notReviewed: 'Not reviewed',
     },
     auth: {
       lead: 'Your games and puzzles are waiting.',
@@ -1127,9 +1200,10 @@ export const en: Dict = {
     },
   },
   messages: {
+    pageLead: 'Write to the team, read replies and see what’s new.',
+    writeTitle: 'Write to the team',
+    answerTime: 'We usually answer within a day.',
     title: 'Messages',
-    lead: 'Your feedback and the team’s replies. We usually answer within a day.',
-    newOne: 'New message',
     list: 'Conversations',
     team: 'MoveMentor team',
     you: 'You',
@@ -1161,8 +1235,9 @@ export const en: Dict = {
     toastClose: 'Close',
     toastOpen: 'Open messages',
     news: {
+      all: 'All news',
+      whats: 'What’s new',
       important: 'Important',
-      tabs: 'Messages section',
       tab: 'News',
       lead: 'What’s new on MoveMentor and what’s coming.',
       empty: 'No news yet.',

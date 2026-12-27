@@ -2,16 +2,15 @@ import { CheckDraw } from '../../motion/CheckDraw.tsx'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { cleanPage, cleanText, MAX_TEXT } from '../../../shared/feedback/rules.ts'
-import { KINDS, type FeedbackKind, type Mood } from '../../../shared/feedback/types.ts'
+import { KINDS, type FeedbackKind } from '../../../shared/feedback/types.ts'
 import { Icon } from '../../components/Icons.tsx'
 import { useT } from '../../i18n/index.tsx'
 import { useAuth } from '../../lib/auth-context.tsx'
 import { sendFeedback } from './api.ts'
+import { ICON, MOOD } from './kinds.ts'
+import { usePageName } from './usePageName.ts'
 import type { SendStatus } from './types.ts'
 import './feedback.css'
-
-const ICON = { suggestion: 'bulb', bug: 'warn', praise: 'heart', other: 'navMessages' } as const
-const MOOD: Record<FeedbackKind, Mood> = { suggestion: 'neu', bug: 'neg', praise: 'pos', other: 'neu' }
 
 export function FeedbackDialog({
   note,
@@ -27,16 +26,7 @@ export function FeedbackDialog({
   const { user } = useAuth()
   const { pathname } = useLocation()
   const page = cleanPage(pathname) ?? '/'
-  const names: Record<string, string> = {
-    '': T.nav.home,
-    games: T.nav.games,
-    review: F.pages.review,
-    train: T.nav.train,
-    messages: T.nav.messages,
-    wrapped: T.nav.wrapped,
-    account: F.pages.account,
-  }
-  const pageName = names[page.split('/')[1] ?? ''] ?? F.pages.other
+  const pageName = usePageName(page)
   const [kind, setKind] = useState<FeedbackKind>(note ? 'bug' : 'suggestion')
   const [text, setText] = useState(note ? `${note}\n\n` : '')
   const [status, setStatus] = useState<SendStatus>('idle')

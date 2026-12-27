@@ -19,6 +19,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   const [sent, setSent] = useState(0)
   const onSent = useCallback(() => setSent((n) => n + 1), [])
   const canSend = !!user
+  const [from, setFrom] = useState(pathname)
+  if (pathname !== from && pathname !== '/messages' && pathname !== '/auth') setFrom(pathname)
   const open = useCallback(() => setShown(true), [])
   const params = new URLSearchParams(search)
   const reporting = params.get('feedback') === 'bug'
@@ -29,7 +31,10 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     params.delete('feedback')
     void navigate({ pathname, search: params.toString() }, { replace: true })
   }
-  const value = useMemo<FeedbackState>(() => ({ canSend, open, sent }), [canSend, open, sent])
+  const value = useMemo<FeedbackState>(
+    () => ({ canSend, open, sent, from, onSent }),
+    [canSend, open, sent, from, onSent],
+  )
   const hidden = HIDDEN.some((p) => pathname === p || pathname.startsWith(`${p}/`))
   return (
     <FeedbackCtx.Provider value={value}>
